@@ -10,7 +10,7 @@ import { easeInOut, easeOut } from "../theme";
 
 export type EnterKind =
   | "start"    // 01: the game switches on
-  | "pixel"    // pixel dissolve: blocks cover the picture and uncover the next one
+  | "pixel"    // pixel dissolve: the next picture appears block by block over the old one
   | "cut"      // hard cut on the first accusation
   | "mode";    // 07: game mode change — a mint wipe over the whole screen
 export type SceneMotion = {

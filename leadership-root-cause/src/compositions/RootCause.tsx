@@ -7,7 +7,7 @@ import { Extra, Stage } from "../components/Stage";
 import { CUES, FX, hudAt } from "../config/game";
 import { MOTION, keysOf } from "../config/motion";
 import { IMAGES, SCENE_T, TIMING, VOICE_SYNCED, sceneAt } from "../data";
-import { BG, GOLD, GOLD_LIGHT, H, INK, MINT, NAVY, PANEL, SAFE, SANS, TICKER, W, clamp, easeBack, fontCss } from "../theme";
+import { BG, GOLD, GOLD_LIGHT, H, INK, MINT, PANEL, SAFE, SANS, TICKER, W, clamp, easeBack, fontCss } from "../theme";
 
 const FontLoader: React.FC = () => {
   const [h] = useState(() => delayRender("fonts"));
@@ -19,20 +19,27 @@ const FontLoader: React.FC = () => {
   return <style dangerouslySetInnerHTML={{ __html: fontCss }} />;
 };
 
-/** Pixel dissolve: blocks cover the picture in a scattered order (p 0 → 0.5) and uncover the next one (0.5 → 1). */
+// Pixel dissolve: the next picture appears block by block, in a scattered order, straight over the old one —
+// the picture window is never covered or dark in between. The blocks that have just switched flash in the mode colour.
+const GRID = { cols: 18, rows: 8 };
+const BLOCKS = Array.from({ length: GRID.cols * GRID.rows }, (_, i) => ({ c: i % GRID.cols, r: Math.floor(i / GRID.cols), order: Math.abs((Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1) * 0.84 }));
+const [CW, CH] = [PANEL.w / GRID.cols, PANEL.h / GRID.rows];
+/** CSS mask (frame coordinates) made of the blocks that already show the next picture; null = none yet */
+const dissolveMask = (p: number): React.CSSProperties | null => {
+  const on = BLOCKS.filter((b) => p >= b.order);
+  if (!on.length) return null;
+  const image = on.map(() => "linear-gradient(#000,#000)").join(",");
+  const position = on.map((b) => `${Math.floor(b.c * CW)}px ${PANEL.y + Math.floor(b.r * CH)}px`).join(",");
+  const size = `${Math.ceil(CW) + 1}px ${Math.ceil(CH) + 1}px`;
+  return { WebkitMaskImage: image, maskImage: image, WebkitMaskPosition: position, maskPosition: position, WebkitMaskSize: size, maskSize: size, WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" };
+};
 const PixelDissolve: React.FC<{ p: number; color: string }> = ({ p, color }) => {
   if (p <= 0 || p >= 1) return null;
-  const [cols, rows] = [18, 8];
-  const [cw, ch] = [PANEL.w / cols, PANEL.h / rows];
-  const k = p < 0.5 ? p * 2 : (1 - p) * 2;
   return (
     <div style={{ position: "absolute", left: 0, top: PANEL.y, width: W, height: PANEL.h, overflow: "hidden" }}>
-      {Array.from({ length: cols * rows }, (_, i) => {
-        const r = (Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1;
-        const order = Math.abs(r) * 0.75;
-        if (k < order) return null;
-        return <div key={i} style={{ position: "absolute", left: (i % cols) * cw - 1, top: Math.floor(i / cols) * ch - 1, width: cw + 2, height: ch + 2, background: k - order < 0.12 ? color : NAVY }} />;
-      })}
+      {BLOCKS.filter((b) => p >= b.order && p - b.order < 0.1).map((b) => (
+        <div key={`${b.c}-${b.r}`} style={{ position: "absolute", left: Math.floor(b.c * CW), top: Math.floor(b.r * CH), width: Math.ceil(CW) + 1, height: Math.ceil(CH) + 1, background: color, opacity: 0.85 * (1 - (p - b.order) / 0.1) }} />
+      ))}
     </div>
   );
 };
@@ -75,9 +82,14 @@ export const RootCause: React.FC = () => {
     if (g < t.from - m.enter.frames / 2 - 1 || g > t.to + (next ? next.enter.frames / 2 : 0) + 1) return null;
     const p = into(i);
     if (p > 0 && p < 1) { if (m.enter.kind === "pixel") dissolve = p; if (m.enter.kind === "mode") mode = p; }
-    const alpha = m.enter.frames ? (p >= 0.5 ? 1 : 0) : p;          // the picture is swapped while it is covered
     let extra: Extra | undefined;
     if (m.n === 1) extra = { light: interpolate(g, [0, 3, 5, 8], [0, 1.5, 0.6, 1], clamp) };      // the screen switches on
+    if (m.enter.kind === "pixel" && p < 1) {                         // block by block over the scene before
+      const mask = dissolveMask(p);
+      if (!mask) return null;
+      return <AbsoluteFill key={m.n} style={mask}><Stage n={m.n} g={g} keys={keysOf(m.n)} fx={FX[m.n]?.(g)} /></AbsoluteFill>;
+    }
+    const alpha = m.enter.kind === "mode" ? (p >= 0.5 ? 1 : 0) : p;  // mode change: swapped while the wipe covers the screen
     return <Stage key={m.n} n={m.n} g={g} keys={keysOf(m.n)} alpha={alpha} extra={extra} fx={FX[m.n]?.(g)} />;
   });
   const now = sceneAt(g);
