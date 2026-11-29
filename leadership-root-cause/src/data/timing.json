@@ -1,0 +1,411 @@
+{
+ "fps": 30,
+ "totalFrames": 1518,
+ "targetFrames": 1500,
+ "voiced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "naturalNarrationSeconds": 60.8,
+ "overflowSeconds": 0.6,
+ "scenes": [
+  {
+   "n": 1,
+   "from": 0,
+   "to": 113,
+   "voice": true,
+   "voiceEnd": 98,
+   "chunks": [
+    {
+     "start": 6,
+     "end": 51,
+     "text": "{-이슈}가 터졌을 때,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 51,
+     "end": 113,
+     "text": "당신은 {무엇}부터 찾는가?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "from": 113,
+   "to": 221,
+   "voice": true,
+   "voiceEnd": 206,
+   "chunks": [
+    {
+     "start": 119,
+     "end": 170,
+     "text": "{-범인}을 찾는 게 아니다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 170,
+     "end": 221,
+     "text": "{+원인}을 찾는 것이다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 221,
+   "to": 300,
+   "voice": true,
+   "voiceEnd": 291,
+   "chunks": [
+    {
+     "start": 227,
+     "end": 261,
+     "text": "프로젝트에서",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 261,
+     "end": 300,
+     "text": "{-문제}가 발생했다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "from": 300,
+   "to": 420,
+   "voice": true,
+   "voiceEnd": 406,
+   "chunks": [
+    {
+     "start": 306,
+     "end": 341,
+     "text": "{-누가} 담당이야?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 341,
+     "end": 376,
+     "text": "{-누가} 확인했어?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 376,
+     "end": 420,
+     "text": "{-왜} 보고 안 했어?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "from": 420,
+   "to": 590,
+   "voice": true,
+   "voiceEnd": 580,
+   "chunks": [
+    {
+     "start": 426,
+     "end": 475,
+     "text": "그 순간부터 사람들은",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 475,
+     "end": 530,
+     "text": "문제를 해결하는 것이 아니라",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 530,
+     "end": 590,
+     "text": "{-자신을 방어}하기\n시작한다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 2
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "from": 590,
+   "to": 717,
+   "voice": true,
+   "voiceEnd": 693,
+   "chunks": [
+    {
+     "start": 596,
+     "end": 634,
+     "text": "그리고 다음부터는",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 634,
+     "end": 668,
+     "text": "문제가 생겨도",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 668,
+     "end": 717,
+     "text": "{-숨기게} 된다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "from": 717,
+   "to": 880,
+   "voice": true,
+   "voiceEnd": 870,
+   "chunks": [
+    {
+     "start": 723,
+     "end": 770,
+     "text": "{+질문}을 바꿔보자.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 770,
+     "end": 814,
+     "text": "{+무엇이} 잘못됐고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 814,
+     "end": 880,
+     "text": "{+왜} 사전에\n발견하지 못했는가?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 2
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "from": 880,
+   "to": 1037,
+   "voice": true,
+   "voiceEnd": 1019,
+   "chunks": [
+    {
+     "start": 886,
+     "end": 918,
+     "text": "범인을 찾으면",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 918,
+     "end": 956,
+     "text": "{-변명}이 나오고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 956,
+     "end": 989,
+     "text": "원인을 찾으면",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 989,
+     "end": 1037,
+     "text": "{+해결책}이 나온다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "from": 1037,
+   "to": 1232,
+   "voice": true,
+   "voiceEnd": 1217,
+   "chunks": [
+    {
+     "start": 1043,
+     "end": 1114,
+     "text": "책임을 묻지 말라는\n것이 아니다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 2
+    },
+    {
+     "start": 1114,
+     "end": 1149,
+     "text": "{-책임을 묻는 것}과",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1149,
+     "end": 1201,
+     "text": "{+문제를 해결하는 것}은",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1201,
+     "end": 1232,
+     "text": "다르다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "from": 1232,
+   "to": 1518,
+   "voice": true,
+   "voiceEnd": 1437,
+   "chunks": [
+    {
+     "start": 1238,
+     "end": 1273,
+     "text": "리더의 역할은",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1273,
+     "end": 1334,
+     "text": "{-잘못한 사람}을\n찾는 것이 아니라,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 2
+    },
+    {
+     "start": 1334,
+     "end": 1400,
+     "text": "같은 잘못이\n반복되지 않는",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 2
+    },
+    {
+     "start": 1400,
+     "end": 1518,
+     "text": "{+구조}를 만드는 것이다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "title": "범인을 찾는 리더, 원인을 찾는 리더",
+ "_": "Narration phrase by phrase. {-word} = negative key word (red), {+word} = positive key word (mint), \\n = line break. page = which caption page of the scene the phrase is shown on; join = it continues the line of the phrase before it.",
+ "targetFrames": 1500,
+ "readingRate": 5.2,
+ "tailHold": 2.7,
+ "music": "auto",
+ "subtitles": false,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 → scripts/split_take.py → scene-0X.wav",
+ "scenes": [
+  { "n": 1, "title": "긴급 상황 발생", "window": [0, 1], "tail": 0.5, "chunks": [
+    { "text": "{-이슈}가 터졌을 때," }, { "text": "당신은 {무엇}부터 찾는가?" } ] },
+  { "n": 2, "title": "결론 제시", "window": [1, 2], "tail": 0.5, "chunks": [
+    { "text": "{-범인}을 찾는 게 아니다." }, { "text": "{+원인}을 찾는 것이다." } ] },
+  { "n": 3, "title": "프로젝트 이슈", "window": [2, 3], "chunks": [
+    { "text": "프로젝트에서" }, { "text": "{-문제}가 발생했다." } ] },
+  { "n": 4, "title": "범인을 찾는 리더", "window": [3, 4], "tail": 0.45, "chunks": [
+    { "text": "{-누가} 담당이야?" }, { "text": "{-누가} 확인했어?" }, { "text": "{-왜} 보고 안 했어?" } ] },
+  { "n": 5, "title": "자기방어", "window": [4, 5], "chunks": [
+    { "text": "그 순간부터 사람들은", "page": 0 }, { "text": "문제를 해결하는 것이 아니라", "page": 0 }, { "text": "{-자신을 방어}하기\n시작한다.", "page": 1 } ] },
+  { "n": 6, "title": "문제 은폐", "window": [5, 6], "tail": 0.8, "chunks": [
+    { "text": "그리고 다음부터는" }, { "text": "문제가 생겨도" }, { "text": "{-숨기게} 된다." } ] },
+  { "n": 7, "title": "질문의 전환", "window": [6, 7], "chunks": [
+    { "text": "{+질문}을 바꿔보자.", "page": 0 }, { "text": "{+무엇이} 잘못됐고,", "page": 1 }, { "text": "{+왜} 사전에\n발견하지 못했는가?", "page": 1 } ] },
+  { "n": 8, "title": "해결책 발견", "window": [7, 8], "tail": 0.6, "chunks": [
+    { "text": "범인을 찾으면", "page": 0 }, { "text": "{-변명}이 나오고,", "page": 0 }, { "text": "원인을 찾으면", "page": 1 }, { "text": "{+해결책}이 나온다.", "page": 1 } ] },
+  { "n": 9, "title": "책임과 해결의 차이", "window": [8, 9], "tail": 0.5, "chunks": [
+    { "text": "책임을 묻지 말라는\n것이 아니다.", "page": 0 }, { "text": "{-책임을 묻는 것}과", "page": 1 }, { "text": "{+문제를 해결하는 것}은", "page": 1 }, { "text": "다르다.", "page": 1 } ] },
+  { "n": 10, "title": "최종 결론", "window": [9, 10], "chunks": [
+    { "text": "리더의 역할은", "page": 0 }, { "text": "{-잘못한 사람}을\n찾는 것이 아니라,", "page": 0 }, { "text": "같은 잘못이\n반복되지 않는", "page": 1 }, { "text": "{+구조}를 만드는 것이다.", "page": 1 } ] }
+ ]
+}
