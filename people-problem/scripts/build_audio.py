@@ -362,7 +362,8 @@ def build_music(N, total_s, layout):
         t = tt(d)
         f = f1 + (f0 - f1) * np.exp(-9 * t)
         ph = 2 * np.pi * np.cumsum(f) / SR
-        return (np.sin(ph) + 0.35 * np.sin(2 * ph) * np.exp(-5 * t)) * np.exp(-decay * t) * np.minimum(1, t / 0.004) + 0.5 * noise(d, 60) * np.exp(-14 * t)
+        body = np.sin(ph) + 0.35 * np.sin(2 * ph) * np.exp(-5 * t) + 0.4 * np.sin(3.9 * ph) * np.exp(-8 * t)      # the last one is the part a phone can play
+        return body * np.exp(-decay * t) * np.minimum(1, t / 0.004) + 0.5 * noise(d, 60) * np.exp(-14 * t) + 0.35 * noise(d, 22) * np.exp(-20 * t)
 
     def metal(d=0.5, f=420.0):
         t = tt(d)
@@ -415,6 +416,9 @@ def build_music(N, total_s, layout):
             return
         t = T[i0:i1]
         s = sum(np.sin(2 * np.pi * f * t) + np.sin(2 * np.pi * (f + beat) * t + 1.0) for f in freqs) / (2 * len(freqs))
+        # overtones: the fundamentals are below what a phone speaker plays, so the colour of the drone sits in 150–450 Hz
+        for h, wgt, rate in ((2, 0.45, 0.11), (3, 0.3, 0.07), (4, 0.2, 0.17), (6, 0.12, 0.05)):
+            s = s + wgt * (0.75 + 0.25 * np.sin(2 * np.pi * rate * t + h)) * sum(np.sin(2 * np.pi * (f * h + 0.3 * beat) * t + h) for f in freqs) / len(freqs)
         bed[i0:i1] += g * s * env(t0, t1, attack, release)[i0:i1]
 
     D1, D2, A2, F2 = 36.71, 73.42, 110.0, 87.31
