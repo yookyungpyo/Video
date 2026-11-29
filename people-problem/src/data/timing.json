@@ -1,0 +1,341 @@
+{
+ "fps": 30,
+ "totalFrames": 1258,
+ "targetFrames": 1200,
+ "voiced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "naturalNarrationSeconds": 45.7,
+ "overflowSeconds": 1.93,
+ "scenes": [
+  {
+   "n": 1,
+   "from": 0,
+   "to": 107,
+   "voice": true,
+   "voiceEnd": 93,
+   "chunks": [
+    {
+     "start": 6,
+     "end": 40,
+     "text": "조직의 문제를",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 40,
+     "end": 107,
+     "text": "끝까지 파고들어 본 적 있는가?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "from": 107,
+   "to": 241,
+   "voice": true,
+   "voiceEnd": 219,
+   "chunks": [
+    {
+     "start": 113,
+     "end": 160,
+     "text": "가장 밑바닥에는",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 160,
+     "end": 182,
+     "text": "결국,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 182,
+     "end": 241,
+     "text": "사람의 문제가 있다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 241,
+   "to": 377,
+   "voice": true,
+   "voiceEnd": 356,
+   "chunks": [
+    {
+     "start": 247,
+     "end": 273,
+     "text": "그런데",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 273,
+     "end": 313,
+     "text": "사람의 문제를",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 313,
+     "end": 377,
+     "text": "사람이 해결할 수 있을까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "from": 377,
+   "to": 542,
+   "voice": true,
+   "voiceEnd": 518,
+   "chunks": [
+    {
+     "start": 383,
+     "end": 425,
+     "text": "제도를 만들고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 425,
+     "end": 464,
+     "text": "원칙을 세우고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 464,
+     "end": 498,
+     "text": "기준을 정하면,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 498,
+     "end": 542,
+     "text": "해결될까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "from": 542,
+   "to": 691,
+   "voice": true,
+   "voiceEnd": 673,
+   "chunks": [
+    {
+     "start": 548,
+     "end": 621,
+     "text": "제도는 행동을 통제할 수 있지만,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 621,
+     "end": 691,
+     "text": "마음까지 통제할 수는 없다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "from": 691,
+   "to": 855,
+   "voice": true,
+   "voiceEnd": 834,
+   "chunks": [
+    {
+     "start": 697,
+     "end": 733,
+     "text": "설득한다고",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 733,
+     "end": 770,
+     "text": "바뀌는 것도 아니고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 770,
+     "end": 800,
+     "text": "강요한다고",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 800,
+     "end": 855,
+     "text": "달라지는 것도 아니다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "from": 855,
+   "to": 1088,
+   "voice": true,
+   "voiceEnd": 1071,
+   "chunks": [
+    {
+     "start": 861,
+     "end": 898,
+     "text": "사람의 문제는",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 898,
+     "end": 970,
+     "text": "시스템만으로 해결할 수 없다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 970,
+     "end": 1007,
+     "text": "그런데 리더는",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1007,
+     "end": 1027,
+     "text": "결국",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1027,
+     "end": 1088,
+     "text": "이 문제를 해결해야 한다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "from": 1088,
+   "to": 1258,
+   "voice": true,
+   "voiceEnd": 1201,
+   "chunks": [
+    {
+     "start": 1139,
+     "end": 1168,
+     "text": "도대체",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1168,
+     "end": 1258,
+     "text": "어떻게 해야 할까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  }
+ ]
+}
