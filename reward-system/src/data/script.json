@@ -1,0 +1,32 @@
+{
+ "title": "보상이 정확하지 않으면 조직은 무너진다",
+ "_": "Narration phrase by phrase — this file drives the timing. What is shown on screen is laid out per scene in src/config/scenes.tsx. lead / tail = silence before the first and after the last word of a scene, in seconds.",
+ "targetFrames": 1350,
+ "readingRate": 5.2,
+ "tailHold": 1.6,
+ "music": "auto",
+ "subtitles": false,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 → scripts/split_take.py → scene-XX.wav",
+ "scenes": [
+  { "n": 1, "title": "왜 더 이상", "window": [0, 1], "lead": 0.2, "tail": 0.22, "chunks": [
+    { "text": "열심히 일하던 사람이," }, { "text": "왜 더 이상," }, { "text": "열심히 일하지 않을까?" } ] },
+  { "n": 2, "title": "정확하지 않기 때문", "window": [1, 2], "tail": 0.35, "chunks": [
+    { "text": "보상이," }, { "text": "정확하지 않기 때문이다." } ] },
+  { "n": 3, "title": "성과", "window": [2, 3], "tail": 0.25, "chunks": [
+    { "text": "누군가는 성과를 만들고," }, { "text": "누군가는 그 성과에 올라탄다." } ] },
+  { "n": 4, "title": "책임", "window": [3, 4], "tail": 0.25, "chunks": [
+    { "text": "누군가는 책임을 지고," }, { "text": "누군가는 책임을 피한다." } ] },
+  { "n": 5, "title": "같은 보상", "window": [4, 5], "tail": 0.5, "chunks": [
+    { "text": "그런데," }, { "text": "돌아오는 보상이," }, { "text": "크게 다르지 않다면?" } ] },
+  { "n": 6, "title": "어리석은 사람", "window": [5, 6], "tail": 0.4, "chunks": [
+    { "text": "열심히 일하는 사람이," }, { "text": "어리석은 사람이 된다." } ] },
+  { "n": 7, "title": "무엇에 보상하는지", "window": [6, 7], "tail": 0.3, "chunks": [
+    { "text": "사람들은 리더의 말이 아니라," }, { "text": "조직이 무엇에 보상하는지를 보고," }, { "text": "어떻게 행동할지 결정한다." } ] },
+  { "n": 8, "title": "보상 체계", "window": [7, 8], "tail": 0.35, "chunks": [
+    { "text": "리더는 구성원의 태도를 탓하지만," }, { "text": "정작 그 태도를 만든 것은," }, { "text": "조직의 보상 체계일 수 있다." } ] },
+  { "n": 9, "title": "똑같이 ≠ 공정", "window": [8, 9], "tail": 0.3, "chunks": [
+    { "text": "모두에게 똑같이 주는 것이," }, { "text": "공정한 것은 아니다." } ] },
+  { "n": 10, "title": "조직이 무너진다", "window": [9, 10], "chunks": [
+    { "text": "보상이 정확하지 않으면," }, { "text": "유능한 사람부터 무너지고," }, { "text": "결국," }, { "text": "조직이 무너진다." } ] }
+ ]
+}

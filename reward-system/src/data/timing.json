@@ -1,0 +1,371 @@
+{
+ "fps": 30,
+ "totalFrames": 1397,
+ "targetFrames": 1350,
+ "voiced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "naturalNarrationSeconds": 58.0,
+ "overflowSeconds": 1.57,
+ "scenes": [
+  {
+   "n": 1,
+   "from": 0,
+   "to": 136,
+   "voice": true,
+   "voiceEnd": 129,
+   "chunks": [
+    {
+     "start": 6,
+     "end": 60,
+     "text": "열심히 일하던 사람이,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 60,
+     "end": 91,
+     "text": "왜 더 이상,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 91,
+     "end": 136,
+     "text": "열심히 일하지 않을까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "from": 136,
+   "to": 223,
+   "voice": true,
+   "voiceEnd": 212,
+   "chunks": [
+    {
+     "start": 139,
+     "end": 168,
+     "text": "보상이,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 168,
+     "end": 223,
+     "text": "정확하지 않기 때문이다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 223,
+   "to": 358,
+   "voice": true,
+   "voiceEnd": 350,
+   "chunks": [
+    {
+     "start": 226,
+     "end": 286,
+     "text": "누군가는 성과를 만들고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 286,
+     "end": 358,
+     "text": "누군가는 그 성과에 올라탄다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "from": 358,
+   "to": 469,
+   "voice": true,
+   "voiceEnd": 462,
+   "chunks": [
+    {
+     "start": 361,
+     "end": 412,
+     "text": "누군가는 책임을 지고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 412,
+     "end": 469,
+     "text": "누군가는 책임을 피한다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "from": 469,
+   "to": 585,
+   "voice": true,
+   "voiceEnd": 570,
+   "chunks": [
+    {
+     "start": 473,
+     "end": 498,
+     "text": "그런데,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 498,
+     "end": 536,
+     "text": "돌아오는 보상이,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 536,
+     "end": 585,
+     "text": "크게 다르지 않다면?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "from": 585,
+   "to": 688,
+   "voice": true,
+   "voiceEnd": 676,
+   "chunks": [
+    {
+     "start": 589,
+     "end": 640,
+     "text": "열심히 일하는 사람이,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 640,
+     "end": 688,
+     "text": "어리석은 사람이 된다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "from": 688,
+   "to": 887,
+   "voice": true,
+   "voiceEnd": 878,
+   "chunks": [
+    {
+     "start": 692,
+     "end": 757,
+     "text": "사람들은 리더의 말이 아니라,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 757,
+     "end": 825,
+     "text": "조직이 무엇에 보상하는지를 보고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 825,
+     "end": 887,
+     "text": "어떻게 행동할지 결정한다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "from": 887,
+   "to": 1085,
+   "voice": true,
+   "voiceEnd": 1075,
+   "chunks": [
+    {
+     "start": 891,
+     "end": 968,
+     "text": "리더는 구성원의 태도를 탓하지만,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 968,
+     "end": 1025,
+     "text": "정작 그 태도를 만든 것은,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1025,
+     "end": 1085,
+     "text": "조직의 보상 체계일 수 있다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "from": 1085,
+   "to": 1189,
+   "voice": true,
+   "voiceEnd": 1180,
+   "chunks": [
+    {
+     "start": 1089,
+     "end": 1145,
+     "text": "모두에게 똑같이 주는 것이,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1145,
+     "end": 1189,
+     "text": "공정한 것은 아니다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "from": 1189,
+   "to": 1397,
+   "voice": true,
+   "voiceEnd": 1349,
+   "chunks": [
+    {
+     "start": 1193,
+     "end": 1242,
+     "text": "보상이 정확하지 않으면,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1242,
+     "end": 1298,
+     "text": "유능한 사람부터 무너지고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1298,
+     "end": 1316,
+     "text": "결국,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1316,
+     "end": 1397,
+     "text": "조직이 무너진다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  }
+ ]
+}

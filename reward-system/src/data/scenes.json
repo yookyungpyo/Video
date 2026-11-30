@@ -1,0 +1,95 @@
+{
+ "storyboard": "storyboard.png",
+ "scenes": [
+  {
+   "n": 1,
+   "file": "scenes/scene_01.jpg",
+   "srcW": 585,
+   "srcH": 249,
+   "aspect": 2.3494,
+   "source": "storyboard",
+   "magnification": 1.85
+  },
+  {
+   "n": 2,
+   "file": "scenes/scene_02.jpg",
+   "srcW": 588,
+   "srcH": 249,
+   "aspect": 2.3614,
+   "source": "storyboard",
+   "magnification": 1.84
+  },
+  {
+   "n": 3,
+   "file": "scenes/scene_03.jpg",
+   "srcW": 585,
+   "srcH": 235,
+   "aspect": 2.4894,
+   "source": "storyboard",
+   "magnification": 1.85
+  },
+  {
+   "n": 4,
+   "file": "scenes/scene_04.jpg",
+   "srcW": 588,
+   "srcH": 235,
+   "aspect": 2.5021,
+   "source": "storyboard",
+   "magnification": 1.84
+  },
+  {
+   "n": 5,
+   "file": "scenes/scene_05.jpg",
+   "srcW": 585,
+   "srcH": 244,
+   "aspect": 2.3975,
+   "source": "storyboard",
+   "magnification": 1.85
+  },
+  {
+   "n": 6,
+   "file": "scenes/scene_06.jpg",
+   "srcW": 588,
+   "srcH": 244,
+   "aspect": 2.4098,
+   "source": "storyboard",
+   "magnification": 1.84
+  },
+  {
+   "n": 7,
+   "file": "scenes/scene_07.jpg",
+   "srcW": 585,
+   "srcH": 243,
+   "aspect": 2.4074,
+   "source": "storyboard",
+   "magnification": 1.85
+  },
+  {
+   "n": 8,
+   "file": "scenes/scene_08.jpg",
+   "srcW": 588,
+   "srcH": 243,
+   "aspect": 2.4198,
+   "source": "storyboard",
+   "magnification": 1.84
+  },
+  {
+   "n": 9,
+   "file": "scenes/scene_09.jpg",
+   "srcW": 585,
+   "srcH": 248,
+   "aspect": 2.3589,
+   "source": "storyboard",
+   "magnification": 1.85
+  },
+  {
+   "n": 10,
+   "file": "scenes/scene_10.jpg",
+   "srcW": 588,
+   "srcH": 248,
+   "aspect": 2.371,
+   "source": "storyboard",
+   "magnification": 1.84
+  }
+ ]
+}
