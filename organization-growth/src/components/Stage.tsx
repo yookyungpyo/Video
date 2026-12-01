@@ -104,7 +104,7 @@ export const Backdrop: React.FC<{ n: number; pose: Pose; panel: Panel; alpha?: n
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", opacity: alpha, filter: grade(look) || undefined, clipPath: look.clip }}>
       <div style={{ position: "absolute", left: 0, top: panel.y - UP, width: W, height: UP + lapT, overflow: "hidden", WebkitMaskImage: maskT, maskImage: maskT }}>
-        <div style={{ position: "absolute", left: p.ox, top: 0, width: p.wi, height: "100%", background: row(img.topEdge, 0.7), filter: "blur(24px)" }} />
+        <div style={{ position: "absolute", left: p.ox, top: 0, width: p.wi, height: "100%", background: row(img.topEdge, 0.48), filter: "blur(30px)" }} />
       </div>
       <div style={{ position: "absolute", left: 0, top: panel.y + panel.h - lapB, width: W, height: lapB + DOWN, overflow: "hidden", WebkitMaskImage: maskB, maskImage: maskB }}>
         <div style={{ position: "absolute", left: p.ox, top: 0, width: p.wi, height: "100%", background: row(img.bottomEdge, 0.42), filter: "blur(24px)" }} />
