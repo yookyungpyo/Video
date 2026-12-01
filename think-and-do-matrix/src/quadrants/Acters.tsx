@@ -5,7 +5,7 @@ import { C, Label, Q, Quadrant } from "../components/Quadrant";
 import { RED, WHITE, easeOut, ramp, rand } from "../theme";
 
 // ACTERS — 방향 없는 실행. Arrows race in every direction; they run into each other, break into pieces, flash red;
-// the picture tears for a moment and the name is shaken — all of it inside this quadrant. The matrix around it
+// the name is shaken — all of it inside this quadrant. The matrix around it
 // does not move by a pixel.
 const ARROWS = 15;
 const POINTS: [number, number][] = [[-72, -86], [84, 78], [-58, 104], [92, -92], [8, 64]];   // where they collide (from the centre)
@@ -25,7 +25,6 @@ export const Acters: React.FC<{ g: number }> = ({ g }) => {
   let sinceHit = 99, hitIdx = -1;
   CUE.hits4.forEach((h, i) => { if (g >= h) { sinceHit = g - h; hitIdx = i; } });
   const jolt = sinceHit < 7 ? 1 - sinceHit / 7 : 0;
-  const glitching = hitIdx % 2 === 0 && sinceHit < 4;
   const body = (
     <svg width={Q} height={Q} style={{ position: "absolute", left: 0, top: 0 }}>
       {/* traffic */}
@@ -69,15 +68,10 @@ export const Acters: React.FC<{ g: number }> = ({ g }) => {
       {on && (
         <div style={{ position: "absolute", inset: 0, opacity: (0.25 + 0.75 * level) * out }}>
           {body}
-          {/* a short, hard tear of the picture — strips of this quadrant only */}
-          {glitching && [0, 1, 2, 3].map((i) => {
-            const top = rand(g * 3.1 + i) * 80 + i * 22;
-            return <div key={i} style={{ position: "absolute", inset: 0, clipPath: `inset(${top}% 0 ${Math.max(0, 100 - top - 5 - rand(g + i) * 9)}% 0)`, transform: `translateX(${((rand(g * 7.7 + i) - 0.5) * 90).toFixed(0)}px)`, filter: "drop-shadow(6px 0 0 rgba(255,59,48,0.8))" }}>{body}</div>;
-          })}
           <div style={{ position: "absolute", inset: 0, background: RED, opacity: 0.22 * jolt * jolt }} />
         </div>
       )}
-      <Label id="ACTERS" level={level} titleStyle={{ transform: `translate(${(shake(1) * 9 * jolt).toFixed(1)}px, ${(shake(2) * 6 * jolt).toFixed(1)}px)`, textShadow: glitching ? `7px 0 0 ${RED}, -5px 0 0 rgba(255,255,255,0.5)` : undefined }} />
+      <Label id="ACTERS" level={level} titleStyle={{ transform: `translate(${(shake(1) * 9 * jolt).toFixed(1)}px, ${(shake(2) * 6 * jolt).toFixed(1)}px)` }} />
     </Quadrant>
   );
 };

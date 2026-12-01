@@ -25,7 +25,6 @@ export const ActerScene: React.FC<{ g: number }> = ({ g }) => {
   const pose: Pose = stun
     ? { lean: -26 + since * 2.5, armF: [150, 20], armB: [120, 30], legF: [34, -10], legB: [-6, -60] }
     : run(t * 1.2);
-  const glitching = last >= 0 && last % 2 === 0 && since < 4;
   const shudder = since < 7 ? (rand(g * 2.3) - 0.5) * 16 * (1 - since / 7) : 0;
   const body = (
     <svg width={STAGE.w} height={STAGE.h} style={{ position: "absolute", left: 0, top: 0 }}>
@@ -66,10 +65,6 @@ export const ActerScene: React.FC<{ g: number }> = ({ g }) => {
         </svg>
       )}
       {body}
-      {glitching && [0, 1].map((k) => {
-        const top = 12 + rand(g * 3.1 + k) * 60 + k * 10;
-        return <div key={k} style={{ position: "absolute", inset: 0, clipPath: `inset(${top}% 0 ${Math.max(0, 100 - top - 5 - rand(g + k) * 8)}% 0)`, transform: `translateX(${((rand(g * 7.7 + k) - 0.5) * 80).toFixed(0)}px)`, filter: "drop-shadow(6px 0 0 rgba(255,59,48,0.7))" }}>{body}</div>;
-      })}
     </>
   );
 };

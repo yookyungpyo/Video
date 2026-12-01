@@ -341,7 +341,7 @@ def build_music(N, total_s, layout):
              S1  a sweep of light and four rising ticks (the four names)
              S2  a clock ticking — it stops in the middle of a tick, a short downward "time stop"
              S3  a little electronic loop that climbs with the progress ring to 99 % and falls back, again and again
-             S4  swishes of arrows, heavy collisions, bursts of digital noise
+             S4  swishes of arrows, heavy collisions
              S5  a riser while everything gathers, a deep bass impact when the structure locks, a slowed-down tail
              S6  two rising flows (THINK, then DO) that meet in a chord
     Returns (bed, effects, {name: sample}); the samples are also written to audio/sfx/ one by one."""
@@ -413,17 +413,6 @@ def build_music(N, total_s, layout):
         f = 1300 * (0.2) ** (t / d)
         return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 0.7
 
-    def glitch(d=0.12):
-        out = np.zeros(int(d * SR))
-        i = 0
-        while i < len(out):
-            n = int(rng.uniform(0.006, 0.025) * SR)
-            step = int(rng.choice([4, 8, 16, 32]))
-            seg = np.repeat(rng.uniform(-1, 1, n // step + 1), step)[:n] if rng.uniform() > 0.2 else np.zeros(n)
-            out[i:i + n] = seg[: len(out) - i]
-            i += n
-        return out
-
     def riser(d):
         t = tt(d)
         u = t / d
@@ -440,7 +429,7 @@ def build_music(N, total_s, layout):
         return sum((np.sin(2 * np.pi * hz(m) * t) + 0.3 * np.sin(2 * np.pi * hz(m) * 2 * t) * np.exp(-3 * t) + 0.2 * np.sin(2 * np.pi * hz(m) * 2.76 * t) * np.exp(-6 * t)) * np.exp(-decay * t) for m in notes) / len(notes) * np.minimum(1, t / 0.004)
 
     S = {"light_sweep": sweep(), "type_tick": blip(79), "clock_tick": tick(), "time_stop": time_stop(), "loop_beep": blip(84, 0.12, 30), "loop_reset": reset(),
-         "arrow_swish": whoosh(), "collision": impact(1.2, 150, 48, 4.5, 0.9), "glitch": glitch(), "gather_riser": riser(1.6), "bass_impact": impact(2.4, 95, 34, 1.7, 0.45),
+         "arrow_swish": whoosh(), "collision": impact(1.2, 150, 48, 4.5, 0.9), "gather_riser": riser(1.6), "bass_impact": impact(2.4, 95, 34, 1.7, 0.45),
          "slow_motion": slowmo(), "energy_flow": sweep(1.4, 200, 900), "meeting_chord": chord((62, 69, 74, 78))}
 
     # ---- cue points (the picture uses the same ones — src/config/cues.ts) --------------------------------
@@ -507,8 +496,6 @@ def build_music(N, total_s, layout):
         tk += rng.uniform(0.09, 0.2)
     for i, t0 in enumerate(hits4):
         add(sfx, t0, S["collision"], 0.75)
-        if i % 2 == 0:
-            add(sfx, t0 + 0.02, S["glitch"], 0.3)
     add(sfx, done5 - 1.6, S["gather_riser"], 0.3)           # S5
     add(sfx, done5, S["bass_impact"], 1.0)
     add(sfx, done5 + 0.04, S["slow_motion"], 0.4)
