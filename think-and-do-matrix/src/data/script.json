@@ -1,0 +1,19 @@
+{
+ "title": "THINK × DO — 조직에는 어떤 유형의 사람이 있을까?",
+ "_": "Narration phrase by phrase — this file drives the timing. lead / tail = silence before the first and after the last word of a scene, in seconds: the tail is where each quadrant's effect plays out. The matrix itself never changes (src/components/Matrix.tsx).",
+ "targetFrames": 990,
+ "readingRate": 5.2,
+ "tailHold": 2.0,
+ "music": "auto",
+ "subtitles": false,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 → scripts/split_take.py → scene-XX.wav",
+ "scenes": [
+  { "n": 1, "title": "HOOK", "window": [0, 1], "lead": 0.3, "tail": 1.0, "chunks": [ { "text": "조직에는, 어떤 유형의 사람이 있을까?" } ] },
+  { "n": 2, "title": "WATCHERS", "window": [1, 2], "lead": 0.35, "tail": 1.7, "chunks": [ { "text": "생각도 하지 않고, 행동도 하지 않는 사람." } ] },
+  { "n": 3, "title": "THINKERS", "window": [2, 3], "lead": 0.35, "tail": 1.8, "chunks": [ { "text": "생각은 많지만, 실행하지 않는 사람." } ] },
+  { "n": 4, "title": "ACTERS", "window": [3, 4], "lead": 0.35, "tail": 1.6, "chunks": [ { "text": "실행은 하지만, 깊이 생각하지 않는 사람." } ] },
+  { "n": 5, "title": "DOERS", "window": [4, 5], "lead": 0.35, "tail": 2.2, "chunks": [ { "text": "생각한 것을, 실제로 실행하는 사람." } ] },
+  { "n": 6, "title": "ENDING", "window": [5, 6], "lead": 0.35, "chunks": [
+    { "text": "조직을 변화시키는 사람은," }, { "text": "좋은 생각을 가진 사람이 아니라," }, { "text": "좋은 생각을 현실로 만드는 사람이다." } ] }
+ ]
+}

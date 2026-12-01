@@ -1,0 +1,5 @@
+node_modules/
+output/
+.remotion/
+__pycache__/
+think_and_do_matrix_final.mp4

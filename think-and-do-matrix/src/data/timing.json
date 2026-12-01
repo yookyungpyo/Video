@@ -1,0 +1,151 @@
+{
+ "fps": 30,
+ "totalFrames": 990,
+ "targetFrames": 990,
+ "voiced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "naturalNarrationSeconds": 26.4,
+ "overflowSeconds": 0,
+ "scenes": [
+  {
+   "n": 1,
+   "from": 0,
+   "to": 116,
+   "voice": true,
+   "voiceEnd": 86,
+   "chunks": [
+    {
+     "start": 9,
+     "end": 116,
+     "text": "조직에는, 어떤 유형의 사람이 있을까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 53,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "from": 116,
+   "to": 265,
+   "voice": true,
+   "voiceEnd": 214,
+   "chunks": [
+    {
+     "start": 127,
+     "end": 265,
+     "text": "생각도 하지 않고, 행동도 하지 않는 사람.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 50,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 265,
+   "to": 406,
+   "voice": true,
+   "voiceEnd": 352,
+   "chunks": [
+    {
+     "start": 275,
+     "end": 406,
+     "text": "생각은 많지만, 실행하지 않는 사람.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "from": 406,
+   "to": 548,
+   "voice": true,
+   "voiceEnd": 500,
+   "chunks": [
+    {
+     "start": 416,
+     "end": 548,
+     "text": "실행은 하지만, 깊이 생각하지 않는 사람.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 50,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "from": 548,
+   "to": 700,
+   "voice": true,
+   "voiceEnd": 634,
+   "chunks": [
+    {
+     "start": 559,
+     "end": 700,
+     "text": "생각한 것을, 실제로 실행하는 사람.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "from": 700,
+   "to": 990,
+   "voice": true,
+   "voiceEnd": 912,
+   "chunks": [
+    {
+     "start": 710,
+     "end": 767,
+     "text": "조직을 변화시키는 사람은,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 767,
+     "end": 834,
+     "text": "좋은 생각을 가진 사람이 아니라,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 834,
+     "end": 972,
+     "text": "좋은 생각을 현실로 만드는 사람이다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  }
+ ]
+}
