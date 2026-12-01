@@ -4,7 +4,7 @@
 "나는 기여한 만큼 보상받고 있을까?"라는 질문에서 시작해, 조직에서 얻어 온 사람 · 경험 · 지식 · 신뢰를 돌아보고, "이제는 내가 누군가에게 기회를 만들어 줄 차례"라는 결론으로 끝납니다. 책 위의 미니어처 세계를 카메라가 탐험하는 구성입니다.
 
 - React + TypeScript + Remotion 4 · FFmpeg · 1080×1920 · 30fps · H.264(yuv420p, BT.709) + AAC · MP4 faststart
-- **결과 파일:** `organization_growth_final.mp4`
+- **결과 파일:** `organization_growth_final.mp4` · **커버:** `organization_growth_cover.png` (1080×1920)
 - **길이:** **47.00초(1410프레임)** — 목표 45~50초. 장면 길이는 실제 내레이션 길이에 맞췄고, 음성은 빠르게 하거나 자르지 않았습니다.
 - 내레이션 · 자막 · 음악 · 효과음이 모두 들어간 완성본입니다.
 
@@ -12,9 +12,10 @@
 
 ```bash
 npm install                # 처음 한 번
-npm run preview            # Remotion Studio 미리보기 (컴포지션: OrganizationGrowth)
+npm run preview            # Remotion Studio 미리보기 (컴포지션: OrganizationGrowth, 스틸: Cover)
 npm run render             # → organization_growth_final.mp4
 npm run verify             # 해상도 · fps · 프레임 수 · 코덱 · yuv420p · faststart · 오디오 검사 + output/stills/
+npx remotion still src/index.ts Cover organization_growth_cover.png    # 커버 이미지 (문구: src/compositions/Cover.tsx)
 ```
 
 이미지 · 음성 · 문구를 바꿀 때 (Python: numpy):
