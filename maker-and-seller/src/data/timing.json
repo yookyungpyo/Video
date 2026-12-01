@@ -1,0 +1,441 @@
+{
+ "fps": 30,
+ "totalFrames": 1547,
+ "targetFrames": 1500,
+ "voiced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "naturalNarrationSeconds": 67.0,
+ "overflowSeconds": 1.57,
+ "scenes": [
+  {
+   "n": 1,
+   "from": 0,
+   "to": 96,
+   "voice": true,
+   "voiceEnd": 90,
+   "chunks": [
+    {
+     "start": 4,
+     "end": 49,
+     "text": "앞으로 기업에는,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 49,
+     "end": 96,
+     "text": "어떤 사람이 중요해질까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "from": 96,
+   "to": 265,
+   "voice": true,
+   "voiceEnd": 259,
+   "chunks": [
+    {
+     "start": 99,
+     "end": 139,
+     "text": "지금까지 기업은,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 139,
+     "end": 212,
+     "text": "무언가를 만들고 판매하기 위해,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 212,
+     "end": 265,
+     "text": "수많은 사람을 필요로 했다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 265,
+   "to": 460,
+   "voice": true,
+   "voiceEnd": 454,
+   "chunks": [
+    {
+     "start": 268,
+     "end": 317,
+     "text": "누군가는 기획하고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 317,
+     "end": 365,
+     "text": "누군가는 정리하고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 365,
+     "end": 413,
+     "text": "누군가는 전달하고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 413,
+     "end": 460,
+     "text": "누군가는 관리했다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "from": 460,
+   "to": 593,
+   "voice": true,
+   "voiceEnd": 587,
+   "chunks": [
+    {
+     "start": 463,
+     "end": 505,
+     "text": "하지만 AI는,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 505,
+     "end": 547,
+     "text": "이러한 중간 과정을,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 547,
+     "end": 593,
+     "text": "점점 줄여가고 있다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "from": 593,
+   "to": 731,
+   "voice": true,
+   "voiceEnd": 725,
+   "chunks": [
+    {
+     "start": 596,
+     "end": 635,
+     "text": "적은 인원으로도,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 635,
+     "end": 690,
+     "text": "더 많은 것을 만들어낼 수 있는,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 690,
+     "end": 731,
+     "text": "시대가 오고 있다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "from": 731,
+   "to": 844,
+   "voice": true,
+   "voiceEnd": 835,
+   "chunks": [
+    {
+     "start": 734,
+     "end": 758,
+     "text": "그렇다고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 758,
+     "end": 796,
+     "text": "비즈니스의 본질까지,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 796,
+     "end": 844,
+     "text": "바뀌는 것은 아니다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "from": 844,
+   "to": 1014,
+   "voice": true,
+   "voiceEnd": 1006,
+   "chunks": [
+    {
+     "start": 847,
+     "end": 920,
+     "text": "고객이 원하는 것을 만드는 것.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 920,
+     "end": 939,
+     "text": "그리고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 939,
+     "end": 1014,
+     "text": "고객이 그것을 선택하게 만드는 것.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "from": 1014,
+   "to": 1225,
+   "voice": true,
+   "voiceEnd": 1217,
+   "chunks": [
+    {
+     "start": 1017,
+     "end": 1051,
+     "text": "앞으로 기업은,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1051,
+     "end": 1138,
+     "text": "일을 나누기 위해 사람을 뽑는 것이 아니라,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 48,
+     "lines": 1
+    },
+    {
+     "start": 1138,
+     "end": 1183,
+     "text": "가치를 만들기 위해,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1183,
+     "end": 1225,
+     "text": "사람을 뽑을 것이다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "from": 1225,
+   "to": 1305,
+   "voice": true,
+   "voiceEnd": 1297,
+   "chunks": [
+    {
+     "start": 1228,
+     "end": 1271,
+     "text": "고객이 원하는 것을,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1271,
+     "end": 1305,
+     "text": "만드는 사람.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "from": 1305,
+   "to": 1394,
+   "voice": true,
+   "voiceEnd": 1387,
+   "chunks": [
+    {
+     "start": 1308,
+     "end": 1343,
+     "text": "고객이 그것을,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1343,
+     "end": 1394,
+     "text": "선택하게 만드는 사람.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "from": 1394,
+   "to": 1547,
+   "voice": true,
+   "voiceEnd": 1490,
+   "chunks": [
+    {
+     "start": 1397,
+     "end": 1418,
+     "text": "기업은,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1418,
+     "end": 1462,
+     "text": "이 두 사람을 중심으로,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1462,
+     "end": 1547,
+     "text": "재편될 것이다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  }
+ ]
+}

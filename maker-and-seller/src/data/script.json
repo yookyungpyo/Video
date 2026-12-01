@@ -1,0 +1,34 @@
+{
+ "title": "만드는 사람, 선택하게 만드는 사람",
+ "_": "Narration phrase by phrase — this file drives the timing. What is shown on screen is laid out per scene in src/config/scenes.tsx. lead / tail = silence before the first and after the last word of a scene, in seconds.",
+ "targetFrames": 1500,
+ "readingRate": 5.2,
+ "tailHold": 1.9,
+ "music": "auto",
+ "subtitles": false,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 → scripts/split_take.py → scene-XX.wav",
+ "scenes": [
+  { "n": 1, "title": "어떤 사람", "window": [0, 1], "lead": 0.12, "tail": 0.2, "chunks": [
+    { "text": "앞으로 기업에는," }, { "text": "어떤 사람이 중요해질까?" } ] },
+  { "n": 2, "title": "수많은 사람", "window": [1, 2], "tail": 0.2, "chunks": [
+    { "text": "지금까지 기업은," }, { "text": "무언가를 만들고 판매하기 위해," }, { "text": "수많은 사람을 필요로 했다." } ] },
+  { "n": 3, "title": "중간 과정", "window": [2, 3], "tail": 0.2, "chunks": [
+    { "text": "누군가는 기획하고," }, { "text": "누군가는 정리하고," }, { "text": "누군가는 전달하고," }, { "text": "누군가는 관리했다." } ] },
+  { "n": 4, "title": "AI", "window": [3, 4], "tail": 0.22, "chunks": [
+    { "text": "하지만 AI는,", "read": "하지만 에이아이는," }, { "text": "이러한 중간 과정을," }, { "text": "점점 줄여가고 있다." } ] },
+  { "n": 5, "title": "적은 인원", "window": [4, 5], "tail": 0.2, "chunks": [
+    { "text": "적은 인원으로도," }, { "text": "더 많은 것을 만들어낼 수 있는," }, { "text": "시대가 오고 있다." } ] },
+  { "n": 6, "title": "본질", "window": [5, 6], "tail": 0.3, "chunks": [
+    { "text": "그렇다고," }, { "text": "비즈니스의 본질까지," }, { "text": "바뀌는 것은 아니다." } ] },
+  { "n": 7, "title": "만드는 것, 선택하게 만드는 것", "window": [6, 7], "tail": 0.25, "chunks": [
+    { "text": "고객이 원하는 것을 만드는 것." }, { "text": "그리고," }, { "text": "고객이 그것을 선택하게 만드는 것." } ] },
+  { "n": 8, "title": "가치를 만들기 위해", "window": [7, 8], "tail": 0.25, "chunks": [
+    { "text": "앞으로 기업은," }, { "text": "일을 나누기 위해 사람을 뽑는 것이 아니라," }, { "text": "가치를 만들기 위해," }, { "text": "사람을 뽑을 것이다." } ] },
+  { "n": 9, "title": "MAKER", "window": [8, 9], "tail": 0.25, "chunks": [
+    { "text": "고객이 원하는 것을," }, { "text": "만드는 사람." } ] },
+  { "n": 10, "title": "SELLER", "window": [9, 10], "tail": 0.25, "chunks": [
+    { "text": "고객이 그것을," }, { "text": "선택하게 만드는 사람." } ] },
+  { "n": 11, "title": "재편", "window": [10, 11], "chunks": [
+    { "text": "기업은," }, { "text": "이 두 사람을 중심으로," }, { "text": "재편될 것이다." } ] }
+ ]
+}
