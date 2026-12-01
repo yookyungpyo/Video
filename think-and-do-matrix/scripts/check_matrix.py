@@ -9,7 +9,8 @@ upper half while the four types are explained on the stage below. The checks:
 3. All four cells are visible in every frame of the film.
 4. Every effect stays where it belongs: while one type is explained, the other cells of the docked matrix do not
    change (two cells keep a quiet motion of their own after their scene — THINKERS circles on slowly, ACTERS thins
-   out — inside their own cell; those are skipped), and nothing leaves the stage card: the area around it stands still.
+   out — inside their own cell; those are skipped), and nothing leaves the stage in the lower half: the strip above it,
+   the strip below it and the area beside the matrix stand still.
 Reads think_and_do_matrix_final.mp4 through Remotion's ffmpeg. Needs numpy + Pillow. Prints PASS / FAIL per check."""
 import io
 import json
@@ -48,7 +49,6 @@ def report(name, good, detail):
 X0, Y0, MX, MY, X1, Y1 = 190, 560, 550, 920, 910, 1280        # PLOT, MID, END
 CARD = (40, 520, 920, 880)
 DOCK_S, DOCK_X, DOCK_Y = 0.6, 224, 366
-STAGE = (40, 916, 920, 484)
 centred = lambda x, y: (x, y)
 docked = lambda x, y: (CARD[0] * 0 + DOCK_X + (x - CARD[0]) * DOCK_S, DOCK_Y + (y - CARD[1]) * DOCK_S)
 CELL = {"ACTERS": (X0, Y0), "DOERS": (MX, Y0), "WATCHERS": (X0, MY), "THINKERS": (MX, MY)}
@@ -120,9 +120,8 @@ for q in CELL:                                          # every label keeps a vi
 
 active = {2: "WATCHERS", 3: "THINKERS", 4: "ACTERS", 5: "DOERS"}
 moves_on = {2: set(), 3: set(), 4: {"THINKERS"}, 5: {"THINKERS", "ACTERS"}}
-sx, sy, sw, sh = (v // 2 for v in STAGE)
-around = {"left of the stage": (sy, sy + sh, 0, sx - 3), "right of the stage": (sy, sy + sh, sx + sw + 3, W), "between matrix and stage": (449, sy - 2, 60, 480),
-          "under the stage": (sy + sh + 2, sy + sh + 10, 0, W), "left of the matrix": (184, 446, 0, 109), "right of the matrix": (184, 446, 391, W)}
+# the stage is the whole lower half (y 906–1410 at full size): above it, below it and beside the matrix nothing may react
+around = {"between matrix and stage": (449, 452, 0, W), "under the stage": (706, 711, 0, W), "left of the matrix": (184, 446, 0, 109), "right of the matrix": (184, 446, 391, W)}
 for n, q in active.items():
     fa, fb = max(S[n]["from"] + 14, DOCKED[0]), min(S[n]["to"] - 1, DOCKED[1])
     for other in CELL:

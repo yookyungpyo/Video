@@ -60,6 +60,6 @@ export const fontCss = `
 // ---- two layouts -------------------------------------------------------------------------------------------
 // Hook and ending: the matrix stands in the middle of the screen (the numbers above).
 // While the four types are explained it is docked in the upper half — the same matrix, scaled as one piece — and
-// the lower half is a stage on which a pictogram acts out the type.
+// the lower half is an open stage on which one large pictogram acts out the type.
 export const DOCK = { s: 0.6, x: 224, y: 366 };                     // scale, and where the card's top-left corner goes
-export const STAGE = { x: 40, y: 916, w: 920, h: 484, r: 44, floor: 404 };
+export const STAGE = { x: 0, y: 906, w: 1080, h: 504, floor: 480 };          // no card: the whole lower half, clipped
