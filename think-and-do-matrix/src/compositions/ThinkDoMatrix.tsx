@@ -7,7 +7,9 @@ import { Acters } from "../quadrants/Acters";
 import { Doers } from "../quadrants/Doers";
 import { Thinkers } from "../quadrants/Thinkers";
 import { Watchers } from "../quadrants/Watchers";
-import { BLACK, fontCss } from "../theme";
+import { dockAt, matrixTransform } from "../config/layout";
+import { StageCard } from "../stage/StageCard";
+import { BLACK, H, W, fontCss } from "../theme";
 
 const Fonts: React.FC = () => {
   const [h] = useState(() => delayRender("fonts"));
@@ -20,21 +22,26 @@ const Fonts: React.FC = () => {
 };
 
 // Layers, bottom to top:
-//   Matrix      static — card, axes, dividers, axis labels. No props, no frame.
-//   quadrants   one component each; every effect is clipped to its own cell
-//   Flow        light along the lines (hook, ending)
-//   Hook / Captions   words above and below the matrix
+//   the matrix group   Matrix (static — card, axes, dividers, axis labels: no props, no frame), the four quadrant
+//                      components (each clipped to its own cell) and Flow (light along the lines). The group is
+//                      moved and scaled as ONE piece: centred for hook and ending, docked in the upper half while
+//                      the types are explained. Inside the group nothing ever changes place.
+//   StageCard          the lower half while docked: a pictogram acts out the type
+//   Hook / Captions    words above and below
 export const ThinkDoMatrix: React.FC = () => {
   const g = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: BLACK, overflow: "hidden" }}>
       <Fonts />
-      <Matrix />
-      <Acters g={g} />
-      <Doers g={g} />
-      <Watchers g={g} />
-      <Thinkers g={g} />
-      <Flow g={g} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transformOrigin: "0 0", transform: matrixTransform(dockAt(g)) }}>
+        <Matrix />
+        <Acters g={g} />
+        <Doers g={g} />
+        <Watchers g={g} />
+        <Thinkers g={g} />
+        <Flow g={g} />
+      </div>
+      <StageCard g={g} />
       <Hook g={g} />
       <Captions g={g} />
       <Audio src={staticFile("audio/track.mp4")} />

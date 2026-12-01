@@ -1,6 +1,7 @@
 import React from "react";
 import { spring } from "remotion";
 import { CUE } from "../config/cues";
+import { dockAt } from "../config/layout";
 import { SCENE_T, cue, sceneAt } from "../data";
 import { CX, FPS, ORANGE, SANS, WHITE, easeOut, ramp } from "../theme";
 
@@ -16,11 +17,15 @@ const In: React.FC<{ g: number; at: number; out?: number; y: number; size: numbe
 };
 
 export const Hook: React.FC<{ g: number }> = ({ g }) => {
-  // on screen from the very first frame; after the hook it stays as the title of the chart, a little quieter
-  const dim = 1 - 0.42 * ramp(g, SCENE_T[1].to - 4, SCENE_T[1].to + 10);
+  // on screen from the very first frame; it makes room while the matrix is docked in the upper half and comes back,
+  // a little quieter, when the matrix returns to the middle for the ending
+  const d = dockAt(g);
+  const late = g >= SCENE_T[6].from - 4;
+  const level = (1 - Math.min(1, d * 2.2)) * (late ? 0.58 : 1);
+  if (level <= 0.01) return null;
   const rise = (1 - ramp(g, 0, 8, easeOut)) * 10;
   return (
-    <div style={{ opacity: dim, transform: `translateY(${rise.toFixed(1)}px)` }}>
+    <div style={{ opacity: level, transform: `translateY(${(rise - d * 30).toFixed(1)}px)` }}>
       <div style={{ ...line(58, 800), top: 372 }}>조직에는 어떤 유형의</div>
       <div style={{ ...line(58, 800), top: 440 }}>사람이 있을까?</div>
     </div>

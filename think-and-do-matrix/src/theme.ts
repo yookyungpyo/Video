@@ -56,3 +56,10 @@ export const fontCss = `
 @font-face { font-family: 'Pretendard'; font-weight: 700; src: url('${staticFile("fonts/Pretendard-Bold.woff2")}') format('woff2'); }
 @font-face { font-family: 'Pretendard'; font-weight: 800; src: url('${staticFile("fonts/Pretendard-ExtraBold.woff2")}') format('woff2'); }
 `;
+
+// ---- two layouts -------------------------------------------------------------------------------------------
+// Hook and ending: the matrix stands in the middle of the screen (the numbers above).
+// While the four types are explained it is docked in the upper half — the same matrix, scaled as one piece — and
+// the lower half is a stage on which a pictogram acts out the type.
+export const DOCK = { s: 0.6, x: 224, y: 366 };                     // scale, and where the card's top-left corner goes
+export const STAGE = { x: 40, y: 916, w: 920, h: 484, r: 44, floor: 404 };
