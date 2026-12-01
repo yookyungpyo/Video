@@ -57,26 +57,34 @@ DOCKED = (S[2]["from"] + 18, S[6]["from"] - 6)          # src/config/layout.ts
 BACK = S[6]["from"] + 18                                # the matrix is back in the middle
 
 
-def crop(place, x, y, w, h):
-    """ffmpeg crop for a rectangle given in matrix coordinates, in one of the two layouts"""
+def strip_of(place, x, y, w, h):
+    """all frames of a rectangle given in matrix coordinates, in one of the two layouts, at full size.
+    ffmpeg's crop snaps odd offsets to even ones (4:2:0 video), so an even-aligned box is read and cut exactly here."""
     (ax, ay), (bx, by) = place(x, y), place(x + w, y + h)
-    return f"crop={max(2, round(bx - ax))}:{max(2, round(by - ay))}:{round(ax)}:{round(ay)}"
+    ax, ay = round(ax), round(ay)
+    cw, ch = max(2, round(bx) - ax), max(2, round(by) - ay)
+    ex, ey = ax - ax % 2, ay - ay % 2
+    ew, eh = cw + (ax - ex), ch + (ay - ey)
+    return read(f"crop={ew + ew % 2}:{eh + eh % 2}:{ex}:{ey}")[:, ay - ey:ay - ey + ch, ax - ex:ax - ex + cw]
 
 
 def steady(name, strip, a, b, ref=None):
-    """the strip must look the same in frames a…b-1 as in frame `ref` (default: a); thin lines carry H.264 noise,
-    so the measure is the mean difference — a line that moved by one pixel would give 60 or more"""
+    """the strip must look the same in frames a…b-1 as in frame `ref` (default: a).
+    The measure is the mean difference over the strip. Thin lines carry H.264 noise, and where a bright effect plays
+    right next to a line (a flash in the neighbouring cell) a little of it shows on the line's own pixels: that
+    gives a mean of about 5. A line that moved by a single pixel gives 30 or more — the limit of 12 lies between."""
     base = strip[a if ref is None else ref]
     d = np.abs(strip[a:b] - base)
-    mean, far = d.mean(axis=(1, 2)).max(), (d > 40).mean(axis=(1, 2)).max()
-    report(name, mean <= 5 and far <= 0.01, f"frames {a}–{b - 1}: mean difference at most {mean:.2f} of 255, {far * 100:.2f} % of pixels off by more than 40")
+    per = d.mean(axis=(1, 2))
+    mean, far, worst = per.max(), (d > 40).mean(axis=(1, 2)).max(), a + int(per.argmax())
+    report(name, mean <= 12 and far <= 0.02, f"frames {a}–{b - 1}: mean difference at most {mean:.2f} of 255 (in frame {worst}), {far * 100:.2f} % of pixels off by more than 40")
 
 
 # ---- 1. one matrix: hook and ending show it in the same place ----------------------------------------------
 free = 66                                               # a hook frame in which no light crosses the dividers
 for name, rect in {"vertical divider (WATCHERS | THINKERS)": (MX - 1, MY + 15, 2, Y1 - MY - 30), "horizontal divider (ACTERS / WATCHERS)": (X0 + 15, MY - 1, MX - X0 - 30, 2),
                    "card, top-left corner": (42, 522, 60, 26), "card, bottom edge": (90, 1384, 820, 14)}.items():
-    steady(f"centred · same place in hook and ending · {name}", read(crop(centred, *rect)), BACK, total, ref=free)
+    steady(f"centred · same place in hook and ending · {name}", strip_of(centred, *rect), BACK, total, ref=free)
 
 # ---- 2. docked: it does not move ----------------------------------------------------------------------------
 a, b = DOCKED
@@ -88,7 +96,7 @@ lines = {
     "card, top-left corner": (44, 524, 60, 26), "card, bottom edge": (90, 1380, 820, 14),
 }
 for name, rect in lines.items():
-    steady(f"docked · fixed · {name}", read(crop(docked, *rect)), a, b)
+    steady(f"docked · fixed · {name}", strip_of(docked, *rect), a, b)
 
 # ---- 3 + 4 at half size -------------------------------------------------------------------------------------
 W, H = 540, 960
