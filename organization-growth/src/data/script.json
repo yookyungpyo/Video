@@ -1,0 +1,22 @@
+{
+ "title": "받은 만큼, 이제는 내가",
+ "_": "Narration phrase by phrase — this file drives the timing. What is shown on screen is laid out per scene in src/config/scenes.tsx. lead / tail = silence before the first and after the last word of a scene, in seconds.",
+ "targetFrames": 1410,
+ "readingRate": 5.2,
+ "tailHold": 3.2,
+ "music": "auto",
+ "subtitles": false,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 → scripts/split_take.py → scene-XX.wav",
+ "scenes": [
+  { "n": 1, "title": "질문", "window": [0, 1], "lead": 0.2, "tail": 0.3, "chunks": [ { "text": "나는 조직에 기여하는 만큼," }, { "text": "보상받고 있을까?" } ] },
+  { "n": 2, "title": "관점의 전환", "window": [1, 2], "tail": 0.3, "chunks": [ { "text": "생각해 보니," }, { "text": "난 이미," }, { "text": "조직에서 많은 혜택을 얻고 있다." } ] },
+  { "n": 3, "title": "사람", "window": [2, 3], "tail": 0.25, "chunks": [ { "text": "혼자였다면 만나지 못했을," }, { "text": "사람들을 만나고," } ] },
+  { "n": 4, "title": "경험", "window": [3, 4], "tail": 0.25, "chunks": [ { "text": "내 능력만으로는 경험하지 못했을 일들을," }, { "text": "경험하고," } ] },
+  { "n": 5, "title": "성장", "window": [4, 5], "tail": 0.25, "chunks": [ { "text": "다른 사람의 지식과 경험을 통해," }, { "text": "성장하고," } ] },
+  { "n": 6, "title": "신뢰와 기회", "window": [5, 6], "tail": 0.4, "chunks": [ { "text": "조직이 쌓아온 신뢰 덕분에," }, { "text": "더 큰 기회를 얻는다." } ] },
+  { "n": 7, "title": "자기 성찰", "window": [6, 7], "lead": 0.3, "tail": 0.5, "chunks": [ { "text": "그런데 나는," }, { "text": "내가 조직에 기여한 것만," }, { "text": "계산하고 있었다." } ] },
+  { "n": 8, "title": "깨달음", "window": [7, 8], "lead": 0.3, "tail": 1.0, "chunks": [ { "text": "지금의 내 능력 중," }, { "text": "얼마나 많은 것이," }, { "text": "온전히 내 것이었을까?" } ] },
+  { "n": 9, "title": "결론", "window": [8, 9], "tail": 0.45, "chunks": [ { "text": "조직은," }, { "text": "내가 능력을 제공하는 곳이기도 하지만," }, { "text": "내 능력을 만들어 준 곳이기도 하다." } ] },
+  { "n": 10, "title": "엔딩", "window": [9, 10], "chunks": [ { "text": "이제는," }, { "text": "내가 받은 기회만큼," }, { "text": "누군가에게 기회를," }, { "text": "만들어 줄 차례다." } ] }
+ ]
+}

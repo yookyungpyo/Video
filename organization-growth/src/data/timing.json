@@ -1,0 +1,371 @@
+{
+ "fps": 30,
+ "totalFrames": 1410,
+ "targetFrames": 1410,
+ "voiced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "naturalNarrationSeconds": 55.1,
+ "overflowSeconds": 0,
+ "scenes": [
+  {
+   "n": 1,
+   "from": 0,
+   "to": 115,
+   "voice": true,
+   "voiceEnd": 106,
+   "chunks": [
+    {
+     "start": 6,
+     "end": 74,
+     "text": "나는 조직에 기여하는 만큼,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 74,
+     "end": 115,
+     "text": "보상받고 있을까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "from": 115,
+   "to": 241,
+   "voice": true,
+   "voiceEnd": 232,
+   "chunks": [
+    {
+     "start": 118,
+     "end": 152,
+     "text": "생각해 보니,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 152,
+     "end": 176,
+     "text": "난 이미,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 176,
+     "end": 241,
+     "text": "조직에서 많은 혜택을 얻고 있다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "from": 241,
+   "to": 343,
+   "voice": true,
+   "voiceEnd": 335,
+   "chunks": [
+    {
+     "start": 244,
+     "end": 300,
+     "text": "혼자였다면 만나지 못했을,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 300,
+     "end": 343,
+     "text": "사람들을 만나고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "from": 343,
+   "to": 459,
+   "voice": true,
+   "voiceEnd": 452,
+   "chunks": [
+    {
+     "start": 346,
+     "end": 431,
+     "text": "내 능력만으로는 경험하지 못했을 일들을,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 49,
+     "lines": 1
+    },
+    {
+     "start": 431,
+     "end": 459,
+     "text": "경험하고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "from": 459,
+   "to": 557,
+   "voice": true,
+   "voiceEnd": 549,
+   "chunks": [
+    {
+     "start": 462,
+     "end": 529,
+     "text": "다른 사람의 지식과 경험을 통해,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 529,
+     "end": 557,
+     "text": "성장하고,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "from": 557,
+   "to": 673,
+   "voice": true,
+   "voiceEnd": 661,
+   "chunks": [
+    {
+     "start": 560,
+     "end": 619,
+     "text": "조직이 쌓아온 신뢰 덕분에,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 619,
+     "end": 673,
+     "text": "더 큰 기회를 얻는다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "from": 673,
+   "to": 812,
+   "voice": true,
+   "voiceEnd": 797,
+   "chunks": [
+    {
+     "start": 682,
+     "end": 713,
+     "text": "그런데 나는,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 713,
+     "end": 760,
+     "text": "내가 조직에 기여한 것만,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 760,
+     "end": 812,
+     "text": "계산하고 있었다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "from": 812,
+   "to": 983,
+   "voice": true,
+   "voiceEnd": 953,
+   "chunks": [
+    {
+     "start": 821,
+     "end": 867,
+     "text": "지금의 내 능력 중,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 867,
+     "end": 909,
+     "text": "얼마나 많은 것이,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 909,
+     "end": 983,
+     "text": "온전히 내 것이었을까?",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "from": 983,
+   "to": 1159,
+   "voice": true,
+   "voiceEnd": 1145,
+   "chunks": [
+    {
+     "start": 986,
+     "end": 1000,
+     "text": "조직은,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1000,
+     "end": 1081,
+     "text": "내가 능력을 제공하는 곳이기도 하지만,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 52,
+     "lines": 1
+    },
+    {
+     "start": 1081,
+     "end": 1159,
+     "text": "내 능력을 만들어 준 곳이기도 하다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "from": 1159,
+   "to": 1410,
+   "voice": true,
+   "voiceEnd": 1314,
+   "chunks": [
+    {
+     "start": 1162,
+     "end": 1185,
+     "text": "이제는,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1185,
+     "end": 1235,
+     "text": "내가 받은 기회만큼,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1235,
+     "end": 1283,
+     "text": "누군가에게 기회를,",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    },
+    {
+     "start": 1283,
+     "end": 1410,
+     "text": "만들어 줄 차례다.",
+     "quote": false,
+     "rhythm": false,
+     "center": false,
+     "fontSize": 54,
+     "lines": 1
+    }
+   ]
+  }
+ ]
+}
