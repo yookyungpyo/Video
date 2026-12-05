@@ -1,0 +1,23 @@
+{
+ "_": "The narration, phrase by phrase. The film keeps its schedule (src/data/timing.json); each phrase is placed on a frame of it. at = where the phrase goes: a frame number, \"cue:NAME\" (a cue of timing.json) or \"after\" (right after the previous phrase, `gap` seconds later). word = which word of the phrase lands on that frame (0 = the first). The wording must match audio/narration/full-take.mp3 word for word (words.json).",
+ "gap": 0.18,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3",
+ "phrases": [
+  { "scene": 1, "text": "AI를 쓸수록,", "at": 3 },
+  { "scene": 1, "text": "우리는 더 유능해지는 걸까?", "at": "after" },
+  { "scene": 2, "text": "우리는 고민하고,", "at": 108 },
+  { "scene": 3, "text": "실패하고,", "at": 168 },
+  { "scene": 4, "text": "다시 시도하면서,", "at": 229 },
+  { "scene": 4, "text": "성장해 왔다.", "at": "cue:grow4" },
+  { "scene": 5, "text": "그런데 AI는,", "at": 334 },
+  { "scene": 5, "text": "그 과정을 건너뛰게 해준다.", "at": "cue:skip5", "word": 2 },
+  { "scene": 6, "text": "같은 결과를 얻었다.", "at": 453 },
+  { "scene": 7, "text": "하지만,", "at": 543 },
+  { "scene": 7, "text": "같은 성장을 했을까?", "at": "cue:ask7" },
+  { "scene": 8, "text": "반복은 AI에게 맡기되,", "at": 681 },
+  { "scene": 8, "text": "고민과 판단까지 맡기지는 말자.", "at": "cue:judge8" },
+  { "scene": 9, "text": "AI에게 일을 맡기는 것과,", "at": 861 },
+  { "scene": 9, "text": "나의 성장을 맡기는 것은,", "at": 924 },
+  { "scene": 9, "text": "다르다.", "at": "cue:last9" }
+ ]
+}

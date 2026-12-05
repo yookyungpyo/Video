@@ -1,5 +1,5 @@
 {
- "_": "The schedule of the film, in frames (30 fps; 30 frames = 1 second). There is no narration: this file is written by hand, and both the picture (src/config) and the sound (scripts/build_audio.py) read it. cues = moments picture and sound share.",
+ "_": "The schedule of the film, in frames (30 fps; 30 frames = 1 second). This file is written by hand; the picture (src/config) and the sound (scripts/build_audio.py) both read it, and the narration is fitted into it (src/data/script.json). cues = moments picture and sound share.",
  "fps": 30,
  "totalFrames": 1080,
  "scenes": [
@@ -22,8 +22,8 @@
   "grow4": 285,
   "door5": 330,
   "chip5": [346, 366],
-  "skip5": 388,
-  "shoot5": 398,
+  "skip5": 396,
+  "shoot5": 406,
   "arrive6": 452,
   "bubbles7": [556, 580],
   "dip7": [598, 652],

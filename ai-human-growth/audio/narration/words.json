@@ -1,0 +1,216 @@
+{
+ "_": "Word timestamps of audio/narration/full-take.mp3 as returned by ElevenLabs with the take (seconds, about 80 ms steps). scripts/build_audio.py uses them to find the phrases and refines every cut against the sound itself.",
+ "take": "take-a.mp3",
+ "words": [
+  {
+   "text": "AI를",
+   "start": 0.0,
+   "end": 0.56
+  },
+  {
+   "text": "쓸수록,",
+   "start": 0.68,
+   "end": 1.36
+  },
+  {
+   "text": "우리는",
+   "start": 1.44,
+   "end": 1.92
+  },
+  {
+   "text": "더",
+   "start": 2.0,
+   "end": 2.16
+  },
+  {
+   "text": "유능해지는",
+   "start": 2.24,
+   "end": 2.72
+  },
+  {
+   "text": "걸까?",
+   "start": 2.8,
+   "end": 3.2
+  },
+  {
+   "text": "우리는",
+   "start": 3.84,
+   "end": 4.32
+  },
+  {
+   "text": "고민하고,",
+   "start": 4.4,
+   "end": 5.36
+  },
+  {
+   "text": "실패하고,",
+   "start": 5.44,
+   "end": 6.24
+  },
+  {
+   "text": "다시",
+   "start": 6.32,
+   "end": 6.56
+  },
+  {
+   "text": "시도하면서,",
+   "start": 6.64,
+   "end": 7.44
+  },
+  {
+   "text": "성장해",
+   "start": 7.52,
+   "end": 7.88
+  },
+  {
+   "text": "왔다.",
+   "start": 7.92,
+   "end": 8.8
+  },
+  {
+   "text": "그런데",
+   "start": 8.88,
+   "end": 9.2
+  },
+  {
+   "text": "AI는,",
+   "start": 9.28,
+   "end": 10.08
+  },
+  {
+   "text": "그",
+   "start": 10.16,
+   "end": 10.32
+  },
+  {
+   "text": "과정을",
+   "start": 10.4,
+   "end": 10.96
+  },
+  {
+   "text": "건너뛰게",
+   "start": 11.12,
+   "end": 11.52
+  },
+  {
+   "text": "해준다.",
+   "start": 11.6,
+   "end": 12.56
+  },
+  {
+   "text": "같은",
+   "start": 12.64,
+   "end": 12.96
+  },
+  {
+   "text": "결과를",
+   "start": 13.04,
+   "end": 13.44
+  },
+  {
+   "text": "얻었다.",
+   "start": 13.52,
+   "end": 14.4
+  },
+  {
+   "text": "하지만,",
+   "start": 14.48,
+   "end": 15.28
+  },
+  {
+   "text": "같은",
+   "start": 15.36,
+   "end": 15.68
+  },
+  {
+   "text": "성장을",
+   "start": 15.76,
+   "end": 16.08
+  },
+  {
+   "text": "했을까?",
+   "start": 16.16,
+   "end": 17.28
+  },
+  {
+   "text": "반복은",
+   "start": 17.44,
+   "end": 18.0
+  },
+  {
+   "text": "AI에게",
+   "start": 18.08,
+   "end": 18.64
+  },
+  {
+   "text": "맡기되,",
+   "start": 18.76,
+   "end": 19.52
+  },
+  {
+   "text": "고민과",
+   "start": 19.6,
+   "end": 20.16
+  },
+  {
+   "text": "판단까지",
+   "start": 20.28,
+   "end": 20.96
+  },
+  {
+   "text": "맡기지는",
+   "start": 21.04,
+   "end": 21.52
+  },
+  {
+   "text": "말자.",
+   "start": 21.6,
+   "end": 22.48
+  },
+  {
+   "text": "AI에게",
+   "start": 22.56,
+   "end": 23.2
+  },
+  {
+   "text": "일을",
+   "start": 23.28,
+   "end": 23.52
+  },
+  {
+   "text": "맡기는",
+   "start": 23.6,
+   "end": 23.92
+  },
+  {
+   "text": "것과,",
+   "start": 24.0,
+   "end": 24.64
+  },
+  {
+   "text": "나의",
+   "start": 24.72,
+   "end": 24.96
+  },
+  {
+   "text": "성장을",
+   "start": 25.04,
+   "end": 25.44
+  },
+  {
+   "text": "맡기는",
+   "start": 25.56,
+   "end": 25.84
+  },
+  {
+   "text": "것은,",
+   "start": 25.92,
+   "end": 26.4
+  },
+  {
+   "text": "다르다.",
+   "start": 26.48,
+   "end": 27.12
+  }
+ ]
+}

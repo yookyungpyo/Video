@@ -6,7 +6,7 @@ AI를 쓰는 것 자체가 아니라, 성장에 필요한 고민과 판단의 �
 - React + TypeScript + Remotion 4 · FFmpeg · 1080×1920 · 30fps · H.264(yuv420p, BT.709) + AAC · MP4 faststart
 - **결과 파일:** `ai-human-growth_final.mp4`
 - **길이:** **36.00초(1080프레임)**
-- 자막 · 음악 · 효과음이 들어간 완성본입니다(내레이션 없음).
+- 내레이션 · 자막 · 음악 · 효과음이 들어간 완성본입니다. 음성은 기존 36초 구성 안에 맞춰 넣었고, 빠르게 하거나 자르지 않았습니다.
 
 ## 실행 · 렌더링 명령어 (`ai-human-growth` 폴더에서)
 
@@ -17,11 +17,11 @@ npm run render             # → ai-human-growth_final.mp4
 npm run verify             # 해상도 · fps · 프레임 수 · 코덱 · yuv420p · faststart · 오디오 검사 + output/stills/
 ```
 
-이미지 · 음악 · 타이밍을 바꿀 때 (Python: numpy, pillow):
+이미지 · 음성 · 음악 · 타이밍을 바꿀 때 (Python: numpy, pillow):
 
 ```bash
 python scripts/split_storyboard.py   # storyboard.png → scenes/scene_01~09.png + 작업용 사본(public/scenes/)
-python scripts/build_audio.py        # 음악/효과음 합성 → public/audio/track.mp4 (src/data/timing.json을 읽음)
+python scripts/build_audio.py        # 음성 배치(src/data/voice.json) + 음악/효과음 합성 + 믹스 → public/audio/track.mp4
 ```
 
 ## 수정하는 곳
@@ -30,6 +30,8 @@ python scripts/build_audio.py        # 음악/효과음 합성 → public/audio/
 |---|---|
 | **화면 자막**(문구 · 크기 · 색 · 등장 방식 · 등장 프레임) | `src/config/subtitles.tsx` — 파일 맨 위에 사용법 |
 | 장면 길이, 그림과 소리가 함께 쓰는 순간(`cues`) | `src/data/timing.json` → 바꾼 뒤 `python scripts/build_audio.py` |
+| 내레이션 구절과 각 구절이 놓이는 프레임 | `src/data/script.json` → `python scripts/build_audio.py` |
+| 음성을 바꿀 때 | `audio/narration/full-take.mp3`와 단어 타임스탬프 `audio/narration/words.json`을 함께 교체 → `python scripts/build_audio.py` |
 | 장면별 카메라 · 움직임 · 장면 연결 | `src/config/scenes.tsx` |
 | 색 · 그림 영역 · 자막 위치 | `src/theme.ts` |
 
@@ -71,18 +73,22 @@ python scripts/build_audio.py        # 음악/효과음 합성 → public/audio/
 
 ## 소리
 
-외부 음원 없이 `scripts/build_audio.py`가 전부 합성합니다(저작권 문제 없음).
-
-- 음악: 조용한 피아노와 패드(D단조 → F장조). 씬 1 질문처럼 올라가는 단음 → 씬 2 낮은 맥박 → 씬 3 베이스만 남음 → 씬 4 상승하는 아르페지오가 "성장"에서 밝은 화음으로 → 씬 7 질문 직전 약 1.8초 동안 음악이 숨을 죽임 → 씬 8 따뜻한 분산화음 → 씬 9 잔잔한 피아노, "다르다."에서 낮은 화음 하나가 울리고 사라짐.
-- 효과음: 마커 소리(그려질 때), 발걸음, 넘어지는 충격음과 낙서 소리, 상승 라이저, 엘리베이터 벨과 빠른 상승음, 성취 차임, 말풍선 팝, 노트북의 작은 작업음.
+- 내레이션: ElevenLabs `eleven_v4`, Minho(차분한 중저음 한국어 남성). 한 번에 읽은 테이크를 쉼 위치에서 16개 구절로 나눠, 각 구절을 화면의 해당 프레임에 놓았습니다(`src/data/script.json`). 속도 변경 없음. "성장", "건너뛰게", "같은 성장", "고민과 판단", "다르다."는 글자가 나타나는 프레임에 맞춰 말합니다.
+- 음악 · 효과음: 외부 음원 없이 `scripts/build_audio.py`가 전부 합성합니다(저작권 문제 없음).
+  - 음악: 조용한 피아노와 패드(D단조 → F장조). 씬 1 질문처럼 올라가는 단음 → 씬 2 낮은 맥박 → 씬 3 베이스만 남음 → 씬 4 상승하는 아르페지오가 "성장"에서 밝은 화음으로 → 씬 7 질문 직전 약 1.8초 동안 음악이 숨을 죽임 → 씬 8 따뜻한 분산화음 → 씬 9 잔잔한 피아노, "다르다."에서 낮은 화음 하나가 울리고 사라짐.
+  - 효과음: 마커 소리(그려질 때), 발걸음, 넘어지는 충격음과 낙서 소리, 상승 라이저, 엘리베이터 벨과 빠른 상승음, 성취 차임, 말풍선 팝, 노트북의 작은 작업음.
+- 음성이 나오는 동안 음악과 효과음은 자동으로 낮아집니다. 빌드할 때 장면별 레벨(150Hz 이상)을 출력합니다.
 
 ## 폴더
 
 ```
 storyboard.png            원본 스토리보드 (1672×941, 3×3)
 scenes/scene_01~09.png    분리된 9개 장면(테두리 · 여백 제거)
-audio/bgm.m4a · sfx.m4a   스템(음악 · 효과음) / audio/sfx/*.wav 효과음 낱개
+audio/narration/          full-take.mp3(사용한 테이크) · take-a/take-b.mp3(원본 두 테이크) · words.json(단어 타임스탬프) · phrase-XX.wav
+audio/narration.m4a · bgm.m4a · sfx.m4a   스템(내레이션 · 음악 · 효과음) / audio/sfx/*.wav 효과음 낱개
 src/data/timing.json      장면과 큐의 프레임 (직접 수정하는 일정표)
+src/data/script.json      내레이션 구절과 각 구절이 놓이는 프레임
+src/data/voice.json       구절 · 단어가 실제로 놓인 프레임 (자동 생성, 자막이 이 값을 따름)
 src/data/scenes.json      장면 크기 · 비율 · 오렌지 영역 (자동 생성)
 src/config/subtitles.tsx  장면별 자막과 타이밍
 src/config/scenes.tsx     장면별 카메라 · 움직임 · 장면 연결
@@ -96,3 +102,5 @@ src/compositions/AiHumanGrowth.tsx   전체 조립
 - 원본 장면은 약 536×294px이라 기본 화면에서 약 2배, 가장 가까운 구간(씬 4 주먹, 씬 8 노트북)에서 약 3.5배 확대됩니다. 선화라서 확대에 강한 편이지만 아주 날카롭지는 않습니다.
 - 씬 7의 보조 텍스트(경험과 성장 · 시간과 효율)는 말풍선 바로 아래가 아니라 각 인물 아래에 두었습니다. 말풍선 아래는 인물의 머리라서 글자가 그림과 겹치기 때문입니다.
 - 씬 5는 자막을 3줄(지시서는 2줄), 씬 6은 2줄(지시서는 1줄)로 나눴습니다. 핵심어를 90px 이상으로 키우면 한 줄에 들어가지 않기 때문입니다. 문장은 그대로입니다.
+- 단어 타임스탬프는 ElevenLabs가 테이크와 함께 돌려준 값(약 0.08초 단위)입니다. 구절의 시작과 기준 단어는 실제 소리에 맞춰 다시 잡았고, 그 밖의 단어는 타임스탬프 그대로라 2프레임쯤 어긋날 수 있습니다. "고민하고, / 실패하고, / 다시 시도하면서,"는 원래 거의 쉬지 않고 이어 읽은 부분이라 구절 끝을 조금 더 길게 페이드했습니다.
+- 씬 7의 보조 텍스트(경험과 성장 · 시간과 효율)는 화면에만 나오고 읽지 않습니다.
