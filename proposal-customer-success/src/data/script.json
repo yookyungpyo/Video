@@ -1,0 +1,52 @@
+{
+ "_": "The narration, sentence by sentence — it drives the timing. neg = the 'not this' sentence, pos = the key sentence; the frame the narrator starts pos is the hit of the scene. The wording must match audio/narration/full-take.mp3 word for word (words.json). gap = shortest silence between two scenes, lead = silence before the first word, endHold = how long the last card stays after the voice, all in seconds; tail = extra silence after one scene.",
+ "bpm": 120,
+ "lead": 0.25,
+ "gap": 0.3,
+ "endHold": 1.5,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 (take-a)",
+ "scenes": [
+  {
+   "n": 1,
+   "title": "질문",
+   "tail": 0.5,
+   "neg": "제안의 본질은,",
+   "pos": "무엇일까?"
+  },
+  {
+   "n": 2,
+   "title": "역량이 아니라 고객의 성공",
+   "neg": "제안은 우리의 역량을 자랑하는 것이 아니라,",
+   "pos": "고객의 성공을 설계하는 것이다."
+  },
+  {
+   "n": 3,
+   "title": "무엇을 할지가 아니라 무엇을 얻을지",
+   "neg": "제안은 우리가 무엇을 할 것인지가 아니라,",
+   "pos": "고객이 무엇을 얻게 될 것인지를 보여주는 것이다."
+  },
+  {
+   "n": 4,
+   "title": "수행 방법이 아니라 변화된 미래",
+   "neg": "제안은 수행 방법을 파는 것이 아니라,",
+   "pos": "변화된 미래를 파는 것이다."
+  },
+  {
+   "n": 5,
+   "title": "과업 해결을 넘어 성공의 약속",
+   "neg": "제안은 고객의 과업을 해결하는 것을 넘어,",
+   "pos": "고객의 성공을 약속하는 것이다."
+  },
+  {
+   "n": 6,
+   "title": "고객이 얻고 싶은 것",
+   "neg": "고객은 당신의 역량을 사고 싶은 것이 아니다.",
+   "pos": "자신의 성공을 얻고 싶은 것이다.",
+   "twoSentences": true
+  }
+ ],
+ "end": {
+  "neg": "우리의 역량이 아니라,",
+  "pos": "고객의 성공을 팔아라."
+ }
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import { END, SCENE_T } from "../data";
+import { END, SCENE_T, word } from "../data";
 import { Box, Row, T } from "../components/Type";
 import { GREY, ORANGE, SANS, W, WHITE, WORDS, easeExpo, easeOut, ramp } from "../theme";
 import { HIT } from "./cues";
@@ -9,12 +9,14 @@ import { HIT } from "./cues";
 // The sentences are the approved script: change them only on purpose.
 //
 //   Every scene from 2 to 6 has two sentences:
-//     NEG   "not this" — small, grey, at y 1196. It arrives with the scene and steps back (dimmer, smaller) the
-//           moment the key sentence lands.
-//     POS   the key sentence — large, the keyword in orange ExtraBold, at y 1340. It lands on HIT[n]
-//           (src/data/timing.json, "hit"), together with the impact in the music.
-//   at    frame a word appears on (30 frames = 1 second);  kind  how it appears: up (mask reveal) · slam (scale
-//         impact) · track (tracking) · streak (motion blur) · pop / grow (kinetic) · wipe · blur · fade;
+//     NEG   "not this" — small, grey, at y 1196. It appears when the narrator starts the scene and steps back
+//           (dimmer, smaller) the moment the key sentence begins.
+//     POS   the key sentence — large, the keyword in orange ExtraBold, at y 1340. It lands on HIT[n], the frame
+//           the narrator starts it (src/data/timing.json, generated from the voice), with the impact in the music.
+//   at    frame a word appears on (30 frames = 1 second).  word(n, i) = the frame the narrator says word i of the
+//         key sentence of scene n;  add or subtract frames to move a word.
+//   kind  how it appears: up (mask reveal) · slam (scale impact) · track (tracking) · streak (motion blur) ·
+//         pop / grow (kinetic) · wipe · blur · fade;
 //   sweep frame a band of light crosses the word;  dissolve [from, to]  the line loses focus and disappears.
 //
 // Every word stays between y 1196 and y 1588 and left of x 930 (Instagram covers the rest).
@@ -29,7 +31,7 @@ type NegKind = "stagger" | "wipe" | "track" | "blur";
 
 /** The "not this" sentence: grey and small; when the key sentence lands it steps back. */
 const Neg: React.FC<{ g: number; n: number; lines: string[]; kind: NegKind; dissolve?: boolean }> = ({ g, n, lines, kind, dissolve }) => {
-  const at = S[n].from + 3;
+  const at = S[n].voice - 2;                       // with the narrator's first word
   const back = ramp(g, HIT[n] - 3, HIT[n] + 7, easeOut);
   let w = 0;
   return (
@@ -57,7 +59,7 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
     <Box x={CX} y={1218} align="center">
       <Row>
         <T g={g} at={2} kind="up" size={84} inline>제안의 </T>
-        <T g={g} at={6} kind="up" size={100} {...K} sweep={44} inline>본질</T>
+        <T g={g} at={6} kind="up" size={100} {...K} sweep={S[1].voice + 16} inline>본질</T>
         <T g={g} at={9} kind="up" size={84} inline>은</T>
       </Row>
       <T g={g} at={HIT[1]} kind="slam" size={128} weight={800} style={{ marginTop: 6 }}>무엇일까?</T>
@@ -70,7 +72,7 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
       <Turn g={g} n={2} />
       <Box x={CX} y={WORDS.pos} align="center">
         <T g={g} at={HIT[2]} kind="slam" size={KEY} {...K} sweep={HIT[2] + 12}>고객의 성공을</T>
-        <T g={g} at={HIT[2] + 9} kind="up" size={SUB}>설계하는 것이다.</T>
+        <T g={g} at={word(2, 2) - 2} kind="up" size={SUB}>설계하는 것이다.</T>
       </Box>
     </>
   ),
@@ -82,13 +84,13 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
       <Box x={CX} y={WORDS.pos - 16} align="center">
         <Row>
           <T g={g} at={HIT[3]} kind="pop" size={78} {...K} inline origin="center bottom">고객이</T>
-          <T g={g} at={HIT[3] + 5} kind="pop" size={78} {...K} inline origin="center bottom"> 무엇을</T>
+          <T g={g} at={word(3, 1) - 1} kind="pop" size={78} {...K} inline origin="center bottom"> 무엇을</T>
         </Row>
         <Row>
-          <T g={g} at={HIT[3] + 11} kind="pop" size={78} {...K} inline origin="center bottom">얻게 될</T>
-          <T g={g} at={HIT[3] + 16} kind="pop" size={78} {...K} inline origin="center bottom"> 것인지를</T>
+          <T g={g} at={word(3, 2) - 1} kind="pop" size={78} {...K} inline origin="center bottom">얻게 될</T>
+          <T g={g} at={word(3, 4) - 1} kind="pop" size={78} {...K} inline origin="center bottom"> 것인지를</T>
         </Row>
-        <T g={g} at={HIT[3] + 26} kind="blur" size={56} style={{ marginTop: 4 }}>보여주는 것이다.</T>
+        <T g={g} at={word(3, 5) - 3} kind="blur" size={56} style={{ marginTop: 4 }}>보여주는 것이다.</T>
       </Box>
     </>
   ),
@@ -99,7 +101,7 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
       <Turn g={g} n={4} />
       <Box x={CX} y={WORDS.pos} align="center">
         <T g={g} at={HIT[4]} kind="streak" size={112} {...K} sweep={HIT[4] + 9}>변화된 미래를</T>
-        <T g={g} at={HIT[4] + 10} kind="up" size={SUB}>파는 것이다.</T>
+        <T g={g} at={word(4, 2) - 2} kind="up" size={SUB}>파는 것이다.</T>
       </Box>
     </>
   ),
@@ -111,8 +113,8 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
       <Box x={CX} y={WORDS.pos} align="center">
         <T g={g} at={HIT[5]} kind="slam" size={114} {...K} sweep={HIT[5] + 12}>고객의 성공을</T>
         <Row>
-          <T g={g} at={HIT[5] + 10} kind="pop" size={84} {...K} inline origin="center bottom">약속</T>
-          <T g={g} at={HIT[5] + 15} kind="fade" size={SUB} inline>하는 것이다.</T>
+          <T g={g} at={word(5, 2) - 1} kind="pop" size={84} {...K} inline origin="center bottom">약속</T>
+          <T g={g} at={word(5, 2) + 5} kind="fade" size={SUB} inline>하는 것이다.</T>
         </Row>
       </Box>
     </>
@@ -123,7 +125,7 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
       <Neg g={g} n={6} kind="blur" dissolve lines={["고객은 당신의 역량을", "사고 싶은 것이 아니다."]} />
       <Box x={CX} y={1226} align="center" style={{ opacity: 1 - ramp(g, END.from - 3, END.from + 4) }}>
         <T g={g} at={HIT[6]} kind="grow" size={122} {...K} sweep={HIT[6] + 14} origin="center bottom">자신의 성공을</T>
-        <T g={g} at={HIT[6] + 10} kind="up" size={78} style={{ marginTop: 4 }}>얻고 싶은 것이다.</T>
+        <T g={g} at={word(6, 2) - 2} kind="up" size={78} style={{ marginTop: 4 }}>얻고 싶은 것이다.</T>
       </Box>
     </>
   ),
