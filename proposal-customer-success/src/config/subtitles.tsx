@@ -117,13 +117,13 @@ export const TEXT: Record<number, (g: number) => React.ReactNode> = {
       </Box>
     </>
   ),
-  // 06  고객은 당신의 역량을 / 사고 싶은 것이 아니다.  (dissolves)  →  자신의 성공을 / 사고 싶은 것이다.
+  // 06  고객은 당신의 역량을 / 사고 싶은 것이 아니다.  (dissolves)  →  자신의 성공을 / 얻고 싶은 것이다.
   6: (g) => (
     <>
       <Neg g={g} n={6} kind="blur" dissolve lines={["고객은 당신의 역량을", "사고 싶은 것이 아니다."]} />
       <Box x={CX} y={1226} align="center" style={{ opacity: 1 - ramp(g, END.from - 3, END.from + 4) }}>
         <T g={g} at={HIT[6]} kind="grow" size={122} {...K} sweep={HIT[6] + 14} origin="center bottom">자신의 성공을</T>
-        <T g={g} at={HIT[6] + 10} kind="up" size={78} style={{ marginTop: 4 }}>사고 싶은 것이다.</T>
+        <T g={g} at={HIT[6] + 10} kind="up" size={78} style={{ marginTop: 4 }}>얻고 싶은 것이다.</T>
       </Box>
     </>
   ),
