@@ -1,0 +1,130 @@
+{
+ "storyboard": "storyboard.png",
+ "scenes": [
+  {
+   "n": 1,
+   "file": "scenes/scene_01.png",
+   "accent": "scenes/scene_01_accent.png",
+   "accentBox": [
+    0.3776,
+    0.006,
+    0.6449,
+    0.2457
+   ],
+   "srcW": 535,
+   "srcH": 294,
+   "aspect": 1.8197,
+   "magnification": 2.02
+  },
+  {
+   "n": 2,
+   "file": "scenes/scene_02.png",
+   "accent": null,
+   "accentBox": null,
+   "srcW": 536,
+   "srcH": 294,
+   "aspect": 1.8231,
+   "magnification": 2.01
+  },
+  {
+   "n": 3,
+   "file": "scenes/scene_03.png",
+   "accent": null,
+   "accentBox": null,
+   "srcW": 536,
+   "srcH": 294,
+   "aspect": 1.8231,
+   "magnification": 2.01
+  },
+  {
+   "n": 4,
+   "file": "scenes/scene_04.png",
+   "accent": "scenes/scene_04_accent.png",
+   "accentBox": [
+    0.679,
+    0.1092,
+    0.8192,
+    0.3242
+   ],
+   "srcW": 535,
+   "srcH": 293,
+   "aspect": 1.8259,
+   "magnification": 2.02
+  },
+  {
+   "n": 5,
+   "file": "scenes/scene_05.png",
+   "accent": "scenes/scene_05_accent.png",
+   "accentBox": [
+    0.4258,
+    0.0051,
+    0.716,
+    0.227
+   ],
+   "srcW": 536,
+   "srcH": 293,
+   "aspect": 1.8294,
+   "magnification": 2.01
+  },
+  {
+   "n": 6,
+   "file": "scenes/scene_06.png",
+   "accent": "scenes/scene_06_accent.png",
+   "accentBox": [
+    0.3465,
+    0.0102,
+    0.6684,
+    0.3063
+   ],
+   "srcW": 536,
+   "srcH": 293,
+   "aspect": 1.8294,
+   "magnification": 2.01
+  },
+  {
+   "n": 7,
+   "file": "scenes/scene_07.png",
+   "accent": "scenes/scene_07_accent.png",
+   "accentBox": [
+    0.15,
+    0.0901,
+    0.3547,
+    0.2713
+   ],
+   "srcW": 535,
+   "srcH": 294,
+   "aspect": 1.8197,
+   "magnification": 2.02
+  },
+  {
+   "n": 8,
+   "file": "scenes/scene_08.png",
+   "accent": "scenes/scene_08_accent.png",
+   "accentBox": [
+    0.0676,
+    0.3571,
+    0.2537,
+    0.4983
+   ],
+   "srcW": 536,
+   "srcH": 294,
+   "aspect": 1.8231,
+   "magnification": 2.01
+  },
+  {
+   "n": 9,
+   "file": "scenes/scene_09.png",
+   "accent": "scenes/scene_09_accent.png",
+   "accentBox": [
+    0.6437,
+    0.0051,
+    0.826,
+    0.2066
+   ],
+   "srcW": 536,
+   "srcH": 294,
+   "aspect": 1.8231,
+   "magnification": 2.01
+  }
+ ]
+}

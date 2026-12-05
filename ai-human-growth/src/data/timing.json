@@ -1,0 +1,39 @@
+{
+ "_": "The schedule of the film, in frames (30 fps; 30 frames = 1 second). There is no narration: this file is written by hand, and both the picture (src/config) and the sound (scripts/build_audio.py) read it. cues = moments picture and sound share.",
+ "fps": 30,
+ "totalFrames": 1080,
+ "scenes": [
+  { "n": 1, "title": "후킹", "from": 0, "to": 105 },
+  { "n": 2, "title": "고민", "from": 105, "to": 165 },
+  { "n": 3, "title": "실패", "from": 165, "to": 225 },
+  { "n": 4, "title": "성장", "from": 225, "to": 330 },
+  { "n": 5, "title": "AI의 등장", "from": 330, "to": 450 },
+  { "n": 6, "title": "동일한 결과", "from": 450, "to": 540 },
+  { "n": 7, "title": "핵심 반전", "from": 540, "to": 675 },
+  { "n": 8, "title": "해결책", "from": 675, "to": 855 },
+  { "n": 9, "title": "엔딩", "from": 855, "to": 1080 }
+ ],
+ "cues": {
+  "ask1": 42,
+  "who1": [54, 68],
+  "steps2": [111, 123, 135, 147, 159],
+  "fall3": 165,
+  "rise4": 225,
+  "grow4": 285,
+  "door5": 330,
+  "chip5": [346, 366],
+  "skip5": 388,
+  "shoot5": 398,
+  "arrive6": 452,
+  "bubbles7": [556, 580],
+  "dip7": [598, 652],
+  "ask7": 612,
+  "work8": 686,
+  "move8": 738,
+  "judge8": 768,
+  "steps8": [776, 790, 804, 818, 832, 846],
+  "flag9": [876, 936],
+  "fade9": [956, 980],
+  "last9": 992
+ }
+}
