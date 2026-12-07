@@ -1,0 +1,313 @@
+{
+ "_": "The narration, scene by scene — it drives the timing. chunks = the subtitle of a scene in units of meaning (their words must match audio/narration/full-take.mp3 word for word, see words.json); a chunk appears when the narrator starts it. enter = how the panel of the scene arrives (also the sound of the cut). hits = sounds on a word of the scene (word index, 0 = first): punch / pop / impact / check / swoosh / page — the picture puts its keywords on the same words (src/config/scenes.tsx). gap = silence between two scenes, lead = silence before the first word, seconds.",
+ "bpm": 100,
+ "lead": 0.2,
+ "gap": 0.14,
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Minho - Deep & Trustworthy Narrator. audio/narration/full-take.mp3 (take-b). 엔딩 문구는 화면과 음악으로만 전달합니다.",
+ "scenes": [
+  {
+   "n": 1,
+   "title": "공급 vs 수요",
+   "enter": "punch",
+   "chunks": [
+    "AI는 공급을 폭발적으로 늘리고 있다.",
+    "그런데 수요도 그만큼 늘어났을까?"
+   ],
+   "hits": [
+    {
+     "word": 1,
+     "sfx": "punch"
+    },
+    {
+     "word": 3,
+     "sfx": "pop"
+    },
+    {
+     "word": 6,
+     "sfx": "impact"
+    },
+    {
+     "word": 8,
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "시간과 비용",
+   "enter": "slide",
+   "chunks": [
+    "제품을 만드는 시간은 짧아지고,",
+    "비용은 낮아지고 있다."
+   ],
+   "hits": [
+    {
+     "word": 2,
+     "sfx": "drop"
+    },
+    {
+     "word": 4,
+     "sfx": "drop"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "한정된 고객",
+   "enter": "halftone",
+   "chunks": [
+    "하지만 고객의 시간과 관심,",
+    "구매력은 한정되어 있다."
+   ],
+   "hits": [
+    {
+     "word": 2,
+     "sfx": "pop"
+    },
+    {
+     "word": 3,
+     "sfx": "pop"
+    },
+    {
+     "word": 4,
+     "sfx": "pop"
+    },
+    {
+     "word": 5,
+     "sfx": "punch"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "선택받기 어렵다",
+   "enter": "pop",
+   "chunks": [
+    "만들어지는 제품은 많아지고,",
+    "선택받기는 더욱 어려워진다."
+   ],
+   "hits": [
+    {
+     "word": 0,
+     "sfx": "pop"
+    },
+    {
+     "word": 1,
+     "sfx": "pop"
+    },
+    {
+     "word": 2,
+     "sfx": "pop"
+    },
+    {
+     "word": 3,
+     "sfx": "punch"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "PMF",
+   "enter": "page",
+   "chunks": [
+    "그래서 기획의 중요성이 커지고 있다.",
+    "이것이 PMF와 연결된다."
+   ],
+   "hits": [
+    {
+     "word": 1,
+     "sfx": "pop"
+    },
+    {
+     "word": 6,
+     "sfx": "impact"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "고객의 필요",
+   "enter": "slide",
+   "chunks": [
+    "무엇을 만들 수 있는지가 아니라,",
+    "고객이 무엇을 필요로 하는지부터",
+    "고민해야 한다."
+   ],
+   "hits": [
+    {
+     "word": 4,
+     "sfx": "punch"
+    },
+    {
+     "word": 5,
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "수요 검증",
+   "enter": "slide",
+   "chunks": [
+    "AI로 시장을 분석하고,",
+    "고객의 문제를 발견하고,",
+    "빠르게 구현하여",
+    "실제 수요를 검증하라."
+   ],
+   "hits": [
+    {
+     "word": 1,
+     "sfx": "pop"
+    },
+    {
+     "word": 3,
+     "sfx": "pop"
+    },
+    {
+     "word": 6,
+     "sfx": "swoosh"
+    },
+    {
+     "word": 8,
+     "sfx": "pop"
+    },
+    {
+     "word": 10,
+     "sfx": "check"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "GTM",
+   "enter": "punch",
+   "chunks": [
+    "동시에 판매의 중요성도 커지고 있다.",
+    "이것이 GTM과 연결된다."
+   ],
+   "hits": [
+    {
+     "word": 1,
+     "sfx": "pop"
+    },
+    {
+     "word": 6,
+     "sfx": "impact"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "기능이 아니라 가치",
+   "enter": "slide",
+   "chunks": [
+    "제품의 기능을 설명하는 것이 아니라,",
+    "고객이 얻게 될 가치를",
+    "설계해야 한다."
+   ],
+   "hits": [
+    {
+     "word": 1,
+     "sfx": "pop"
+    },
+    {
+     "word": 4,
+     "sfx": "swoosh"
+    },
+    {
+     "word": 8,
+     "sfx": "punch"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "판매 실험",
+   "enter": "halftone",
+   "chunks": [
+    "AI로 구매 가능성이 높은 고객을 찾고,",
+    "고객별 가치 제안과 판매 전략을",
+    "실험하고 검증하라."
+   ],
+   "hits": [
+    {
+     "word": 1,
+     "sfx": "pop"
+    },
+    {
+     "word": 6,
+     "sfx": "pop"
+    },
+    {
+     "word": 9,
+     "sfx": "pop"
+    },
+    {
+     "word": 12,
+     "sfx": "check"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "title": "만들기 · 기획 · 판매",
+   "enter": "pop",
+   "chunks": [
+    "AI 시대에는 잘 만드는 능력만큼,",
+    "잘 기획하고 잘 판매하는 능력이",
+    "중요해진다."
+   ],
+   "hits": [
+    {
+     "word": 3,
+     "sfx": "pop"
+    },
+    {
+     "word": 6,
+     "sfx": "punch"
+    },
+    {
+     "word": 8,
+     "sfx": "punch"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "경쟁력",
+   "enter": "slide",
+   "chunks": [
+    "AI가 만드는 장벽을 낮출수록,",
+    "무엇을 만들 것인가와",
+    "어떻게 팔 것인가가",
+    "경쟁력을 결정한다."
+   ],
+   "hits": [
+    {
+     "word": 4,
+     "sfx": "pop"
+    },
+    {
+     "word": 7,
+     "sfx": "pop"
+    },
+    {
+     "word": 10,
+     "sfx": "impact"
+    }
+   ]
+  }
+ ],
+ "ending": {
+  "_": "Black screen, text and music only. lines appear `step` seconds apart; `read` seconds after the last line the final card joins; it then stays `hold` seconds.",
+  "lines": [
+   "만드는 능력의 격차는 줄어들고,",
+   "기획하는 능력과",
+   "판매하는 능력의",
+   "가치는 더욱 커진다."
+  ],
+  "step": 0.48,
+  "read": 0.9,
+  "hold": 2.6
+ }
+}
