@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """난 그냥 해 (just-do-it) — music, effects, subtitles and the final mix.
-Everything is synthesized here (no samples, no outside music — nothing to license). There is no narration.
+Everything is synthesized here (no samples, no outside music — nothing to license) — also the voice: nobody
+speaks; the character "says" every subtitle in an alien language (one short sung sound per Korean syllable).
 
 Run from just-do-it/:   python scripts/build_audio.py        (Python 3 + numpy; ffmpeg comes with Remotion)
 
 Reads   src/data/timing.json               scenes, cues and subtitle pieces (frames, written by hand)
 Writes  public/audio/track.mp4             the finished mix, exactly as long as the film
-        audio/bgm.m4a · audio/sfx.m4a      stems (the beat / hits and effects);  audio/sfx/*.wav  single effects
+        audio/voice.m4a · bgm.m4a · sfx.m4a   stems (the alien voice / the beat / hits and effects);  audio/sfx/*.wav  single effects
         subtitles.srt · script.txt         the subtitles with their times / the wording scene by scene
 
 The beat: 112.5 bpm (one beat = 16 frames), minimal and dry. It grows scene by scene:
@@ -204,6 +205,78 @@ def build():
 
     FX = {"hae": hae(), "beep": beep(), "key": key(), "breath": breath(), "scratch": scratch(), "step": step()}
 
+    # ---- the voice: an alien language ---------------------------------------------------------------------------
+    # Nobody speaks; the little character "says" every subtitle in its own language. Each Korean syllable becomes one
+    # short sung sound: its vowel decides the colour (two formants), its first consonant the attack, and the melody of a
+    # line comes from the letters themselves — so the same words always sound the same. "해." is always the same sound.
+    VOWEL = {0: (850, 1350), 1: (620, 1950), 2: (850, 1350), 3: (620, 1950), 4: (620, 1050), 5: (520, 2050), 6: (620, 1050), 7: (520, 2050), 8: (460, 820), 9: (700, 1150), 10: (560, 1700),
+             11: (460, 1900), 12: (460, 820), 13: (360, 820), 14: (520, 950), 15: (480, 1800), 16: (320, 2150), 17: (360, 820), 18: (370, 1450), 19: (340, 1900), 20: (300, 2350)}
+    GLIDE = {2, 3, 6, 7, 12, 17}                              # ㅑ ㅒ ㅕ ㅖ ㅛ ㅠ start from "i"
+    HARD = {0, 1, 3, 4, 7, 8, 12, 13, 14, 15, 16, 17}         # ㄱ ㄲ ㄷ ㄸ ㅂ ㅃ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ: a little burst
+    HISS = {9, 10, 18}                                        # ㅅ ㅆ ㅎ: air first
+    SCALE = (0, 2, 4, 7, 9, 12, 7, 4)                         # the melody walks over a pentatonic scale
+
+    def syllable(ch, d, f_a, f_b, loud=1.0):
+        """one syllable of the alien voice: d seconds, pitch gliding from f_a to f_b (Hz)"""
+        code = ord(ch) - 0xAC00
+        cho, jung = (code // 588, (code % 588) // 28) if 0 <= code < 11172 else (11, 18)
+        t = tt(d)
+        f0 = f_a + (f_b - f_a) * (t / d) ** 0.7
+        f0 = f0 * (1 + 0.012 * np.sin(2 * np.pi * 9 * t))
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        F1, F2 = VOWEL[jung]
+        g1 = np.linspace(0.45, 1, len(t)) ** 0.6 if jung in GLIDE else 1.0          # y-glide: the first formant opens
+        k_ = 1.22                                                                   # a small creature: everything a little higher
+        out = np.zeros(len(t))
+        fm = float(np.mean(f0))
+        for h in range(1, 14):
+            fh = h * fm
+            amp = 1.0 / (1 + ((fh - F1 * k_ * (g1 if np.isscalar(g1) else float(np.mean(g1)))) / 130) ** 2) + 0.7 / (1 + ((fh - F2 * k_) / 190) ** 2) + 0.18 / (1 + ((fh - 3300) / 300) ** 2)
+            out += amp * np.sin(h * ph) / h ** 0.35
+        out *= 0.5 + 0.5 * np.sin(2 * np.pi * 61 * t + 1.0) ** 2 * 0.55 + 0.45 * 0.5              # a slight flutter in the throat — not a human voice
+        env = np.minimum(1, t / 0.012) * np.clip((d - t) / (0.35 * d), 0, 1) ** 0.8
+        out = out / (np.abs(out).max() + 1e-9) * env
+        if cho in HARD:
+            out[: int(0.02 * SR)] += 0.5 * band(noise(0.02), 1500, 7000)[: int(0.02 * SR)] * np.linspace(1, 0, int(0.02 * SR))
+        elif cho in HISS:
+            n_ = int(min(0.05, d * 0.4) * SR)
+            out[:n_] = out[:n_] * np.linspace(0.2, 1, n_) + 0.45 * band(noise(n_ / SR), 3500, 9000)[:n_] * np.sin(np.linspace(0, np.pi, n_))
+        return out * loud
+
+    def hae_voice():                                         # the alien "해.": always this one — firm, falling, a little longer
+        return syllable("해", 0.3, 415, 262, 1.25)
+
+    def say(text, at, room_s):
+        """place a line: one sound per syllable, as fast as the alien talks, never longer than room_s"""
+        chars = [c for c in text.replace("\n", " ") if c not in ".,?!"]
+        n_s = sum(1 for c in chars if c != " ")
+        if n_s == 0:
+            return
+        step = min(0.135, (room_s - 0.04 * chars.count(" ")) / n_s)
+        t_, i = at, 0
+        for c in chars:
+            if c == " ":
+                t_ += 0.04
+                continue
+            sem = SCALE[(ord(c) + i) % len(SCALE)] - 2.2 * i / max(1, n_s - 1)                       # the line sinks a little towards its end
+            f = 330 * 2 ** (sem / 12)
+            last = i == n_s - 1
+            add(alien, t_, syllable(c, step * (1.5 if last else 0.92), f * 1.03, f * (0.84 if last else 0.98)), 0.9)
+            t_ += step
+            i += 1
+
+    alien = np.zeros(N)
+    for s_ in tm["scenes"]:
+        ls = s_["lines"]
+        for i, l in enumerate(ls):
+            at = (s_["from"] + s_["cues"][l["cue"]]) / FPS
+            nxt = (s_["from"] + s_["cues"][ls[i + 1]["cue"]]) / FPS if i + 1 < len(ls) else s_["to"] / FPS
+            if l["cue"].startswith("hae"):
+                add(alien, at, hae_voice(), 1.0)
+            else:
+                say(l["text"], at + 0.03, max(0.2, nxt - at - 0.12))
+    FX_VOICE = hae_voice()
+
     # ---- the beat -------------------------------------------------------------------------------------------
     drums, bs, mel, pads = (np.zeros(N) for _ in range(4))
     scene_of = lambda t: max(n for n in sc if t0(n) <= t + 1e-6)
@@ -299,25 +372,43 @@ def build():
     last = np.zeros(N)
     add(last, ct(8, "w3"), pad((48, 60, 64, 67, 72, 76), total_s - ct(8, "w3") + 0.2, 0.8), 1.0)    # the last chord, warm, to the end
 
-    mix = 0.5 * music + 0.62 * room(sig, 0.12) + 0.4 * room(sfx, 0.15) + 0.3 * room(last, 0.3)
-    out = np.tanh(mix * 1.3)
-    out *= 0.9 / np.abs(out).max()
+    # the alien is added after the limiter, untouched; while it talks the beat steps back a little
+    w_ = int(0.03 * SR)
+    env = np.sqrt(np.convolve(alien ** 2, np.ones(w_) / w_, "same"))
+    talking = env > 0.02
+    vo = room(alien, 0.1)
+    vo *= 10 ** (-17.0 / 20) / (np.sqrt(np.mean(vo[talking] ** 2)) + 1e-9)
+    w2 = int(0.2 * SR)
+    duck = np.minimum(1, np.convolve(talking.astype(float), np.ones(w2) / w2, "same") * 1.5)
+    mus = (0.5 * music + 0.3 * room(last, 0.3)) * (1 - 0.66 * duck)
+    fx = 0.62 * room(sig, 0.12) + 0.4 * room(sfx, 0.15) * (1 - 0.5 * duck)
+    CEIL = 0.55
+    bed = CEIL * np.tanh((mus + fx) * 1.3 / CEIL)
+    g_ = np.abs(bed) / np.maximum(np.abs(mus + fx), 1e-9)
+    mus, fx = mus * g_, fx * g_
+    out = vo + bed
+    scale = 0.92 / np.abs(out).max()
+    out, mus, fx, vo = out * scale, mus * scale, fx * scale, vo * scale
     i1 = int(round(total_s * SR))
     fl = int(0.5 * SR)
-    mus, fx = 0.5 * music + 0.3 * room(last, 0.3), 0.62 * room(sig, 0.12) + 0.4 * room(sfx, 0.15)
-    for x_ in (out, mus, fx):
+    for x_ in (out, mus, fx, vo):
         x_[i1 - fl:i1] *= np.linspace(1, 0, fl)
         x_[i1:] = 0
-    out, mus, fx = out[:i1 + 900], mus[:i1 + 900], fx[:i1 + 900]
+    out, mus, fx, vo = out[:i1 + 900], mus[:i1 + 900], fx[:i1 + 900], vo[:i1 + 900]
     os.makedirs(os.path.join(ROOT, "public", "audio"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "audio", "sfx"), exist_ok=True)
     encode(out, os.path.join(ROOT, "public", "audio", "track.mp4"))
+    encode(vo, os.path.join(ROOT, "audio", "voice.m4a"))
     encode(mus, os.path.join(ROOT, "audio", "bgm.m4a"))
     encode(fx, os.path.join(ROOT, "audio", "sfx.m4a"))
+    FX["hae_voice"] = FX_VOICE
     for name, s_ in FX.items():
         write_wav(0.8 * s_ / (np.abs(s_).max() + 1e-9), os.path.join(ROOT, "audio", "sfx", f"{name}.wav"))
 
     db = lambda x_: 20 * np.log10(np.sqrt(np.mean(x_ ** 2)) + 1e-9) if len(x_) else -99.0
+    sb = lambda x_: band(x_, 300, 4000)
+    q_ = talking[:len(vo)]
+    print(f"alien voice {db(sb(vo)[q_]):.1f} dB, beat + effects under it {db(sb(mus + fx)[q_]):.1f} dB (speech band 300–4000 Hz, while it talks); talking {talking.mean() * total_s:.1f} s of {total_s:.1f} s")
     print("levels of the mix (dB RMS / peak):")
     for n, s in sc.items():
         i, j = int(s["from"] / FPS * SR), int(s["to"] / FPS * SR)
