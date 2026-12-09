@@ -2,7 +2,8 @@
 // Markup inside the text:  {…} gold emphasis (larger, gold),  […] ash emphasis (larger, pale),  \n line break.
 // `kind` is the way it arrives:
 //   mask    rises out of a line mask          focus   from blur to sharp
-//   track   letter-spacing closes, out of blur  impact  lands from large (for the two or three hits of the film)
+//   track   letter-spacing closes, out of blur  impact  lands from large, growing upwards only so that it never reaches
+//                                                      into the bottom of the screen (for the few hits of the film)
 //   slideL / slideR   crosses in from one side    cut     simply there
 // It leaves with `outKind`: fade / blur / mask.
 import React from "react";
@@ -40,7 +41,7 @@ export const Tx: React.FC<TxProps> = ({ g, at, out, kind = "mask", outKind = "fa
   const ax = align === "center" ? "-50%" : align === "right" ? "-100%" : "0";
   const masked = kind === "mask" || (o > 0 && outKind === "mask");
   return (
-    <div style={{ position: "absolute", left: x, top: y + dy, transform: `translateX(${ax}) ${tf} scale(${scale.toFixed(4)})`, transformOrigin: kind === "impact" ? "50% 100%" : align === "center" ? "50% 50%" : align === "right" ? "100% 50%" : "0% 50%",   // an impact grows upwards only: it never reaches into the bottom of the screen opacity: op, filter: bl > 0.2 ? `blur(${bl.toFixed(1)}px)` : undefined, overflow: masked ? "hidden" : "visible", padding: masked ? "0 10px" : undefined }}>
+    <div style={{ position: "absolute", left: x, top: y + dy, transform: `translateX(${ax}) ${tf} scale(${scale.toFixed(4)})`, transformOrigin: kind === "impact" ? "50% 100%" : align === "center" ? "50% 50%" : align === "right" ? "100% 50%" : "0% 50%", opacity: op, filter: bl > 0.2 ? `blur(${bl.toFixed(1)}px)` : undefined, overflow: masked ? "hidden" : "visible", padding: masked ? "0 10px" : undefined }}>
       <div style={{ fontFamily: KR, fontWeight: weight, fontSize: size, lineHeight, letterSpacing: `${ls.toFixed(4)}em`, whiteSpace: "pre", textAlign: align, color, transform: inner || undefined, textShadow: shadow ? "0 2px 18px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.8)" : undefined }}>
         {parts(children).map((s, i) => s.k === "gold"
           ? <span key={i} style={{ fontSize: `${em}em`, background: GOLD_FILL, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent", textShadow: "none" }}>{s.t}</span>
