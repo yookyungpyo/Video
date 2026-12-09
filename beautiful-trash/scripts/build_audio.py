@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """예쁜 쓰레기 (beautiful-trash) — music, effects, subtitles and the final mix.
-Everything is synthesized here (no samples, no outside music — nothing to license). There is no narration.
+Music and effects are synthesized here (no samples, no outside music — nothing to license). The narration
+is one ElevenLabs take; it decides the timing of the whole film.
 
 Run from beautiful-trash/:   python scripts/build_audio.py        (Python 3 + numpy; ffmpeg comes with Remotion)
 
-Reads   src/data/timing.json               scenes, cues and subtitle lines (frames, written by hand)
-Writes  public/audio/track.mp4             the finished mix, exactly as long as the film
+Reads   src/data/script.json               scenes, subtitle lines (= the narration), pauses, cues tied to lines
+        audio/narration/take-<x>.mp3       the take named in script.json ("take") and words-<x>.json, its word timestamps
+Writes  src/data/timing.json               the schedule in frames (scenes, cues, spoken lines) — generated, not edited
+        audio/narration/line-XX.wav        the take cut into lines (only at pauses; nothing sped up or shortened)
+        audio/narration.m4a                the narration as placed in the film
+        public/audio/track.mp4             the finished mix, exactly as long as the film
         audio/bgm.m4a · audio/sfx.m4a      stems (music + machine / hits + effects);  audio/sfx/*.wav  single effects
         subtitles.srt · script.txt         the subtitles with their times / the wording scene by scene
 
-Every sound sits on a cue of timing.json, so picture and sound move together when a cue is moved.
+Every line starts on the frame its text appears; every sound sits on a cue of timing.json.
+Under the voice the music and the effects are turned down (ducking); the level report shows by how much.
   S1  a spotlight is switched on, a dark chord, the tick of a watch; a heavy bass impact on "쓰레기다."
   S2  brighter chord, a digital signal for every panel
   S3  the watch runs four times as fast, three signals; the music holds its breath — the mouse click — a bass punch
@@ -62,6 +68,111 @@ def encode(x, path):
 
 
 
+def decode(path):
+    with tempfile.TemporaryDirectory() as td:
+        w = os.path.join(td, "t.wav")
+        subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", path, "-ac", "1", "-ar", str(SR), w], check=True)
+        with wave.open(w) as wf:
+            return np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(float) / 32768
+
+
+def plan():
+    """The narration decides the timing: cut the take into the lines of script.json (at its pauses), lay them out,
+    derive every cue. Writes src/data/timing.json and audio/narration/line-XX.wav. Returns (timing, voice track)."""
+    sc = json.load(open(os.path.join(ROOT, "src", "data", "script.json"), encoding="utf-8"))
+    take = sc.get("take", "a")
+    words = [w for w in json.load(open(os.path.join(ROOT, "audio", "narration", f"words-{take}.json"), encoding="utf-8"))["words"] if not w["text"].startswith("[")]
+    src = os.path.join(ROOT, "audio", "narration", f"take-{take}.mp3")
+    shutil.copyfile(src, os.path.join(ROOT, "audio", "narration", "full-take.mp3"))
+    x = decode(src)
+    HOP = 0.005
+    win = int(0.02 * SR)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, "same"))[:: int(HOP * SR)]
+    db = 20 * np.log10(e + 1e-9)
+    ix = lambda t: int(np.clip(round(t / HOP), 0, len(db) - 1))
+    norm = lambda t: "".join(ch for ch in t if ch not in "{}[],.?!…\n ")
+
+    def quietest(a, b):                                      # the deepest point of a pause
+        i0, i1 = ix(a), max(ix(a) + 1, ix(b))
+        return (i0 + int(np.argmin(db[i0:i1]))) * HOP
+
+    def onset(t):                                            # where a word really starts (near its timestamp)
+        i = ix(quietest(t - 0.2, t + 0.08))
+        floor_ = max(db[i] + 10, -42)
+        while i < len(db) - 1 and db[i] < floor_:
+            i += 1
+        return i * HOP
+
+    def offset(t):                                           # where the voice ends before a pause
+        i = ix(t)
+        while i > 0 and db[i] < -42:
+            i -= 1
+        return i * HOP
+
+    flat = [(s, l) for s in sc["scenes"] for l in s["lines"]]
+    spans, k = [], 0
+    for s, l in flat:
+        n = len(l["text"].replace("\n", " ").split())
+        got = "".join(norm(w["text"]) for w in words[k:k + n])
+        if got != norm(l["text"]):
+            sys.exit(f"script.json and words-{take}.json differ in scene {s['n']}:\n  {l['text']}\n  {' '.join(w['text'] for w in words[k:k + n])}")
+        spans.append((k, k + n))
+        k += n
+    cuts = [0.0] + [quietest(words[a]["start"] - 0.22, words[a]["start"] + 0.06) for a, _ in spans[1:]] + [len(x) / SR]
+    PAD = 0.03
+    clips = []
+    for (a, b), c0, c1 in zip(spans, cuts[:-1], cuts[1:]):
+        s0 = max(c0, onset(words[a]["start"]) - PAD)
+        s1 = min(len(x) / SR, offset(c1) + 0.06)
+        clips.append((s0, s1))
+    fr = lambda t: int(round(t * FPS))
+    lvl = lambda seg: 20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-9)
+    placed, scenes, t_scene, j = [], [], 0.0, 0
+    for s in sc["scenes"]:
+        frm = fr(t_scene)
+        cues, voice, prev_end = {}, {}, None
+        for i, l in enumerate(s["lines"]):
+            s0, s1 = clips[j]
+            if i == 0:
+                start = frm / FPS + s["lead"] / FPS - PAD
+            else:
+                natural = max(0.05, s0 - clips[j - 1][1])            # the narrator's own pause before this line
+                start = prev_end + natural + l.get("pause", 0.0)
+            start = round((start + PAD) * FPS) / FPS - PAD           # the first sound of the line sits exactly on a frame
+            seg = x[int(s0 * SR): int(s1 * SR)].copy()
+            f1, f2 = int(0.008 * SR), int(0.03 * SR)
+            seg[:f1] *= np.linspace(0, 1, f1)
+            seg[-f2:] *= np.linspace(1, 0, f2)
+            placed.append((start, seg))
+            write_wav(seg, os.path.join(ROOT, "audio", "narration", f"line-{j + 1:02d}.wav"))
+            prev_end = start + (s1 - s0)
+            cues[l["cue"]] = fr(start + PAD) - frm
+            voice[l["cue"]] = [fr(start + PAD) - frm, fr(prev_end) - frm]
+            print(f"  S{s['n']:02d} {l['cue']:<6} {fr(start + PAD):4d}–{fr(prev_end):4d}  edges {lvl(seg[:720]):4.0f} / {lvl(seg[-720:]):4.0f} dB   {l['text']!r}")
+            j += 1
+        for name, c in s.get("cues", {}).items():
+            v = cues[c["on"]] + c["plus"]
+            if "afterVoice" in c:
+                v = max(v, voice[c["on"]][1] + c["afterVoice"])
+            cues[name] = v
+        last = max(v[1] for v in voice.values())
+        to = frm + (cues["dark"] + s["tail"] if "dark" in cues else last + s["tail"])
+        scenes.append({"n": s["n"], "title": s["title"], "enter": s["enter"], "from": frm, "to": to, "cues": cues, "voice": voice, "lines": [{"cue": l["cue"], "text": l["text"]} for l in s["lines"]]})
+        t_scene = to / FPS
+    total = scenes[-1]["to"]
+    tm = {"_": "Generated by scripts/build_audio.py from the narration — do not edit by hand (edit src/data/script.json and run the script). Frames at 30 fps. from / to = the scene on screen; cues = moments of the scene counted from its first frame (a line's cue = the frame the narrator starts it); voice = [first, last] frame of each spoken line; lines = the subtitle text.",
+          "fps": FPS, "totalFrames": total, "scenes": scenes}
+    with open(os.path.join(ROOT, "src", "data", "timing.json"), "w", encoding="utf-8") as f:
+        f.write("{\n" + ",\n".join([f' "_": {json.dumps(tm["_"], ensure_ascii=False)}', f' "fps": {FPS}', f' "totalFrames": {total}',
+                                     ' "scenes": [\n' + ",\n".join("  " + json.dumps(s_, ensure_ascii=False) for s_ in scenes) + "\n ]"]) + "\n}\n")
+    N = int(round(total / FPS * SR)) + 900
+    track = np.zeros(N)
+    for start, seg in placed:
+        i0 = int(round(start * SR))
+        track[i0:i0 + len(seg)] += seg[: max(0, N - i0)]
+    return tm, track
+
+
 def srt(tm):
     ts = lambda f: "%02d:%02d:%02d,%03d" % (f // 108000, f // 1800 % 60, f // 30 % 60, round(f % 30 * 1000 / 30))
     strip = lambda s: s.replace("{", "").replace("}", "").replace("[", "").replace("]", "")
@@ -80,7 +191,7 @@ def srt(tm):
 
 
 def build():
-    tm = json.load(open(os.path.join(ROOT, "src", "data", "timing.json"), encoding="utf-8"))
+    tm, voice = plan()
     srt(tm)
     total_s = tm["totalFrames"] / FPS
     N = int(round(total_s * SR)) + 900
@@ -318,30 +429,41 @@ def build():
     add(sfx, ct(8, "dark"), powerdown(), 0.8)
     gate = lane([(0, 1.0), (stop - 0.03, 1.0), (stop, 0.0), (ct(8, "hit") - 0.01, 0.0), (ct(8, "hit"), 1.0), (total_s + 1, 1.0)])   # nothing rings into the silence
 
-    mus = 0.5 * music + 0.5 * mach * L
-    fx = (0.62 * room(sting, 0.22) + 0.42 * room(sfx, 0.15)) * gate
-    mix = mus * gate + fx
+    # the narrator: brought to a fixed level; music and effects step back while she speaks
+    w_ = int(0.03 * SR)
+    env = np.sqrt(np.convolve(voice ** 2, np.ones(w_) / w_, "same"))
+    speaking = env > 0.02
+    vo = voice * (10 ** (-19.5 / 20) / (np.sqrt(np.mean(voice[speaking] ** 2)) + 1e-9))
+    w2 = int(0.3 * SR)
+    duck = np.convolve(np.minimum(1, env / 0.03), np.ones(w2) / w2, "same")
+    mus = (0.44 * music + 0.44 * mach * L) * (1 - 0.74 * duck) * gate
+    fx = (0.6 * room(sting, 0.22) * (1 - 0.45 * duck) + 0.42 * room(sfx, 0.15) * (1 - 0.5 * duck)) * gate
+    mix = vo + mus + fx
     out = np.tanh(mix * 1.25)
     out *= 0.9 / np.abs(out).max()
     i1 = int(round(total_s * SR))
     fl = int(0.35 * SR)
-    for x_ in (out, mus, fx):
+    for x_ in (out, mus, fx, vo):
         x_[i1 - fl:i1] *= np.linspace(1, 0, fl)
         x_[i1:] = 0
-    out, mus, fx = out[:i1 + 900], mus[:i1 + 900], fx[:i1 + 900]
+    out, mus, fx, vo = out[:i1 + 900], mus[:i1 + 900], fx[:i1 + 900], vo[:i1 + 900]
     os.makedirs(os.path.join(ROOT, "public", "audio"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "audio", "sfx"), exist_ok=True)
     encode(out, os.path.join(ROOT, "public", "audio", "track.mp4"))
+    encode(vo, os.path.join(ROOT, "audio", "narration.m4a"))
     encode(mus, os.path.join(ROOT, "audio", "bgm.m4a"))
     encode(fx, os.path.join(ROOT, "audio", "sfx.m4a"))
     for name, s_ in FX.items():
         write_wav(0.8 * s_ / (np.abs(s_).max() + 1e-9), os.path.join(ROOT, "audio", "sfx", f"{name}.wav"))
 
     db = lambda x_: 20 * np.log10(np.sqrt(np.mean(x_ ** 2)) + 1e-9) if len(x_) else -99.0
-    print("levels of the mix (dB RMS / peak):")
+    hp = lambda x_: band(x_, 150, 20000)
+    V, B, sp = hp(vo), hp(mus + fx), speaking[:len(vo)]
+    print("levels (> 150 Hz, dB):  voice | music+effects under the voice | music+effects in the gaps")
     for n, s in sc.items():
         i, j = int(s["from"] / FPS * SR), int(s["to"] / FPS * SR)
-        print(f"  S{n:02d}  {s['from']:4d}–{s['to']:4d}   {db(out[i:j]):6.1f} / {np.abs(out[i:j]).max():.2f}   {s['title']}")
+        q = sp[i:j]
+        print(f"  S{n:02d}  {s['from']:4d}–{s['to']:4d}   {db(V[i:j][q]):6.1f} | {db(B[i:j][q]):6.1f} | {db(B[i:j][~q]):6.1f}   {s['title']}")
     i, j = int(stop * SR), int(ct(8, "hit") * SR)
     print(f"  silence before the verdict: {stop:.2f}–{ct(8, 'hit'):.2f} s ({(j - i) / SR:.2f} s)  {db(out[i:j]):6.1f} dB")
     print(f"peak {np.abs(out).max():.2f}   total {tm['totalFrames']} frames = {total_s:.2f}s")

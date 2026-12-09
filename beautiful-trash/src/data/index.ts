@@ -1,11 +1,11 @@
-// Data only — no animation here. timing.json is the hand-written schedule (scenes, cues, subtitle lines);
+// Data only — no animation here. timing.json is generated from the narration by scripts/build_audio.py (scenes, cues, subtitle lines);
 // scenes.json (image facts) is written by scripts/split_storyboard.py.
 import timing from "./timing.json";
 import scenes from "./scenes.json";
 
 export type Enter = "light" | "sweep" | "wipe" | "focus" | "cut";
 export type Line = { cue: string; text: string };
-export type SceneTiming = { n: number; title: string; enter: Enter; from: number; to: number; cues: Record<string, number>; lines: Line[] };
+export type SceneTiming = { n: number; title: string; enter: Enter; from: number; to: number; cues: Record<string, number>; voice?: Record<string, [number, number]>; lines: Line[] };
 export type SceneImage = { n: number; file: string; fg: string | null; plate: string | null; srcW: number; srcH: number; aspect: number };
 
 export const TIMING = timing as unknown as { fps: number; totalFrames: number; scenes: SceneTiming[] };

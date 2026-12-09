@@ -1,7 +1,7 @@
 // ── Scene table ────────────────────────────────────────────────────────────────────────────────────────────────
 // One entry per scene: the camera, the look of the picture, light on the picture, and the typography.
-// Times come from src/data/timing.json:  c("name") = the frame of that cue of the scene;  the wording comes from
-// its `lines` (L(i) = line i) — the approved subtitle text is not retyped here.
+// Times come from src/data/timing.json (generated from the narration):  c("name") = the frame of that cue of the scene —
+// a line's cue is the frame the narrator starts it;  the wording comes from its `lines` — the approved text is not retyped here.
 //   cam     camera inside the picture (zoom, centre x, centre y in 0–1 of the picture); zoom stays ≤ 1.35 (the source is 540 px wide)
 //   look    the picture: dim (brightness), sat (saturation), blur
 //   under   light inside the picture layer (p.P(x, y) = a point of the picture): Lit = an object lights up, Dodge = light runs over metal
@@ -134,7 +134,7 @@ export const CFG: Record<number, SceneCfg> = {
     },
     front: (g) => (
       <>
-        {["q1", "q2", "q3"].map((k, i) => <Tx key={k} g={g} at={c4(k)} out={i < 2 ? c4(["q2", "q3"][i]) - 10 : undefined} outKind="blur" kind="focus" dur={16} x={CX} y={TY + 26} size={i === 2 ? 58 : 66} em={i === 2 ? 1.9 : 1.7} lineHeight={1.34}>{line(4, i)}</Tx>)}
+        {["q1", "q2", "q3"].map((k, i) => <Tx key={k} g={g} at={c4(k)} out={i < 2 ? c4(["q2", "q3"][i]) - 5 : undefined} outKind="blur" kind="focus" dur={16} x={CX} y={TY + 26} size={i === 2 ? 58 : 66} em={i === 2 ? 1.9 : 1.7} lineHeight={1.34}>{line(4, i)}</Tx>)}
       </>
     ),
   },
@@ -215,7 +215,7 @@ export const CFG: Record<number, SceneCfg> = {
       </>
     ),
     front: (g) => {
-      const out = c7("judge") - 10;
+      const out = c7("judge") - 8;
       return (
         <>
           <Tx g={g} at={c7("l1")} out={out} outKind="blur" kind="track" x={CX} y={TY} size={60} weight={700}>{line(7, 0)}</Tx>

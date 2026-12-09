@@ -1,0 +1,260 @@
+{
+ "_": "The film, scene by scene — the narration drives the timing. lines = the subtitle in the approved wording, in units of meaning; each line has a cue of the same name: the frame the narrator starts it (the text appears on that frame). {…} = gold emphasis, […] = ash-white emphasis, \\n = line break. The words must match audio/narration/full-take.mp3 word for word (see words.json). Inside a scene the narrator keeps her own pauses; `pause` adds silence before a line (seconds). lead = frames from the cut to the first word; tail = frames after the last word (scene 8: after the light is out). cues = further moments tied to a line: on + plus frames; afterVoice: at least that many frames after the line has been spoken. enter = how the scene arrives: light / sweep / wipe / focus / cut. Run python scripts/build_audio.py after editing — it writes src/data/timing.json.",
+ "take": "a",
+ "voiceNote": "내레이션: ElevenLabs eleven_v4 · Hyemin - Assertive female voice. 방향 태그 [coldly] · [sarcastic] · [sharply]로 까칠한 톤을 지시. audio/narration/take-a.mp3 = 사용한 테이크(full-take.mp3로 복사됨), take-b.mp3 = 다른 테이크.",
+ "scenes": [
+  {
+   "n": 1,
+   "title": "강렬한 후킹",
+   "enter": "light",
+   "lead": 3,
+   "tail": 12,
+   "lines": [
+    {
+     "cue": "l1",
+     "text": "쓰레기는"
+    },
+    {
+     "cue": "l2",
+     "text": "아무리 {예쁘게} 만들어도"
+    },
+    {
+     "cue": "hit",
+     "text": "{쓰레기다.}",
+     "pause": 0.15
+    }
+   ],
+   "cues": {}
+  },
+  {
+   "n": 2,
+   "title": "AI 시대",
+   "enter": "sweep",
+   "lead": 5,
+   "tail": 6,
+   "lines": [
+    {
+     "cue": "l1",
+     "text": "AI 덕분에"
+    },
+    {
+     "cue": "l2",
+     "text": "{누구나} {그럴듯한} 것을"
+    },
+    {
+     "cue": "l3",
+     "text": "만들 수 있는 시대가 되었다."
+    }
+   ],
+   "cues": {
+    "p1": {
+     "on": "l1",
+     "plus": 4
+    },
+    "p2": {
+     "on": "l1",
+     "plus": 12
+    },
+    "p3": {
+     "on": "l1",
+     "plus": 20
+    },
+    "p4": {
+     "on": "l1",
+     "plus": 28
+    }
+   }
+  },
+  {
+   "n": 3,
+   "title": "딸각",
+   "enter": "wipe",
+   "lead": 5,
+   "tail": 20,
+   "lines": [
+    {
+     "cue": "a",
+     "text": "멋진 {디자인.}"
+    },
+    {
+     "cue": "b",
+     "text": "화려한 {영상.}"
+    },
+    {
+     "cue": "c",
+     "text": "정교한 {서비스.}"
+    },
+    {
+     "cue": "l4",
+     "text": "만드는 데 걸리는 시간도",
+     "pause": 0.15
+    },
+    {
+     "cue": "click",
+     "text": "{딸각}이다.",
+     "pause": 0.25
+    }
+   ],
+   "cues": {
+    "clear": {
+     "on": "l4",
+     "plus": -6
+    }
+   }
+  },
+  {
+   "n": 4,
+   "title": "가치에 대한 질문",
+   "enter": "focus",
+   "lead": 8,
+   "tail": 10,
+   "lines": [
+    {
+     "cue": "q1",
+     "text": "그런데 누가 그것을\n{필요}로 하는가?"
+    },
+    {
+     "cue": "q2",
+     "text": "누구의 어떤 {문제}를\n해결하는가?",
+     "pause": 0.2
+    },
+    {
+     "cue": "q3",
+     "text": "누군가 기꺼이 돈을 지불할 만큼\n{가치}가 있는가?",
+     "pause": 0.2
+    }
+   ],
+   "cues": {}
+  },
+  {
+   "n": 5,
+   "title": "만드는 사람과 사용하는 사람",
+   "enter": "wipe",
+   "lead": 6,
+   "tail": 8,
+   "lines": [
+    {
+     "cue": "l1",
+     "text": "만든 사람은 {만족}하지만,"
+    },
+    {
+     "cue": "l2",
+     "text": "정작 사용하는 사람에게는"
+    },
+    {
+     "cue": "l3",
+     "text": "{아무런 가치가 없을} 수도 있다."
+    }
+   ],
+   "cues": {
+    "shift": {
+     "on": "l2",
+     "plus": -6
+    }
+   }
+  },
+  {
+   "n": 6,
+   "title": "AI 대량생산",
+   "enter": "cut",
+   "lead": 5,
+   "tail": 8,
+   "lines": [
+    {
+     "cue": "l1",
+     "text": "AI는 {가치 있는} 결과물도"
+    },
+    {
+     "cue": "l2",
+     "text": "빠르게 만들지만,"
+    },
+    {
+     "cue": "l3",
+     "text": "[가치 없는] 결과물도"
+    },
+    {
+     "cue": "l4",
+     "text": "빠르게 만들어낸다."
+    }
+   ],
+   "cues": {}
+  },
+  {
+   "n": 7,
+   "title": "판단하는 능력",
+   "enter": "focus",
+   "lead": 6,
+   "tail": 12,
+   "lines": [
+    {
+     "cue": "l1",
+     "text": "그래서 이제는 만드는 능력보다"
+    },
+    {
+     "cue": "what",
+     "text": "{무엇을} 만들어야 하는지,"
+    },
+    {
+     "cue": "why",
+     "text": "{왜} 만들어야 하는지,"
+    },
+    {
+     "cue": "judge",
+     "text": "{판단하는 능력}이\n더욱 중요하다.",
+     "pause": 0.25
+    }
+   ],
+   "cues": {}
+  },
+  {
+   "n": 8,
+   "title": "본질의 폭로",
+   "enter": "light",
+   "lead": 12,
+   "tail": 46,
+   "lines": [
+    {
+     "cue": "l1",
+     "text": "잘 만들었다는 것과"
+    },
+    {
+     "cue": "l2",
+     "text": "{가치 있다}는 것은"
+    },
+    {
+     "cue": "l3",
+     "text": "전혀 다른 이야기다."
+    },
+    {
+     "cue": "t1",
+     "text": "쓰레기는",
+     "pause": 0.4
+    },
+    {
+     "cue": "t2",
+     "text": "아무리 {예쁘게} 만들어도"
+    },
+    {
+     "cue": "hit",
+     "text": "{쓰레기다.}",
+     "pause": 0.6
+    }
+   ],
+   "cues": {
+    "clear": {
+     "on": "t1",
+     "plus": -6
+    },
+    "stop": {
+     "on": "hit",
+     "plus": -18
+    },
+    "dark": {
+     "on": "hit",
+     "plus": 22,
+     "afterVoice": 4
+    }
+   }
+  }
+ ]
+}
