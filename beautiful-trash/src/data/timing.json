@@ -1,0 +1,31 @@
+{
+ "_": "The schedule, in frames at 30 fps — written by hand (there is no narration; the text sets the pace). from / to = the scene on screen. cues = moments of the scene, counted from its first frame; picture (src/config/scenes.tsx) and sound (scripts/build_audio.py) both read them, so moving a cue moves both. lines = the subtitle of the scene in the approved wording, each with the cue it appears on; {…} = gold emphasis, […] = ash-white emphasis, \\n = line break. enter = how the scene arrives: light (a spotlight comes on) / sweep / wipe / focus / cut.",
+ "fps": 30,
+ "totalFrames": 1772,
+ "scenes": [
+  {"n": 1, "title": "강렬한 후킹", "enter": "light", "from": 0, "to": 138,
+   "cues": {"l1": 0, "l2": 30, "hit": 68},
+   "lines": [{"cue": "l1", "text": "쓰레기는"}, {"cue": "l2", "text": "아무리 {예쁘게} 만들어도"}, {"cue": "hit", "text": "{쓰레기다.}"}]},
+  {"n": 2, "title": "AI 시대", "enter": "sweep", "from": 138, "to": 306,
+   "cues": {"l1": 6, "p1": 12, "p2": 24, "p3": 36, "p4": 48, "l2": 54, "l3": 104},
+   "lines": [{"cue": "l1", "text": "AI 덕분에"}, {"cue": "l2", "text": "{누구나} {그럴듯한} 것을"}, {"cue": "l3", "text": "만들 수 있는 시대가 되었다."}]},
+  {"n": 3, "title": "딸각", "enter": "wipe", "from": 306, "to": 522,
+   "cues": {"a": 6, "b": 32, "c": 58, "clear": 96, "l4": 102, "click": 142},
+   "lines": [{"cue": "a", "text": "멋진 {디자인.}"}, {"cue": "b", "text": "화려한 {영상.}"}, {"cue": "c", "text": "정교한 {서비스.}"}, {"cue": "l4", "text": "만드는 데 걸리는 시간도"}, {"cue": "click", "text": "{딸각}이다."}]},
+  {"n": 4, "title": "가치에 대한 질문", "enter": "focus", "from": 522, "to": 798,
+   "cues": {"q1": 12, "q2": 98, "q3": 186},
+   "lines": [{"cue": "q1", "text": "그런데 누가 그것을\n{필요}로 하는가?"}, {"cue": "q2", "text": "누구의 어떤 {문제}를\n해결하는가?"}, {"cue": "q3", "text": "누군가 기꺼이 돈을 지불할 만큼\n{가치}가 있는가?"}]},
+  {"n": 5, "title": "만드는 사람과 사용하는 사람", "enter": "wipe", "from": 798, "to": 1008,
+   "cues": {"l1": 8, "shift": 72, "l2": 78, "l3": 116},
+   "lines": [{"cue": "l1", "text": "만든 사람은 {만족}하지만,"}, {"cue": "l2", "text": "정작 사용하는 사람에게는"}, {"cue": "l3", "text": "{아무런 가치가 없을} 수도 있다."}]},
+  {"n": 6, "title": "AI 대량생산", "enter": "cut", "from": 1008, "to": 1224,
+   "cues": {"l1": 8, "l2": 44, "l3": 104, "l4": 140},
+   "lines": [{"cue": "l1", "text": "AI는 {가치 있는} 결과물도"}, {"cue": "l2", "text": "빠르게 만들지만,"}, {"cue": "l3", "text": "[가치 없는] 결과물도"}, {"cue": "l4", "text": "빠르게 만들어낸다."}]},
+  {"n": 7, "title": "판단하는 능력", "enter": "focus", "from": 1224, "to": 1482,
+   "cues": {"l1": 8, "what": 70, "why": 116, "judge": 168},
+   "lines": [{"cue": "l1", "text": "그래서 이제는 만드는 능력보다"}, {"cue": "what", "text": "{무엇을} 만들어야 하는지,"}, {"cue": "why", "text": "{왜} 만들어야 하는지,"}, {"cue": "judge", "text": "{판단하는 능력}이\n더욱 중요하다."}]},
+  {"n": 8, "title": "본질의 폭로", "enter": "light", "from": 1482, "to": 1772,
+   "cues": {"l1": 10, "l2": 40, "l3": 72, "clear": 126, "t1": 132, "t2": 162, "stop": 196, "hit": 214, "dark": 236},
+   "lines": [{"cue": "l1", "text": "잘 만들었다는 것과"}, {"cue": "l2", "text": "{가치 있다}는 것은"}, {"cue": "l3", "text": "전혀 다른 이야기다."}, {"cue": "t1", "text": "쓰레기는"}, {"cue": "t2", "text": "아무리 {예쁘게} 만들어도"}, {"cue": "hit", "text": "{쓰레기다.}"}]}
+ ]
+}
