@@ -1,0 +1,87 @@
+{
+ "1": {
+  "marks": [
+   {
+    "file": "scenes/scene_01_mark1.png",
+    "x": 0.45833,
+    "y": 0.07818,
+    "w": 0.04076,
+    "h": 0.17915
+   },
+   {
+    "file": "scenes/scene_01_mark2.png",
+    "x": 0.5,
+    "y": 0.13518,
+    "w": 0.07156,
+    "h": 0.16287
+   },
+   {
+    "file": "scenes/scene_01_mark3.png",
+    "x": 0.5308,
+    "y": 0.26059,
+    "w": 0.09149,
+    "h": 0.10586
+   }
+  ],
+  "plate": "scenes/scene_01_plate.png"
+ },
+ "3": {
+  "marks": [
+   {
+    "file": "scenes/scene_03_mark1.png",
+    "x": 0.47283,
+    "y": 0.0798,
+    "w": 0.07156,
+    "h": 0.18404
+   },
+   {
+    "file": "scenes/scene_03_mark2.png",
+    "x": 0.50996,
+    "y": 0.1759,
+    "w": 0.10236,
+    "h": 0.15309
+   },
+   {
+    "file": "scenes/scene_03_mark3.png",
+    "x": 0.53261,
+    "y": 0.34853,
+    "w": 0.09601,
+    "h": 0.0684
+   }
+  ],
+  "plate": "scenes/scene_03_plate.png"
+ },
+ "5": {
+  "marks": [
+   {
+    "file": "scenes/scene_05_mark1.png",
+    "x": 0.65385,
+    "y": 0.50662,
+    "w": 0.08516,
+    "h": 0.12252
+   },
+   {
+    "file": "scenes/scene_05_mark2.png",
+    "x": 0.67582,
+    "y": 0.23013,
+    "w": 0.05495,
+    "h": 0.18709
+   },
+   {
+    "file": "scenes/scene_05_mark3.png",
+    "x": 0.72344,
+    "y": 0.31291,
+    "w": 0.08974,
+    "h": 0.1606
+   },
+   {
+    "file": "scenes/scene_05_mark4.png",
+    "x": 0.75549,
+    "y": 0.46689,
+    "w": 0.08974,
+    "h": 0.09106
+   }
+  ],
+  "plate": "scenes/scene_05_plate.png"
+ }
+}
