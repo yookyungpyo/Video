@@ -1,0 +1,23 @@
+{
+ "_": "The schedule, in frames at 30 fps — written by hand (there is no narration; the beat sets the pace: 112.5 bpm, one beat = 16 frames, every \"해.\" lands on a beat). from / to = the scene on screen. cues = moments of the scene, counted from its first frame; picture (src/config/scenes.tsx) and sound (scripts/build_audio.py) both read them, so moving a cue moves both. lines = the subtitle of the scene in the approved wording, piece by piece, each with the cue it appears on (\\n = line break).",
+ "fps": 30,
+ "totalFrames": 1280,
+ "scenes": [
+  {"n": 1, "title": "난 그냥 해", "from": 0, "to": 96, "cues": {"l1": 0, "hae": 32},
+   "lines": [{"cue": "l1", "text": "난 그냥"}, {"cue": "hae", "text": "해."}]},
+  {"n": 2, "title": "하기 싫을 때", "from": 96, "to": 224, "cues": {"l1": 8, "hae": 64},
+   "lines": [{"cue": "l1", "text": "하기 싫을\n때도"}, {"cue": "hae", "text": "해."}]},
+  {"n": 3, "title": "성과가 없을 때", "from": 224, "to": 352, "cues": {"l1": 8, "hae": 64},
+   "lines": [{"cue": "l1", "text": "아무런 성과가\n없을 때도"}, {"cue": "hae", "text": "해."}]},
+  {"n": 4, "title": "아무도 알아주지 않을 때", "from": 352, "to": 480, "cues": {"l1": 8, "l2": 26, "hae": 64},
+   "lines": [{"cue": "l1", "text": "아무도"}, {"cue": "l2", "text": "알아주지 않을 때도"}, {"cue": "hae", "text": "해."}]},
+  {"n": 5, "title": "확신이 없을 때", "from": 480, "to": 640, "cues": {"l1": 8, "l2": 48, "hae": 96},
+   "lines": [{"cue": "l1", "text": "내가 잘하고 있는지"}, {"cue": "l2", "text": "확신이 없을 때도"}, {"cue": "hae", "text": "해."}]},
+  {"n": 6, "title": "기다리지 않아", "from": 640, "to": 832, "cues": {"l1": 8, "step1": 32, "l2": 96, "step2": 128},
+   "lines": [{"cue": "l1", "text": "의욕이 생길 때까지\n기다리지 않아."}, {"cue": "l2", "text": "완벽하게 준비될 때까지\n기다리지도 않아."}]},
+  {"n": 7, "title": "그래도 그냥 해", "from": 832, "to": 1056, "cues": {"l1": 4, "hae": 16, "good": 64, "bad": 104, "still": 152, "hae2": 176},
+   "lines": [{"cue": "l1", "text": "그냥"}, {"cue": "hae", "text": "해."}, {"cue": "good", "text": "잘하는 날도 있고,"}, {"cue": "bad", "text": "못하는 날도 있지만,"}, {"cue": "still", "text": "그래도 그냥"}, {"cue": "hae2", "text": "해."}]},
+  {"n": 8, "title": "매일 조금씩 성장해", "from": 1056, "to": 1280, "cues": {"l1": 4, "hae": 16, "then": 64, "w1": 80, "w2": 96, "w3": 112},
+   "lines": [{"cue": "l1", "text": "그냥"}, {"cue": "hae", "text": "해."}, {"cue": "then", "text": "그러면"}, {"cue": "w1", "text": "매일"}, {"cue": "w2", "text": "조금씩"}, {"cue": "w3", "text": "성장해."}]}
+ ]
+}

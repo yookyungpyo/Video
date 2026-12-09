@@ -1,0 +1,7 @@
+node_modules/
+output/
+.remotion/
+# working copies made by scripts/split_storyboard.py from scenes/
+public/scenes/
+__pycache__/
+just-do-it_final.mp4

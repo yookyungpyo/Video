@@ -1,0 +1,81 @@
+{
+ "1": {
+  "clock": {
+   "file": "scenes/scene_01_clock.png",
+   "x": 0.65008,
+   "y": 0.59936,
+   "w": 0.30658,
+   "h": 0.35417
+  },
+  "marks": [
+   {
+    "file": "scenes/scene_01_mark1.png",
+    "x": 0.77528,
+    "y": 0.28205,
+    "w": 0.04334,
+    "h": 0.17147
+   },
+   {
+    "file": "scenes/scene_01_mark2.png",
+    "x": 0.8114,
+    "y": 0.34295,
+    "w": 0.06742,
+    "h": 0.14583
+   },
+   {
+    "file": "scenes/scene_01_mark3.png",
+    "x": 0.83547,
+    "y": 0.46474,
+    "w": 0.06421,
+    "h": 0.08654
+   }
+  ],
+  "plate": "scenes/scene_01_plate.png"
+ },
+ "3": {
+  "marks": [
+   {
+    "file": "scenes/scene_03_mark1.png",
+    "x": 0.39165,
+    "y": 0.19103,
+    "w": 0.07624,
+    "h": 0.08306
+   },
+   {
+    "file": "scenes/scene_03_mark2.png",
+    "x": 0.43419,
+    "y": 0.07309,
+    "w": 0.061,
+    "h": 0.12957
+   }
+  ],
+  "plate": "scenes/scene_03_plate.png"
+ },
+ "4": {
+  "pencil": {
+   "file": "scenes/scene_04_pencil.png",
+   "x": 0.30242,
+   "y": 0.49834,
+   "w": 0.0879,
+   "h": 0.17276
+  },
+  "plate": "scenes/scene_04_plate.png"
+ },
+ "8": {
+  "sun": {
+   "file": "scenes/scene_08_sun.png",
+   "x": 0.70806,
+   "y": 0.51452,
+   "w": 0.18065,
+   "h": 0.23387
+  },
+  "plate": "scenes/scene_08_plate.png"
+ },
+ "5": {
+  "plate": "scenes/scene_05_plate.png",
+  "ghosts": [
+   0.035,
+   0.52
+  ]
+ }
+}
