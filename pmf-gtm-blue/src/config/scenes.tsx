@@ -104,14 +104,14 @@ export const CFG: Record<number, SceneCfg> = {
     fgLook: (g) => ({ blur: 2.2 * ramp(g, w1(5) + 4, w1(5) + 14) * (1 - ramp(g, S[1].to - 30, S[1].to - 10)) }),
     under: (g, p) => <Glow x={p.P(0.76, 0.4)[0]} y={p.P(0.76, 0.4)[1]} r={360} alpha={0.5 * hit(g, w1(6), 26)} />,
     front: (g) => {
-      const fill = w1(1), grow = 1 + 0.05 * ramp(g, fill, S[1].to, linear);
+      const fill = w1(1), grow = 1 + 0.03 * ramp(g, fill, S[1].to, linear), dem = ramp(g, w1(6), w1(6) + 8);
       return (
         <>
-          {g < fill && <Tx g={g} at={3} kind="track" dur={20} x={X - 6} y={Y - 38} size={204} weight={900} spacing={-0.025} outline={2} alpha={0.75}>SUPPLY</Tx>}
-          <Tx g={g} at={fill} kind="impact" x={X - 6} y={Y - 38} size={204} weight={900} spacing={-0.025} scale={grow}>SUPPLY</Tx>
-          <Arrow x={890} y={Y + 80} len={mix(90, 150, ramp(g, fill + 4, fill + 40, easeOut))} dir="up" w={15} t={ramp(g, fill + 3, fill + 11)} />
-          <Rule g={g} at={w1(6) - 4} y={Y + 196} w={866} h={1} color="#3A424D" />
-          <Tx g={g} at={w1(6)} kind="focus" x={X + 2} y={Y + 208} size={54} weight={700} spacing={0.3} color={GRAY} hi="?" >DEMAND ?</Tx>
+          {g < fill && <Tx g={g} at={3} kind="track" dur={20} x={X - 6} y={Y - 34} size={196} weight={900} spacing={-0.025} outline={2} alpha={0.75}>SUPPLY</Tx>}
+          <Tx g={g} at={fill} kind="impact" x={X - 6} y={Y - 34} size={196} weight={900} spacing={-0.025} scale={grow}>SUPPLY</Tx>
+          <Arrow x={884} y={Y + 80} len={mix(84, 108, ramp(g, fill + 4, fill + 40, easeOut))} dir="up" w={14} t={ramp(g, fill + 3, fill + 11)} />
+          <Rule g={g} at={fill + 24} y={Y + 196} w={866} h={1} color="#3A424D" />
+          <Tx g={g} at={fill + 26} kind="focus" x={X + 2} y={Y + 208} size={54} weight={700} spacing={0.3} color={GRAY} hi="?" alpha={0.4 + 0.6 * dem} scale={1 + 0.05 * hit(g, w1(6), 10)}>DEMAND ?</Tx>
         </>
       );
     },
@@ -131,9 +131,9 @@ export const CFG: Record<number, SceneCfg> = {
       return (
         <>
           <Tx g={g} at={w2(2)} kind="impact" x={X - 4} y={Y - 22} size={150} weight={900} spacing={-0.02} scale={1 - 0.42 * tS} alpha={1 - 0.3 * tS} origin="0% 50%">TIME</Tx>
-          <Arrow x={X + 300} y={Y + 66} len={80} dir="down" w={11} t={ramp(g, w2(3), w2(3) + 8)} />
+          <Arrow x={X + 300} y={Y + 66} len={80} dir="down" w={11} t={ramp(g, w2(3) + 8, w2(3) + 15)} />
           <Tx g={g} at={w2(4)} kind="impact" x={X - 4} y={Y + 112} size={150} weight={900} spacing={-0.02} scale={1 - 0.42 * cS} alpha={1 - 0.3 * cS} origin="0% 50%">COST</Tx>
-          <Arrow x={X + 300} y={Y + 200} len={80} dir="down" w={11} t={ramp(g, w2(5), w2(5) + 8)} />
+          <Arrow x={X + 300} y={Y + 200} len={80} dir="down" w={11} t={ramp(g, w2(5) + 8, w2(5) + 15)} />
           <Label g={g} at={S[2].from + 6} x={928} y={Y + 2} align="right">OUTPUT</Label>
           <Tx g={g} at={S[2].from + 8} kind="focus" x={930} y={Y + 36} size={72} weight={800} color={BLUE} align="right" spacing={-0.01}>{`×${n.toLocaleString("en-US")}`}</Tx>
         </>
@@ -240,7 +240,7 @@ export const CFG: Record<number, SceneCfg> = {
     front: (g) => (
       <>
         <Steps g={g} strip={["DISCOVER", "BUILD", "VALIDATE"]} lit={[w7(1), w7(6), w7(8)]} rows={["시장 분석", "고객 문제 발견", "빠른 프로토타이핑", "실제 수요 검증"]} at={[w7(1), w7(4), w7(6), w7(8)]} done={w7(10)} />
-        <Label g={g} at={S[7].from + 8} x={928} y={HOWTO.y + HOWTO.h + 24} align="right" color={BLUE}>PMF · HOW TO</Label>
+        <Label g={g} at={S[7].from + 8} x={928} y={HOWTO.y + HOWTO.h + 104} align="right" color={BLUE}>PMF · HOW TO</Label>
       </>
     ),
   },
@@ -318,7 +318,7 @@ export const CFG: Record<number, SceneCfg> = {
     front: (g) => (
       <>
         <Steps g={g} strip={["TARGET", "POSITION", "CONVERT"]} lit={[w10(4), w10(7), w10(11)]} rows={["잠재 고객 발굴", "고객별 가치 제안", "판매 전략 실험", "구매 전환 검증"]} at={[w10(4), w10(7), w10(9), w10(11)]} done={w10(12)} />
-        <Label g={g} at={S[10].from + 8} x={928} y={HOWTO.y + HOWTO.h + 24} align="right" color={BLUE}>GTM · HOW TO</Label>
+        <Label g={g} at={S[10].from + 8} x={928} y={HOWTO.y + HOWTO.h + 104} align="right" color={BLUE}>GTM · HOW TO</Label>
       </>
     ),
   },
