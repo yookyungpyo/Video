@@ -10,7 +10,7 @@ Writes  public/audio/track.mp4             the finished mix, exactly as long as 
         subtitles.srt · script.txt         the subtitles with their times / the wording scene by scene
 
 The beat: 112.5 bpm (one beat = 16 frames), minimal and dry. It grows scene by scene:
-  S1 hats and a bass note · S2 + kick · S3 + bass line · S4 + rim · S5 + a plucked figure · S6 the figure climbs, a riser
+  S1 hats and a bass note, the kick from the first "해." · S2 the full kick · S3 + bass line · S4 + rim · S5 + a plucked figure · S6 the figure climbs, a riser
   S7 everything · S8 half time, a warm chord, the three last words on three rising notes, a soft last chord.
 The signature: every "해." is the same sound — a short heavy hit (a deep drop, a wooden knock, a clap of air) — on a beat.
 Effects per scene: alarm, keyboard, a breath for every push-up, pencil, steps, two steps on the stairs, a bright and a dull note.
@@ -216,8 +216,8 @@ def build():
         late = n == 8 and t >= ct(8, "then") - 1e-6
         for k in range(4):
             ts_ = t + k * S16
-            if n >= 2 and not late and k == 0:
-                add(drums, ts_, kick(), 1.0)
+            if (n >= 2 or t >= hits[0] - 1e-6) and not late and k == 0:                   # the kick starts with the first "해."
+                add(drums, ts_, kick(), 1.0 if n >= 2 else 0.8)
             if late and k == 0 and b % 2 == 0:
                 add(drums, ts_, kick(), 0.7)                                              # half time at the end
             if k == 2:
@@ -230,8 +230,9 @@ def build():
                 add(drums, ts_, rim(), 0.3)
         r = ROOTS[n]
         if n == 1:
-            if b % 2 == 0:
-                add(bs, t, bass(r, 0.3), 0.8)
+            add(bs, t, bass(r, 0.3), 0.8 if b % 2 == 0 else 0.5)
+            if t >= hits[0] - 1e-6:
+                add(bs, t + 2.5 * S16, bass(r + 12, 0.1), 0.5)
         elif n >= 3 or b % 2 == 0:
             for k, m, ln in (((0, r, 1.6), (2.5, r, 0.8), (3, r + 7, 0.8)) if b % 2 == 0 else ((0.5, r, 0.8), (2, r + 12, 0.8), (3, r + 10, 0.7))):
                 if not late or k == 0:

@@ -48,7 +48,7 @@ export const CFG: Record<number, SceneCfg> = {
     front: (g) => (
       <>
         <Tx g={g} at={-5} kind="rise" x={64} y={384} size={156}>{line(1, 0)}</Tx>
-        <Hae g={g} at={c1("hae")} x={700} y={716} size={390}>{line(1, 1)}</Hae>
+        <Hae g={g} at={c1("hae")} x={672} y={716} size={390}>{line(1, 1)}</Hae>
       </>
     ),
   },
@@ -69,7 +69,7 @@ export const CFG: Record<number, SceneCfg> = {
     front: (g) => (
       <>
         <Tx g={g} at={c2("l1")} kind="rise" x={64} y={1040} size={150}>{line(2, 0)}</Tx>
-        <Hae g={g} at={c2("hae")} x={700} y={1392} size={360}>{line(2, 1)}</Hae>
+        <Hae g={g} at={c2("hae")} x={686} y={1392} size={360}>{line(2, 1)}</Hae>
       </>
     ),
   },
@@ -87,7 +87,7 @@ export const CFG: Record<number, SceneCfg> = {
     front: (g) => (
       <>
         <Tx g={g} at={c3("l1")} kind="rise" x={64} y={380} size={124}>{line(3, 0)}</Tx>
-        <Hae g={g} at={c3("hae")} x={730} y={790} size={330} rot={5}>{line(3, 1)}</Hae>
+        <Hae g={g} at={c3("hae")} x={708} y={790} size={330} rot={5}>{line(3, 1)}</Hae>
       </>
     ),
   },
@@ -102,7 +102,7 @@ export const CFG: Record<number, SceneCfg> = {
       <>
         <Tx g={g} at={c4("l1")} kind="slam" x={64} y={1046} size={200}>{line(4, 0)}</Tx>
         <Tx g={g} at={c4("l2")} kind="rise" x={64} y={1356} size={98} weight={800}>{line(4, 1)}</Tx>
-        <Hae g={g} at={c4("hae")} x={776} y={1166} size={290}>{line(4, 2)}</Hae>
+        <Hae g={g} at={c4("hae")} x={742} y={1166} size={280}>{line(4, 2)}</Hae>
       </>
     ),
   },
@@ -168,8 +168,8 @@ export const CFG: Record<number, SceneCfg> = {
           <Tx g={g} at={c7("l1")} kind="slam" x={64} y={486} size={210} scale={1 + 0.05 * wobble(g, c7("still") + 6)}>{line(7, 0)}</Tx>
           <Hae g={g} at={c7("hae")} out={c7("hae2")} x={690} y={590} size={330}>{line(7, 1)}</Hae>
           <Hae g={g} at={c7("hae2")} x={690} y={590} size={330}>{line(7, 5)}</Hae>
-          {chip(2, c7("good"), 1330, YELLOW, BLACK, "left")}
-          {chip(3, c7("bad"), 1462, BLACK, "#D8D8D8", "right")}
+          {chip(2, c7("good"), 1316, YELLOW, BLACK, "left")}
+          {chip(3, c7("bad"), 1446, BLACK, "#D8D8D8", "right")}
         </>
       );
     },
@@ -178,9 +178,9 @@ export const CFG: Record<number, SceneCfg> = {
   8: {
     box: { y: 356, h: 640 },
     src: LAYERS["8"].plate,
-    cam: (g) => track(g, [[S[8].from, P(1.3, 0.44, 0.45)], [S[8].to - 20, P(1.0, 0.5, 0.5), easeOut]]),
+    cam: (g) => track(g, [[S[8].from, P(1.3, 0.44, 0.45)], [S[8].to, P(1.0, 0.5, 0.5), easeOut]]),
     under: (g, p) => {
-      const up = ramp(g, S[8].from, S[8].to - 40, easeOut), [sx, sy] = p.P(0.8, 0.62);
+      const up = ramp(g, S[8].from, S[8].to + 30, easeOut), [sx, sy] = p.P(0.8, 0.62);
       return (
         <>
           <Glow x={sx} y={sy} r={p.wi * (0.2 + 0.12 * up)} color="#FFF9B8" alpha={0.25 + 0.4 * up} />
