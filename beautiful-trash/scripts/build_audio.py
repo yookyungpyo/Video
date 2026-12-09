@@ -8,14 +8,16 @@ Run from beautiful-trash/:   python scripts/build_audio.py        (Python 3 + nu
 Reads   src/data/script.json               scenes, subtitle lines (= the narration), pauses, cues tied to lines
         audio/narration/take-<x>.mp3       the take named in script.json ("take") and words-<x>.json, its word timestamps
 Writes  src/data/timing.json               the schedule in frames (scenes, cues, spoken lines) — generated, not edited
-        audio/narration/line-XX.wav        the take cut into lines (only at pauses; nothing sped up or shortened)
+        audio/narration/clip-XX.wav        the take cut into clips — only in the middle of real silences, nothing trimmed,
+                                           nothing sped up or shortened
         audio/narration.m4a                the narration as placed in the film
         public/audio/track.mp4             the finished mix, exactly as long as the film
         audio/bgm.m4a · audio/sfx.m4a      stems (music + machine / hits + effects);  audio/sfx/*.wav  single effects
         subtitles.srt · script.txt         the subtitles with their times / the wording scene by scene
 
 Every line starts on the frame its text appears; every sound sits on a cue of timing.json.
-Under the voice the music and the effects are turned down (ducking); the level report shows by how much.
+Quiet lines of the narrator are brought up by a slow leveller. While she speaks, music and effects step back —
+far above 200 Hz, a little below it; the report shows, line by line, how far the voice stands above them.
   S1  a spotlight is switched on, a dark chord, the tick of a watch; a heavy bass impact on "쓰레기다."
   S2  brighter chord, a digital signal for every panel
   S3  the watch runs four times as fast, three signals; the music holds its breath — the mouse click — a bass punch
@@ -77,8 +79,8 @@ def decode(path):
 
 
 def plan():
-    """The narration decides the timing: cut the take into the lines of script.json (at its pauses), lay them out,
-    derive every cue. Writes src/data/timing.json and audio/narration/line-XX.wav. Returns (timing, voice track)."""
+    """The narration decides the timing: cut the take at its silences, lay the clips out, derive every cue.
+    Writes src/data/timing.json and audio/narration/clip-XX.wav. Returns (timing, voice track)."""
     sc = json.load(open(os.path.join(ROOT, "src", "data", "script.json"), encoding="utf-8"))
     take = sc.get("take", "a")
     words = [w for w in json.load(open(os.path.join(ROOT, "audio", "narration", f"words-{take}.json"), encoding="utf-8"))["words"] if not w["text"].startswith("[")]
@@ -86,28 +88,22 @@ def plan():
     shutil.copyfile(src, os.path.join(ROOT, "audio", "narration", "full-take.mp3"))
     x = decode(src)
     HOP = 0.005
-    win = int(0.02 * SR)
+    win = int(0.01 * SR)
     e = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, "same"))[:: int(HOP * SR)]
     db = 20 * np.log10(e + 1e-9)
     ix = lambda t: int(np.clip(round(t / HOP), 0, len(db) - 1))
     norm = lambda t: "".join(ch for ch in t if ch not in "{}[],.?!…\n ")
+    SIL = -45.0                                              # below this the narrator is silent (her noise floor is near -87 dB)
 
-    def quietest(a, b):                                      # the deepest point of a pause
-        i0, i1 = ix(a), max(ix(a) + 1, ix(b))
-        return (i0 + int(np.argmin(db[i0:i1]))) * HOP
-
-    def onset(t):                                            # where a word really starts (near its timestamp)
-        i = ix(quietest(t - 0.2, t + 0.08))
-        floor_ = max(db[i] + 10, -42)
-        while i < len(db) - 1 and db[i] < floor_:
-            i += 1
-        return i * HOP
-
-    def offset(t):                                           # where the voice ends before a pause
-        i = ix(t)
-        while i > 0 and db[i] < -42:
-            i -= 1
-        return i * HOP
+    def pause_before(a):
+        """The silence before word a: (start, end) of the longest silent run between the two words, or None."""
+        i0, i1 = ix(words[a - 1]["end"] - 0.25), ix(words[a]["start"] + 0.15)
+        best, cur = (0, 0), 0
+        for i in range(i0, i1):
+            cur = cur + 1 if db[i] < SIL else 0
+            if cur > best[0]:
+                best = (cur, i)
+        return None if best[0] * HOP < 0.04 else ((best[1] - best[0] + 1) * HOP, (best[1] + 1) * HOP)
 
     flat = [(s, l) for s in sc["scenes"] for l in s["lines"]]
     spans, k = [], 0
@@ -118,37 +114,65 @@ def plan():
             sys.exit(f"script.json and words-{take}.json differ in scene {s['n']}:\n  {l['text']}\n  {' '.join(w['text'] for w in words[k:k + n])}")
         spans.append((k, k + n))
         k += n
-    cuts = [0.0] + [quietest(words[a]["start"] - 0.22, words[a]["start"] + 0.06) for a, _ in spans[1:]] + [len(x) / SR]
-    PAD = 0.03
-    clips = []
-    for (a, b), c0, c1 in zip(spans, cuts[:-1], cuts[1:]):
-        s0 = max(c0, onset(words[a]["start"]) - PAD)
-        s1 = min(len(x) / SR, offset(c1) + 0.06)
-        clips.append((s0, s1))
+    # The take is only ever cut in the middle of a real silence, and nothing is trimmed off a clip: every sound the
+    # narrator made stays. A line that follows the one before without a silence is not cut off it at all.
+    end_all = min(len(x) / SR, words[spans[-1][1] - 1]["end"] + 0.6)
+    info = []                                                # per line: cut (time in the take, or None = joined to the line before), first sound, last sound
+    for j, (a, b) in enumerate(spans):
+        pz = pause_before(a) if j else (0.0, 0.0)
+        cut = None if pz is None else (pz[0] + pz[1]) / 2 if j else 0.0
+        on = pz[1] if pz else words[a]["start"]
+        if j == 0:                                           # the first sound of the take
+            i = 0
+            while i < len(db) - 1 and db[i] < SIL:
+                i += 1
+            on = i * HOP
+            cut = max(0.0, on - 0.12)
+        info.append({"cut": cut, "on": on})
+    for j, (a, b) in enumerate(spans):                        # last sound of a line: where the silence before the next line begins
+        nxt = pause_before(spans[j + 1][0]) if j + 1 < len(spans) else None
+        if j + 1 < len(spans):
+            info[j]["off"] = nxt[0] if nxt else words[spans[j + 1][0]]["start"]
+        else:
+            i = ix(end_all)
+            while i > 0 and db[i] < SIL:
+                i -= 1
+            info[j]["off"] = (i + 1) * HOP
     fr = lambda t: int(round(t * FPS))
-    lvl = lambda seg: 20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-9)
+    lvl = lambda seg: 20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-9) if len(seg) else -99.0
     placed, scenes, t_scene, j = [], [], 0.0, 0
+    shift = 0.0                                              # film time = take time + shift (changes only at cuts)
     for s in sc["scenes"]:
         frm = fr(t_scene)
-        cues, voice, prev_end = {}, {}, None
+        cues, voice = {}, {}
         for i, l in enumerate(s["lines"]):
-            s0, s1 = clips[j]
+            inf = info[j]
             if i == 0:
-                start = frm / FPS + s["lead"] / FPS - PAD
+                if inf["cut"] is None:
+                    sys.exit(f"scene {s['n']} starts without a pause in the take — cannot cut there")
+                shift = (frm + s["lead"]) / FPS - inf["on"]             # the first sound of the scene sits on from + lead
+            elif inf["cut"] is not None:
+                shift += l.get("pause", 0.0)                             # the narrator's own pause, plus the extra one
+            elif l.get("pause"):
+                print(f"  ! S{s['n']:02d} {l['cue']}: no silence before this line in the take — the extra pause was not added")
+            if inf["cut"] is not None:                                   # a new clip starts here; it runs to the next cut
+                jj = j + 1
+                while jj < len(info) and info[jj]["cut"] is None:
+                    jj += 1
+                c1 = info[jj]["cut"] if jj < len(info) else end_all
+                seg = x[int(inf["cut"] * SR): int(c1 * SR)].copy()
+                f1 = int(0.005 * SR)
+                seg[:f1] *= np.linspace(0, 1, f1)
+                seg[-f1:] *= np.linspace(1, 0, f1)
+                placed.append((inf["cut"] + shift, seg))
+                write_wav(seg, os.path.join(ROOT, "audio", "narration", f"clip-{len(placed):02d}.wav"))
+                edge = f"cut in silence: {lvl(seg[:480]):4.0f} / {lvl(seg[-480:]):4.0f} dB"
             else:
-                natural = max(0.05, s0 - clips[j - 1][1])            # the narrator's own pause before this line
-                start = prev_end + natural + l.get("pause", 0.0)
-            start = round((start + PAD) * FPS) / FPS - PAD           # the first sound of the line sits exactly on a frame
-            seg = x[int(s0 * SR): int(s1 * SR)].copy()
-            f1, f2 = int(0.008 * SR), int(0.03 * SR)
-            seg[:f1] *= np.linspace(0, 1, f1)
-            seg[-f2:] *= np.linspace(1, 0, f2)
-            placed.append((start, seg))
-            write_wav(seg, os.path.join(ROOT, "audio", "narration", f"line-{j + 1:02d}.wav"))
-            prev_end = start + (s1 - s0)
-            cues[l["cue"]] = fr(start + PAD) - frm
-            voice[l["cue"]] = [fr(start + PAD) - frm, fr(prev_end) - frm]
-            print(f"  S{s['n']:02d} {l['cue']:<6} {fr(start + PAD):4d}–{fr(prev_end):4d}  edges {lvl(seg[:720]):4.0f} / {lvl(seg[-720:]):4.0f} dB   {l['text']!r}")
+                edge = "joined to the line before (no cut)"
+            on, off = inf["on"] + shift, inf["off"] + shift
+            cues[l["cue"]] = fr(on) - frm
+            voice[l["cue"]] = [fr(on) - frm, fr(off) - frm]
+            print(f"  S{s['n']:02d} {l['cue']:<6} {fr(on):4d}–{fr(off):4d}  {edge}   {l['text']!r}")
             j += 1
         for name, c in s.get("cues", {}).items():
             v = cues[c["on"]] + c["plus"]
@@ -168,8 +192,9 @@ def plan():
     N = int(round(total / FPS * SR)) + 900
     track = np.zeros(N)
     for start, seg in placed:
-        i0 = int(round(start * SR))
-        track[i0:i0 + len(seg)] += seg[: max(0, N - i0)]
+        i0 = max(0, int(round(start * SR)))
+        seg = seg[: max(0, N - i0)]
+        track[i0:i0 + len(seg)] += seg
     return tm, track
 
 
@@ -408,8 +433,8 @@ def build():
     for i, k in enumerate("abc"):                                                                  # scene 3: three panels, three signals
         add(sfx, ct(3, k), blip((84, 88, 91)[i], 0.12), 0.6)
         add(sfx, ct(3, k), whoosh(0.16, 2000, 10000), 0.3)
-    add(sfx, ct(3, "click"), mouse(), 1.5)                                                         # 딸각 — on the frame the word lands
-    add(sting, ct(3, "click") + 0.02, sub(0.9, 50), 1.1)
+    add(sfx, ct(3, "click") - 0.075, mouse(), 1.2)                                                 # 딸각 — the click, and right on it the word
+    add(sting, ct(3, "click") - 0.055, sub(0.9, 50), 1.0)
     for i, k in enumerate(("q1", "q2", "q3")):                                                     # scene 4: a low hit for every question
         add(sting, ct(4, k), sub(1.4, 40), 0.95 + 0.12 * i)
         add(sting, ct(4, k), pad((26 + 0, 38, 44 + i), 2.2, 0.1, att=0.05), 0.6)
@@ -429,18 +454,42 @@ def build():
     add(sfx, ct(8, "dark"), powerdown(), 0.8)
     gate = lane([(0, 1.0), (stop - 0.03, 1.0), (stop, 0.0), (ct(8, "hit") - 0.01, 0.0), (ct(8, "hit"), 1.0), (total_s + 1, 1.0)])   # nothing rings into the silence
 
-    # the narrator: brought to a fixed level; music and effects step back while she speaks
+    # ---- the narrator ---------------------------------------------------------------------------------------
+    # Some lines are spoken much more quietly than others (the cold, dropped "쓰레기다." is 10 dB under the rest).
+    # A slow leveller brings quiet lines up — it only changes the level between words, never the speed or the sound.
     w_ = int(0.03 * SR)
     env = np.sqrt(np.convolve(voice ** 2, np.ones(w_) / w_, "same"))
-    speaking = env > 0.02
-    vo = voice * (10 ** (-19.5 / 20) / (np.sqrt(np.mean(voice[speaking] ** 2)) + 1e-9))
-    w2 = int(0.3 * SR)
-    duck = np.convolve(np.minimum(1, env / 0.03), np.ones(w2) / w2, "same")
-    mus = (0.44 * music + 0.44 * mach * L) * (1 - 0.74 * duck) * gate
-    fx = (0.6 * room(sting, 0.22) * (1 - 0.45 * duck) + 0.42 * room(sfx, 0.15) * (1 - 0.5 * duck)) * gate
-    mix = vo + mus + fx
-    out = np.tanh(mix * 1.25)
-    out *= 0.9 / np.abs(out).max()
+    speaking = env > 0.004
+    ref = np.sqrt(np.mean(voice[speaking] ** 2))
+    wl = int(0.6 * SR)
+    loud = np.sqrt(np.convolve(np.where(speaking, voice ** 2, 0.0), np.ones(wl) / wl, "same") / np.maximum(np.convolve(speaking.astype(float), np.ones(wl) / wl, "same"), 1e-3))
+    gain = np.clip((ref / np.maximum(loud, 1e-6)) ** 0.75, 10 ** (-3 / 20), 10 ** (9 / 20))
+    ws = int(0.25 * SR)
+    gain = np.convolve(gain, np.ones(ws) / ws, "same")
+    vo = voice * gain
+    vo *= 10 ** (-19.0 / 20) / (np.sqrt(np.mean(vo[speaking] ** 2)) + 1e-9)
+    # ---- music and effects make room for her ----------------------------------------------------------------
+    # While she speaks, everything above 200 Hz (where speech lives) steps far back; the bass below it only a little,
+    # so the impacts keep their weight without covering the words.
+    w2 = int(0.24 * SR)
+    duck = np.minimum(1, np.convolve((env > 0.004).astype(float), np.ones(w2) / w2, "same") * 1.6)
+
+    def make_room(x_):
+        low = band(x_, 0, 200)
+        return low * (1 - 0.45 * duck) + (x_ - low) * (1 - 0.88 * duck)
+
+    mus = make_room(0.44 * music + 0.44 * mach * L) * gate
+    fx = make_room(0.6 * room(sting, 0.22) + 0.42 * room(sfx, 0.15)) * gate
+    # The limiter works on music and effects only. The narrator is added after it, untouched: a heavy bass hit can no
+    # longer squeeze or distort her voice. The sum is then scaled as a whole (no clipping, no compression).
+    CEIL = 0.42
+    bed = CEIL * np.tanh((mus + fx) * 1.25 / CEIL)
+    k_ = np.maximum(np.abs(mus + fx), 1e-9)
+    g_ = np.abs(bed) / k_ / 1.25                                 # the same gain on both stems, so that they still add up to the bed
+    mus, fx = mus * g_ * 1.25, fx * g_ * 1.25
+    out = vo + bed
+    scale = min(1.0, 0.95 / np.abs(out).max())
+    out, mus, fx, vo = out * scale, mus * scale, fx * scale, vo * scale
     i1 = int(round(total_s * SR))
     fl = int(0.35 * SR)
     for x_ in (out, mus, fx, vo):
@@ -457,13 +506,18 @@ def build():
         write_wav(0.8 * s_ / (np.abs(s_).max() + 1e-9), os.path.join(ROOT, "audio", "sfx", f"{name}.wav"))
 
     db = lambda x_: 20 * np.log10(np.sqrt(np.mean(x_ ** 2)) + 1e-9) if len(x_) else -99.0
-    hp = lambda x_: band(x_, 150, 20000)
-    V, B, sp = hp(vo), hp(mus + fx), speaking[:len(vo)]
-    print("levels (> 150 Hz, dB):  voice | music+effects under the voice | music+effects in the gaps")
+    sb = lambda x_: band(x_, 300, 4000)                          # the speech band
+    V, B, sp = sb(vo), sb(mus + fx), speaking[:len(vo)]
+    print("speech band (300–4000 Hz), line by line:  voice dB | music+effects dB | margin")
+    low_ = []
     for n, s in sc.items():
-        i, j = int(s["from"] / FPS * SR), int(s["to"] / FPS * SR)
-        q = sp[i:j]
-        print(f"  S{n:02d}  {s['from']:4d}–{s['to']:4d}   {db(V[i:j][q]):6.1f} | {db(B[i:j][q]):6.1f} | {db(B[i:j][~q]):6.1f}   {s['title']}")
+        for c_, (a_, b_) in s["voice"].items():
+            i, j = int((s["from"] + a_) / FPS * SR), int((s["from"] + b_) / FPS * SR)
+            q = sp[i:j]
+            m_ = db(V[i:j][q]) - db(B[i:j][q])
+            low_.append((m_, f"S{n} {c_}"))
+            print(f"  S{n:02d} {c_:<6} {db(V[i:j][q]):6.1f} | {db(B[i:j][q]):6.1f} | {m_:5.1f}")
+    print("smallest margins:", ", ".join(f"{k} {m:.1f} dB" for m, k in sorted(low_)[:5]))
     i, j = int(stop * SR), int(ct(8, "hit") * SR)
     print(f"  silence before the verdict: {stop:.2f}–{ct(8, 'hit'):.2f} s ({(j - i) / SR:.2f} s)  {db(out[i:j]):6.1f} dB")
     print(f"peak {np.abs(out).max():.2f}   total {tm['totalFrames']} frames = {total_s:.2f}s")

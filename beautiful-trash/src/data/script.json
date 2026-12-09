@@ -1,5 +1,5 @@
 {
- "_": "The film, scene by scene — the narration drives the timing. lines = the subtitle in the approved wording, in units of meaning; each line has a cue of the same name: the frame the narrator starts it (the text appears on that frame). {…} = gold emphasis, […] = ash-white emphasis, \\n = line break. The words must match audio/narration/full-take.mp3 word for word (see words.json). Inside a scene the narrator keeps her own pauses; `pause` adds silence before a line (seconds). lead = frames from the cut to the first word; tail = frames after the last word (scene 8: after the light is out). cues = further moments tied to a line: on + plus frames; afterVoice: at least that many frames after the line has been spoken. enter = how the scene arrives: light / sweep / wipe / focus / cut. Run python scripts/build_audio.py after editing — it writes src/data/timing.json.",
+ "_": "The film, scene by scene — the narration drives the timing. lines = the subtitle in the approved wording, in units of meaning; each line has a cue of the same name: the frame the narrator starts it (the text appears on that frame). {…} = gold emphasis, […] = ash-white emphasis, \\n = line break. The words must match audio/narration/full-take.mp3 word for word (see words.json). The take is cut only in the middle of real silences and nothing is trimmed; inside a scene the narrator keeps her own pauses; `pause` adds silence before a line (seconds). lead = frames from the cut to the first word; tail = frames after the last word (scene 8: after the light is out). cues = further moments tied to a line: on + plus frames; afterVoice: at least that many frames after the line has been spoken. enter = how the scene arrives: light / sweep / wipe / focus / cut. Run python scripts/build_audio.py after editing — it writes src/data/timing.json.",
  "take": "a",
  "voiceNote": "내레이션: ElevenLabs eleven_v4 · Hyemin - Assertive female voice. 방향 태그 [coldly] · [sarcastic] · [sharply]로 까칠한 톤을 지시. audio/narration/take-a.mp3 = 사용한 테이크(full-take.mp3로 복사됨), take-b.mp3 = 다른 테이크.",
  "scenes": [
@@ -8,7 +8,7 @@
    "title": "강렬한 후킹",
    "enter": "light",
    "lead": 3,
-   "tail": 12,
+   "tail": 8,
    "lines": [
     {
      "cue": "l1",
@@ -70,7 +70,7 @@
    "title": "딸각",
    "enter": "wipe",
    "lead": 5,
-   "tail": 20,
+   "tail": 14,
    "lines": [
     {
      "cue": "a",
@@ -184,7 +184,7 @@
    "title": "판단하는 능력",
    "enter": "focus",
    "lead": 6,
-   "tail": 12,
+   "tail": 8,
    "lines": [
     {
      "cue": "l1",
