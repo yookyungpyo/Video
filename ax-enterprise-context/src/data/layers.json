@@ -1,0 +1,126 @@
+{
+ "2": {
+  "bg": "scenes/bg_02.png",
+  "cuts": {
+   "sales": {
+    "file": "scenes/cut_02_sales.png",
+    "x": 0.07491,
+    "y": 0.03,
+    "w": 0.3995,
+    "h": 0.44444,
+    "pw": 640,
+    "ph": 400
+   },
+   "planning": {
+    "file": "scenes/cut_02_planning.png",
+    "x": 0.51998,
+    "y": 0.03,
+    "w": 0.40449,
+    "h": 0.44444,
+    "pw": 648,
+    "ph": 400
+   },
+   "design": {
+    "file": "scenes/cut_02_design.png",
+    "x": 0.05993,
+    "y": 0.49,
+    "w": 0.42447,
+    "h": 0.47444,
+    "pw": 680,
+    "ph": 427
+   },
+   "dev": {
+    "file": "scenes/cut_02_dev.png",
+    "x": 0.51498,
+    "y": 0.49,
+    "w": 0.42447,
+    "h": 0.47444,
+    "pw": 680,
+    "ph": 427
+   }
+  }
+ },
+ "3": {
+  "bg": "scenes/bg_03.png",
+  "cuts": {
+   "sales": {
+    "file": "scenes/cut_03_sales.png",
+    "x": 0.09945,
+    "y": 0.0,
+    "w": 0.39533,
+    "h": 0.44444,
+    "pw": 644,
+    "ph": 400
+   },
+   "planning": {
+    "file": "scenes/cut_03_planning.png",
+    "x": 0.56476,
+    "y": 0.02,
+    "w": 0.36464,
+    "h": 0.42,
+    "pw": 594,
+    "ph": 378
+   },
+   "design": {
+    "file": "scenes/cut_03_design.png",
+    "x": 0.06998,
+    "y": 0.44444,
+    "w": 0.41989,
+    "h": 0.55,
+    "pw": 684,
+    "ph": 495
+   },
+   "dev": {
+    "file": "scenes/cut_03_dev.png",
+    "x": 0.53468,
+    "y": 0.44444,
+    "w": 0.41007,
+    "h": 0.54,
+    "pw": 668,
+    "ph": 486
+   }
+  }
+ },
+ "8": {
+  "bg": "scenes/bg_08.png",
+  "cuts": {
+   "hub": {
+    "file": "scenes/cut_08_hub.png",
+    "x": 0.35456,
+    "y": 0.16499,
+    "w": 0.31024,
+    "h": 0.61427,
+    "pw": 497,
+    "ph": 551
+   }
+  }
+ },
+ "1": {
+  "plate": "scenes/plate_01.png",
+  "cuts": {
+   "question": {
+    "file": "scenes/cut_01_question.png",
+    "x": 0.64093,
+    "y": 0.03778,
+    "w": 0.26777,
+    "h": 0.60111,
+    "pw": 437,
+    "ph": 541
+   }
+  }
+ },
+ "5": {
+  "plate": "scenes/plate_05.png",
+  "cuts": {
+   "question": {
+    "file": "scenes/cut_05_question.png",
+    "x": 0.83333,
+    "y": 0.0411,
+    "w": 0.13733,
+    "h": 0.2968,
+    "pw": 220,
+    "ph": 260
+   }
+  }
+ }
+}

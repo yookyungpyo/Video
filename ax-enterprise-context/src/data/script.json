@@ -1,0 +1,48 @@
+{
+ "_": "The approved wording and how the take is laid out. lines = the narration, line by line (cue = its name). {…} = key word (lime). \\n = line break on screen. join = shown together with the line before. Agent / AX are spoken 에이전트 / 에이엑스. lead / tail = frames (30 fps) of the scene before its first and after its last spoken sound. Timing is generated from the take: python scripts/build_audio.py",
+ "take": "a",
+ "voice": "Minho — Deep & Trustworthy Narrator (ElevenLabs hIcokoVUEVvwcYzi1tkt, eleven_v4)",
+ "scenes": [
+  {"n": 1, "title": "질문", "enter": "cut", "lead": 6, "tail": 6, "lines": [
+    {"cue": "a", "text": "회사가 아무리 많은 {Agent}를\n만들어 사용해도,"},
+    {"cue": "b", "text": "왜 {AX}는 제대로\n이루어지지 않을까?"}]},
+  {"n": 2, "title": "Agent의 증가", "enter": "zoom", "lead": 6, "tail": 6, "lines": [
+    {"cue": "a", "text": "{영업} Agent를 만들고,"},
+    {"cue": "b", "text": "{기획} Agent를 만들고,"},
+    {"cue": "c", "text": "{디자인} Agent를 만들고,"},
+    {"cue": "d", "text": "{개발} Agent를 만든다."}]},
+  {"n": 3, "title": "개별 지능의 한계", "enter": "rise", "lead": 6, "tail": 6, "lines": [
+    {"cue": "a", "text": "각각의 Agent는\n{똑똑해지고} 있지만,"},
+    {"cue": "b", "text": "정작 {회사 전체}가\n똑똑해지는 것은 아니다."}]},
+  {"n": 4, "title": "빠진 핵심", "enter": "iris", "lead": 6, "tail": 22, "lines": [
+    {"cue": "a", "text": "가장 중요한 것이\n빠져 있기 때문이다."},
+    {"cue": "key", "text": "{맥락의 연결.}"}]},
+  {"n": 5, "title": "맥락의 단절", "enter": "slide", "lead": 6, "tail": 12, "lines": [
+    {"cue": "a", "text": "영업 Agent는 {고객과 무엇을\n약속했는지} 알고 있지만,"},
+    {"cue": "b", "text": "기획 Agent는\n그 약속을 {모른다.}"},
+    {"cue": "c", "text": "디자인 Agent는\n결과물을 만들지만,"},
+    {"cue": "d", "text": "왜 그런 {의사결정}이\n이루어졌는지 {모른다.}"}]},
+  {"n": 6, "title": "자동화의 한계", "enter": "glitch", "lead": 6, "tail": 6, "lines": [
+    {"cue": "a", "text": "{업무}는 연결되어 있는데,"},
+    {"cue": "b", "text": "Agent들의 {맥락}은\n{단절}되어 있다."},
+    {"cue": "c", "text": "이것은 조직의 {혁신}이 아니라,"},
+    {"cue": "d", "text": "개별 업무의 {자동화}에\n머무는 것이다."}]},
+  {"n": 7, "title": "해결책", "enter": "order", "lead": 8, "tail": 6, "lines": [
+    {"cue": "a", "text": "회사의 {전략},"},
+    {"cue": "b", "text": "{목표},", "join": true},
+    {"cue": "c", "text": "{업무 이력},\n", "join": true},
+    {"cue": "d", "text": "{의사결정}과 그 {이유}까지.", "join": true},
+    {"cue": "e", "text": "모든 Agent가 {권한}에 따라\n"},
+    {"cue": "f", "text": "{공유}하고 {활용}할 수 있는\n", "join": true},
+    {"cue": "g", "text": "{중앙 맥락 관리 체계}가 필요하다.", "join": true}]},
+  {"n": 8, "title": "핵심 구조", "enter": "zoom", "lead": 9, "tail": 22, "lines": [
+    {"cue": "a", "text": "Agent는 {각자의 역할}을 수행하되,"},
+    {"cue": "b", "text": "회사의 {맥락}은 {함께 공유}해야 한다."}]},
+  {"n": 9, "title": "결론", "enter": "light", "lead": 6, "tail": 96, "lines": [
+    {"cue": "a", "text": "{AX}를 하고 싶다면,"},
+    {"cue": "b", "text": "Agent를 만드는 것에만\n집중하지 마라."},
+    {"cue": "c", "text": "Agent가 공유할\n{회사의 맥락}부터 설계하라."}],
+   "cues": {"end": {"on": "c", "plus": 0, "afterVoice": 6}}}
+ ],
+ "ending": ["AX의 경쟁력은", "Agent의 숫자가 아니라,", "{맥락의 연결성}에서 나온다."]
+}
