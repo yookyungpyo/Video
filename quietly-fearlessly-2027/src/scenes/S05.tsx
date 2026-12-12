@@ -1,10 +1,10 @@
 // SCENE 05 — QUIETLY. FEARLESSLY.  The climax is a contrast. First almost nothing: a small, thin QUIETLY with wide
 // spacing, a few particles, a hairline that grows. Then the drop: FEARLESSLY charges at the viewer, larger than the
 // screen, light and lines burst outward from the centre, and a fast pull-out shows the whole lock-up — with
-// QUIETLY, small and gold, set into it. Upright the word is stacked (FEAR / LESS / LY.), wide it is one line.
+// QUIETLY, small and blue, set into it. Upright the word is stacked (FEAR / LESS / LY.), wide it is one line.
 import React from "react";
 import { Cap, Dust, Light, Rule, Sub, SubIn } from "../components/Kit";
-import { BEAT, CAP, CX, GOLD, H, IVORY, KR, W, aw, fit, hit, inCubic, inOutCubic, inOutExpo, mix, outCubic, outExpo, per, pick, ramp, rnd, spring, tint } from "../theme";
+import { BEAT, CAP, CX, BLUE, H, IVORY, KR, W, aw, fit, hit, inCubic, inOutCubic, inOutExpo, mix, outCubic, outExpo, per, pick, ramp, rnd, spring, tint } from "../theme";
 
 export const DROP = 150;
 const Q = "QUIETLY";
@@ -51,7 +51,7 @@ export const S05: React.FC<{ f: number }> = ({ f }) => {
               const a = (i / 40) * Math.PI * 2 + (rnd(i, 7) - 0.5) * 0.12, d = rnd(i, 8) * 7;
               const r1 = reach * ramp(f, DROP + d, DROP + d + 24, outExpo), r0 = reach * ramp(f, DROP + d + 5, DROP + d + 40, outExpo) * (0.55 + 0.4 * rnd(i, 9));
               const op = (1 - ramp(f, DROP + 22, DROP + 58)) * (0.35 + 0.65 * rnd(i, 10));
-              return op <= 0.01 ? null : <line key={i} x1={C5.x + Math.cos(a) * r0} y1={C5.y + Math.sin(a) * r0} x2={C5.x + Math.cos(a) * r1} y2={C5.y + Math.sin(a) * r1} stroke={i % 7 === 0 ? GOLD : IVORY} strokeWidth={1.5 + 3 * rnd(i, 11)} opacity={op} />;
+              return op <= 0.01 ? null : <line key={i} x1={C5.x + Math.cos(a) * r0} y1={C5.y + Math.sin(a) * r0} x2={C5.x + Math.cos(a) * r1} y2={C5.y + Math.sin(a) * r1} stroke={i % 7 === 0 ? BLUE : IVORY} strokeWidth={1.5 + 3 * rnd(i, 11)} opacity={op} />;
             })}
             {[0, 1, 2].map((j) => { const t = ramp(f, DROP + j * 5, DROP + 44 + j * 5, outExpo); return t <= 0 || t >= 1 ? null : <circle key={j} cx={C5.x} cy={C5.y} r={60 + reach * t} fill="none" stroke={IVORY} strokeWidth={5 - 4 * t} opacity={0.7 * (1 - t)} />; })}
           </svg>
@@ -61,8 +61,8 @@ export const S05: React.FC<{ f: number }> = ({ f }) => {
           <div style={{ position: "absolute", inset: 0, background: IVORY, opacity: 0.9 * hit(f, DROP, 7) }} />
         </>
       )}
-      {/* QUIETLY — small, thin, widely spaced; after the drop it takes its place in the lock-up, in gold */}
-      <div style={{ position: "absolute", left: qx, top: qy, fontFamily: KR, fontWeight: mix(300, 500, travel), fontSize: qSize, lineHeight: 1, letterSpacing: `${qLs.toFixed(3)}em`, whiteSpace: "pre", color: tint(IVORY, GOLD, travel) }}>
+      {/* QUIETLY — small, thin, widely spaced; after the drop it takes its place in the lock-up, in blue */}
+      <div style={{ position: "absolute", left: qx, top: qy, fontFamily: KR, fontWeight: mix(300, 500, travel), fontSize: qSize, lineHeight: 1, letterSpacing: `${qLs.toFixed(3)}em`, whiteSpace: "pre", color: tint(IVORY, BLUE, travel) }}>
         {Q.split("").map((ch, i) => { const t = ramp(f, 27 + i * 5, 41 + i * 5, outCubic); return <span key={i} style={{ display: "inline-block", opacity: t, transform: `translateY(${((1 - t) * 10).toFixed(1)}px)`, filter: t < 1 ? `blur(${((1 - t) * 6).toFixed(1)}px)` : undefined }}>{ch}</span>; })}
       </div>
       <Sub x={mix(CX, S.x, travel)} y={mix(QT.sub, S.sub1, travel)} size={mix(40, S.subSize, travel)} align={travel < 0.5 ? "center" : "left"} ls={mix(0.3, 0.02, travel)} weight={travel < 0.5 ? 400 : 500} opacity={0.88 * ramp(f, 70, 88) * (travel > 0.02 && travel < 0.98 ? 1 - Math.sin(Math.PI * travel) : 1)}>조용하게.</Sub>

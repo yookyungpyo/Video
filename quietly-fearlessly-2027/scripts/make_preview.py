@@ -24,7 +24,7 @@ SCENES = [
     ("06", "I’M READY", "I’m ready, 2027.", (1132, 1190, 1300)),
 ]
 TW, TH, GAP, PAD, HEAD = 324, 576, 18, 60, 190
-BG, IVORY, GOLD, GREY = (8, 8, 8), (244, 244, 240), (197, 179, 130), (120, 120, 116)
+BG, IVORY, BLUE, GREY = (8, 8, 8), (244, 244, 240), (43, 102, 255), (120, 120, 116)
 
 
 def ffmpeg():
@@ -47,11 +47,11 @@ def main():
     d = ImageDraw.Draw(sheet)
     d.text((PAD, 52), "2027 — QUIETLY, FEARLESSLY", font=font("Anton-Regular.woff2", 58), fill=IVORY)
     d.text((W - PAD, 76), "STORYBOARD PREVIEW · 22 s · 1080 × 1920 · 60 fps", font=font("Pretendard-Medium.woff2", 22), fill=GREY, anchor="ra")
-    d.line([(PAD, 138), (W - PAD, 138)], fill=GOLD, width=2)
+    d.line([(PAD, 138), (W - PAD, 138)], fill=BLUE, width=2)
     with tempfile.TemporaryDirectory() as td:
         for c, (num, title, copy, frames) in enumerate(SCENES):
             x = PAD + c * (TW + GAP)
-            d.text((x, 152), num, font=font("Anton-Regular.woff2", 26), fill=GOLD)
+            d.text((x, 152), num, font=font("Anton-Regular.woff2", 26), fill=BLUE)
             d.text((x + 40, 155), title, font=font("Pretendard-SemiBold.woff2", 20), fill=IVORY)
             for r, n in enumerate(frames):
                 y = HEAD + r * (TH + GAP)

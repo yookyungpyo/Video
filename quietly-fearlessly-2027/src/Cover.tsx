@@ -2,7 +2,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Cap, Light, Rule, Sub } from "./components/Kit";
-import { BLACK, BLUE, BODONI, CAP, GOLD, KR, SERIF, aw, fit, fontCss } from "./theme";
+import { BLACK, BLUE, BODONI, CAP, KR, SERIF, aw, fit, fontCss } from "./theme";
 
 const BX = 190, BW = 680, GAP = 24, TOP = 528;
 const S1 = fit("FEAR", BW), S2 = fit("LESS", BW);
@@ -19,7 +19,7 @@ export const Cover: React.FC = () => (
     <Cap x={BX} y={Y2} size={S2}>LESS</Cap>
     <Cap x={BX} y={Y3} size={S2}>LY.</Cap>
     <Rule x={SIDE} y={BOTTOM - 176} w={930 - SIDE} h={2} opacity={0.7} />
-    <div style={{ position: "absolute", left: SIDE, top: BOTTOM - 150, fontFamily: KR, fontWeight: 500, fontSize: 36, lineHeight: 1, letterSpacing: "0.42em", whiteSpace: "pre", color: GOLD }}>QUIETLY</div>
+    <div style={{ position: "absolute", left: SIDE, top: BOTTOM - 150, fontFamily: KR, fontWeight: 500, fontSize: 36, lineHeight: 1, letterSpacing: "0.42em", whiteSpace: "pre", color: BLUE }}>QUIETLY</div>
     <Sub x={SIDE} y={BOTTOM - 97} size={40} opacity={0.88}>조용하게.</Sub>
     <Sub x={SIDE} y={BOTTOM - 47} size={40} opacity={0.88}>그러나 담대하게.</Sub>
   </AbsoluteFill>
