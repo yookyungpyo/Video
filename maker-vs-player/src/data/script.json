@@ -1,0 +1,60 @@
+{
+ "_": "The approved wording and how the take is laid out. lines = the narration, line by line (cue = its name; the cue 'name' is the scene's headline). {…} = key word (lime marker). \\n = line break on screen. MAKER / Maker / PLAYER are spoken 메이커 / 플레이어. cues = extra moments of a scene: the frame a line (on) or one of its words (word) starts, plus some frames; afterVoice = not before the line has ended. lead / tail = frames (30 fps) of the scene before its first and after its last spoken sound. Timing is generated from the take: python scripts/build_audio.py",
+ "take": "a",
+ "voice": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)",
+ "scenes": [
+  {"n": 1, "title": "HOOK", "enter": "cut", "lead": 3, "tail": 5, "lines": [
+    {"cue": "a", "text": "당신은 조직에서"},
+    {"cue": "b", "text": "{어떤 유형}의 사람인가?"}]},
+  {"n": 2, "title": "TWO TYPES", "enter": "split", "lead": 5, "tail": 5, "lines": [
+    {"cue": "a", "text": "나는 조직 구성원을"},
+    {"cue": "b", "text": "크게 {두 가지 유형}으로 나눈다."}]},
+  {"n": 3, "title": "MAKER", "enter": "push", "lead": 5, "tail": 5, "lines": [
+    {"cue": "name", "text": "MAKER."},
+    {"cue": "a", "text": "끊임없이 {상상}하고,"},
+    {"cue": "b", "text": "{아이디어}를 내고,"},
+    {"cue": "c", "text": "{새로운 일}을 만들어내는 사람."}]},
+  {"n": 4, "title": "PLAYER", "enter": "match", "lead": 5, "tail": 5, "lines": [
+    {"cue": "name", "text": "PLAYER."},
+    {"cue": "a", "text": "누군가 상상한 것을 {구현}하고,"},
+    {"cue": "b", "text": "주어진 일을 {수행}하는 사람."}]},
+  {"n": 5, "title": "ATTITUDE", "enter": "part", "lead": 5, "tail": 6, "lines": [
+    {"cue": "a", "text": "그런데 역할보다"},
+    {"cue": "b", "text": "더 중요하게 보는 것이 있다."},
+    {"cue": "c", "text": "바로 {일하는 태도}다."}]},
+  {"n": 6, "title": "발화성", "enter": "ember", "lead": 5, "tail": 5, "cues": {"ignite": {"on": "name", "plus": 13}}, "lines": [
+    {"cue": "name", "text": "발화성."},
+    {"cue": "a", "text": "{스스로} 불을 지피는 사람."}]},
+  {"n": 7, "title": "조연성", "enter": "flame", "lead": 5, "tail": 5, "cues": {"big": {"on": "b", "word": 1, "plus": 2}}, "lines": [
+    {"cue": "name", "text": "조연성."},
+    {"cue": "a", "text": "다른 사람이 지핀 불을"},
+    {"cue": "b", "text": "{더 크게} 만드는 사람."}]},
+  {"n": 8, "title": "가연성", "enter": "light", "lead": 5, "tail": 5, "cues": {"lit": {"on": "b", "plus": 0}}, "lines": [
+    {"cue": "name", "text": "가연성."},
+    {"cue": "a", "text": "불을 붙여주면"},
+    {"cue": "b", "text": "{스스로 타오르는} 사람."}]},
+  {"n": 9, "title": "난연성", "enter": "flicker", "lead": 5, "tail": 5, "cues": {"i1": {"on": "name", "plus": 3}, "i2": {"on": "a", "plus": -4}, "i3": {"on": "a", "plus": 13}, "i4": {"on": "b", "plus": 3}, "i5": {"on": "b", "plus": 19}}, "lines": [
+    {"cue": "name", "text": "난연성."},
+    {"cue": "a", "text": "{계속해서} 불을"},
+    {"cue": "b", "text": "붙여줘야 하는 사람."}]},
+  {"n": 10, "title": "불연성", "enter": "smoke", "lead": 5, "tail": 5, "cues": {"t1": {"on": "a", "plus": 2}, "t2": {"on": "a", "plus": 20}, "t3": {"on": "b", "plus": 4}}, "lines": [
+    {"cue": "name", "text": "불연성."},
+    {"cue": "a", "text": "아무리 불을 붙여도"},
+    {"cue": "b", "text": "{타지 않는} 사람."}]},
+  {"n": 11, "title": "소화성", "enter": "pan", "lead": 5, "tail": 14, "cues": {"hit": {"on": "b", "word": 0, "plus": 4}}, "lines": [
+    {"cue": "name", "text": "소화성."},
+    {"cue": "a", "text": "심지어 다른 사람의"},
+    {"cue": "b", "text": "{불까지 꺼버리는} 사람."}]},
+  {"n": 12, "title": "CONCLUSION", "enter": "tiles", "lead": 6, "tail": 6, "cues": {"merge": {"on": "e", "plus": 4}}, "lines": [
+    {"cue": "a", "text": "모든 사람이 {Maker}일 필요는 없다."},
+    {"cue": "b", "text": "모든 사람이 {불을 지필}\n필요도 없다."},
+    {"cue": "c", "text": "하지만 적어도,"},
+    {"cue": "d", "text": "다른 사람이 지핀 불을"},
+    {"cue": "e", "text": "{끄는 사람}은 되지 말자."}]},
+  {"n": 13, "title": "ENDING", "enter": "settle", "lead": 6, "tail": 78, "cues": {"marks": {"on": "q3", "plus": 0, "afterVoice": 14}}, "lines": [
+    {"cue": "a", "text": "당신은"},
+    {"cue": "q1", "text": "{불을 지피는 사람인가?}"},
+    {"cue": "q2", "text": "{함께 타오르는 사람인가?}"},
+    {"cue": "q3", "text": "{불을 끄는 사람인가?}"}]}
+ ]
+}

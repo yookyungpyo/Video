@@ -1,0 +1,94 @@
+{
+ "storyboard": "storyboard.png",
+ "up": 3,
+ "scenes": [
+  {
+   "n": 1,
+   "file": "scenes/scene_01.png",
+   "srcW": 412,
+   "srcH": 466,
+   "aspect": 0.8841,
+   "top": "#EEE4E3",
+   "bottom": "#ECE0D6",
+   "left": "#E9DFE0",
+   "right": "#EEE4E4"
+  },
+  {
+   "n": 2,
+   "file": "scenes/scene_02.png",
+   "srcW": 412,
+   "srcH": 466,
+   "aspect": 0.8841,
+   "top": "#F2E8E5",
+   "bottom": "#F3E9E7",
+   "left": "#EDE3E2",
+   "right": "#E9DFDF"
+  },
+  {
+   "n": 3,
+   "file": "scenes/scene_03.png",
+   "srcW": 412,
+   "srcH": 466,
+   "aspect": 0.8841,
+   "top": "#E6DBDC",
+   "bottom": "#F5EAE1",
+   "left": "#E8DDDE",
+   "right": "#EBE1E0"
+  },
+  {
+   "n": 4,
+   "file": "scenes/scene_04.png",
+   "srcW": 411,
+   "srcH": 466,
+   "aspect": 0.882,
+   "top": "#E8DDDE",
+   "bottom": "#F5EAE3",
+   "left": "#E9DEDF",
+   "right": "#EBE0DF"
+  },
+  {
+   "n": 5,
+   "file": "scenes/scene_05.png",
+   "srcW": 412,
+   "srcH": 467,
+   "aspect": 0.8822,
+   "top": "#E6DBDC",
+   "bottom": "#F3E8E5",
+   "left": "#E9DFDF",
+   "right": "#EDE2E0"
+  },
+  {
+   "n": 6,
+   "file": "scenes/scene_06.png",
+   "srcW": 412,
+   "srcH": 467,
+   "aspect": 0.8822,
+   "top": "#E6DBDC",
+   "bottom": "#F2E8E5",
+   "left": "#E9DFE0",
+   "right": "#EEE3E2"
+  },
+  {
+   "n": 7,
+   "file": "scenes/scene_07.png",
+   "srcW": 412,
+   "srcH": 467,
+   "aspect": 0.8822,
+   "top": "#E6DADB",
+   "bottom": "#F1E7E5",
+   "left": "#E7DCDD",
+   "right": "#EDE2E1"
+  },
+  {
+   "n": 8,
+   "file": "scenes/scene_08.png",
+   "srcW": 411,
+   "srcH": 467,
+   "aspect": 0.8801,
+   "top": "#E6DBDC",
+   "bottom": "#F3E9E7",
+   "left": "#ECE2E2",
+   "right": "#ECE1E1"
+  }
+ ]
+}

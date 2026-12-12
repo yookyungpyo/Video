@@ -1,0 +1,13 @@
+node_modules/
+output/
+.remotion/
+__pycache__/
+# made by scripts/split_storyboard.py and scripts/make_layers.py from storyboard.png
+public/scenes/
+public/layers/
+# renders
+final_reels.mp4
+preview.mp4
+# cut from the take by scripts/build_audio.py
+audio/narration/clip-*.wav
+audio/narration/full-take.mp3
