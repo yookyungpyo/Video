@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "node_modules", "pretendard", "dist", "web", "static", "woff2")
 TEXT = (
-    "2027년이 다가온다. 요란한 다짐은 하지 않는다. 굳이 증명하려 하지 않는다. 나 자신과의 약속을 지킨다. "
+    "2027년이 다가온다. 요란한 다짐은 하지 않는다. 나 자신과의 약속을 지킨다. "
     "조용하게. 그러나 담대하게. 2027년, 나는 준비됐다. "
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 .,·—-’'×:/"
 )

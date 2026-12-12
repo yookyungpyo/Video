@@ -3,7 +3,7 @@
 // dead; the layers fall away into the distance and are gone. One of them comes to rest in the sentence. The space
 // around the sentence widens. At the end only its full stop is left: the point of light scene 4 starts from.
 import React from "react";
-import { Cap, Light, RiseLine, Rule, SubIn, lockup } from "../components/Kit";
+import { Cap, Light, RiseLine, Rule, lockup } from "../components/Kit";
 import { BLOCK, CAP, CX, CY, IVORY, W, aw, inCubic, inExpo, inOutCubic, mix, outCubic, outExpo, ramp } from "../theme";
 import { LINE_Y } from "./S02";
 
@@ -63,12 +63,11 @@ export const S03: React.FC<{ f: number }> = ({ f }) => {
           </div>
           <Cap x={heroX} y={heroY} size={heroSize} outline={mix(5, 2, hero)} opacity={1 - ramp(f, STOP + 24, STOP + 34)}>PROVE</Cap>
           <Cap x={heroX} y={heroY} size={heroSize} opacity={ramp(f, STOP + 18, STOP + 32)}>PROVE</Cap>
-          <SubIn f={f} at={STOP + 34} x={BLOCK.x} y={LINES3[1].y + LINES3[1].cap + 44}>굳이 증명하려 하지 않는다.</SubIn>
         </div>
       )}
       {/* the frame that hugs the sentence lets go and widens until it has left the screen */}
       {f >= STOP + 26 && wide < 1 && (
-        <div style={{ position: "absolute", left: C.x - 440 - 900 * wide, top: C.y - 320 - 1500 * wide, width: 880 + 1800 * wide, height: 640 + 3000 * wide, border: `2px solid ${IVORY}`, boxSizing: "border-box", opacity: 0.55 * ramp(f, STOP + 26, STOP + 36) * (1 - wide * 0.6) }} />
+        <div style={{ position: "absolute", left: C.x - 440 - 900 * wide, top: 636 - 1500 * wide, width: 880 + 1800 * wide, height: 550 + 3000 * wide, border: `2px solid ${IVORY}`, boxSizing: "border-box", opacity: 0.55 * ramp(f, STOP + 26, STOP + 36) * (1 - wide * 0.6) }} />
       )}
       {/* its full stop: at the end the only thing left — it moves to the middle and becomes a point of light */}
       {f >= STOP + 30 && (
