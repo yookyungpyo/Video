@@ -338,7 +338,7 @@ def build():
     for i, m in enumerate((38, 50, 57, 62, 66, 69)):          # I'm ready,
         add(e, F(s6 + 92) + 0.04 * i, keys(m, 5.0, 0.85), 0.6)
     add(e, F(s6 + 92), impact(2.6, 70, 33, 1.0, 0.15), 0.7)
-    add(e, F(s6 + 124), keys(74, 4.0, 0.6), 0.4)               # 2027년, 나는 준비됐다.
+    add(e, F(s6 + 124), keys(74, 4.0, 0.6), 0.4)               # the signature line
     add(e, F(s6 + 134), keys(81, 4.0, 0.5), 0.3)
     add(e, F(s6 + 176), shing(1.0, 6200), 0.08)
     E = section(e, 0.6, F(s6), TOTAL + 1, 3.2)

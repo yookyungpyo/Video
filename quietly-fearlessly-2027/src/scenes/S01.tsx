@@ -3,7 +3,7 @@
 // 7 is the whole screen — and what is seen through the figures is already the next scene (Film.tsx).
 // Upright the figures stand in two rows (20 / 26), wide in one (2026).
 import React from "react";
-import { Cap, Light, RiseLine, Rule, SubIn, lockup, smear } from "../components/Kit";
+import { Cap, Light, RiseLine, Rule, lockup, smear } from "../components/Kit";
 import { CAP, CX, CY, H, IVORY, W, aw, hit, inCubic, inExpo, outBack, outExpo, per, pick, ramp, tint } from "../theme";
 
 export const RUSH = 146;                                      // from here on the figures are a window onto scene 2
@@ -12,7 +12,7 @@ const geo = per(() => {
   const FS = pick(1022, 900), DW = aw("0") * FS, CH = CAP * FS, GAP = 44;
   const X0 = pick((W - 2 * DW) / 2, (W - 4 * DW) / 2), Y1 = pick((H - 2 * CH - GAP) / 2, (H - CH) / 2), Y2 = Y1 + CH + GAP;
   const cells = pick<[number, number][]>([[X0, Y1], [X0 + DW, Y1], [X0, Y2], [X0 + DW, Y2]], [[X0, Y1], [X0 + DW, Y1], [X0 + 2 * DW, Y1], [X0 + 3 * DW, Y1]]);
-  const bw = pick(800, 640), lines = lockup(["2027 IS", "COMING."], pick(700, 292), bw);
+  const bw = pick(800, 640), lines = lockup(["2027 IS", "COMING."], pick(714, 341), bw);
   return { FS, DW, CH, cells, last: cells[3], origin: { x: cells[3][0] + DW / 2, y: cells[3][1] + 0.07 * FS },   // a point inside the top bar of the 7: the charge aims here
     flashY: pick(Y2 - GAP / 2 - 2, Y1 + CH + 26), bx: (W - bw) / 2 - pick(10, 0), lines };
 });
@@ -69,7 +69,6 @@ export const S01: React.FC<{ f: number; figures?: boolean }> = ({ f, figures = t
       {/* 2027 IS COMING. */}
       <RiseLine f={f} at={76} out={136} x={G.bx} line={G.lines[0]} />
       <RiseLine f={f} at={80} out={138} x={G.bx} line={G.lines[1]} />
-      <SubIn f={f} at={90} out={134} x={G.bx} y={G.lines[1].y + G.lines[1].cap + 44}>2027년이 다가온다.</SubIn>
     </>
   );
 };

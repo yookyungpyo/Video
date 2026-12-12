@@ -3,7 +3,7 @@
 // screen, light and lines burst outward from the centre, and a fast pull-out shows the whole lock-up — with
 // QUIETLY, small and blue, set into it. Upright the word is stacked (FEAR / LESS / LY.), wide it is one line.
 import React from "react";
-import { Cap, Dust, Light, Rule, Sub, SubIn } from "../components/Kit";
+import { Cap, Dust, Light, Rule } from "../components/Kit";
 import { BEAT, CAP, CX, BLUE, H, IVORY, KR, W, aw, fit, hit, inCubic, inOutCubic, inOutExpo, mix, outCubic, outExpo, per, pick, ramp, rnd, spring, tint } from "../theme";
 
 export const DROP = 150;
@@ -11,14 +11,14 @@ const Q = "QUIETLY";
 const geo = per(() => {
   if (pick(false, true)) {
     const bx = 140, size = fit("FEARLESSLY.", 1640), y = 404, bottom = y + CAP * size;
-    return { rows: [{ t: "FEARLESSLY.", size, y }], bx, c: { x: W / 2, y: (y + bottom) / 2 + 10 }, quiet: { y: 440, sub: 574, rule: 544, light: 500 },
-      side: { x: bx, ruleY: y - 92, ruleW: 420, q: y - 68, sub1: bottom + 40, sub2: bottom + 98, subSize: 46 } };
+    return { rows: [{ t: "FEARLESSLY.", size, y }], bx, c: { x: W / 2, y: (y + bottom) / 2 + 10 }, quiet: { y: 470, rule: 574, light: 500 },
+      side: { x: bx, ruleY: y - 92, ruleW: 420, q: y - 68 } };
   }
   const bx = 160, bw = 740, gap = 24, top = 404, s1 = fit("FEAR", bw), s2 = fit("LESS", bw);
   const rows = [{ t: "FEAR", size: s1, y: top }, { t: "LESS", size: s2, y: top + CAP * s1 + gap }, { t: "LY.", size: s2, y: top + CAP * s1 + gap + CAP * s2 + gap }];
   const bottom = rows[2].y + CAP * s2, x = bx + aw("LY.") * s2 + 50;           // the small column beside LY.
-  return { rows, bx, c: { x: bx + bw / 2, y: (top + bottom) / 2 }, quiet: { y: 896, sub: 1050, rule: 1016, light: 930 },
-    side: { x, ruleY: bottom - 176, ruleW: 930 - x, q: bottom - 150, sub1: bottom - 97, sub2: bottom - 47, subSize: 40 } };
+  return { rows, bx, c: { x: bx + bw / 2, y: (top + bottom) / 2 }, quiet: { y: 916, rule: 1036, light: 930 },
+    side: { x, ruleY: bottom - 66, ruleW: 930 - x, q: bottom - 36 } };       // QUIETLY stands on the baseline of LY.
 });
 /** the centre of the lock-up (the film presses scene 5 into a line of light around it) */
 export const c5 = () => geo().c;
@@ -57,7 +57,6 @@ export const S05: React.FC<{ f: number }> = ({ f }) => {
           </svg>
           {G.rows.map((r) => <Cap key={r.t} x={px(G.bx)} y={py(r.y)} size={r.size * zz} blur={12 * (1 - ramp(f, DROP, DROP + 12))}>{r.t}</Cap>)}
           <Rule x={S.x} y={S.ruleY} w={S.ruleW * ramp(f, DROP + 34, DROP + 54, outExpo)} h={2} opacity={0.7} />
-          <SubIn f={f} at={DROP + 50} x={S.x} y={S.sub2} size={S.subSize}>그러나 담대하게.</SubIn>
           <div style={{ position: "absolute", inset: 0, background: IVORY, opacity: 0.9 * hit(f, DROP, 7) }} />
         </>
       )}
@@ -65,7 +64,6 @@ export const S05: React.FC<{ f: number }> = ({ f }) => {
       <div style={{ position: "absolute", left: qx, top: qy, fontFamily: KR, fontWeight: mix(300, 500, travel), fontSize: qSize, lineHeight: 1, letterSpacing: `${qLs.toFixed(3)}em`, whiteSpace: "pre", color: tint(IVORY, BLUE, travel) }}>
         {Q.split("").map((ch, i) => { const t = ramp(f, 27 + i * 5, 41 + i * 5, outCubic); return <span key={i} style={{ display: "inline-block", opacity: t, transform: `translateY(${((1 - t) * 10).toFixed(1)}px)`, filter: t < 1 ? `blur(${((1 - t) * 6).toFixed(1)}px)` : undefined }}>{ch}</span>; })}
       </div>
-      <Sub x={mix(CX, S.x, travel)} y={mix(QT.sub, S.sub1, travel)} size={mix(40, S.subSize, travel)} align={travel < 0.5 ? "center" : "left"} ls={mix(0.3, 0.02, travel)} weight={travel < 0.5 ? 400 : 500} opacity={0.88 * ramp(f, 70, 88) * (travel > 0.02 && travel < 0.98 ? 1 - Math.sin(Math.PI * travel) : 1)}>조용하게.</Sub>
     </div>
   );
 };

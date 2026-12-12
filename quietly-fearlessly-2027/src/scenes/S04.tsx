@@ -3,7 +3,7 @@
 // in a space of its own, and then come to rest as one sentence on the grid. Only MYSELF is blue.
 // (The scene is frozen from frame 240: the stillness scene 5 begins with.)
 import React from "react";
-import { Cap, Light, Rule, SubIn, lockup, smear } from "../components/Kit";
+import { Cap, Light, Rule, lockup, smear } from "../components/Kit";
 import { BEAT, BLUE, CX, CY, H, IVORY, W, aw, hit, inOutExpo, mix, outBack, outCubic, outExpo, per, pick, ramp } from "../theme";
 
 const U = 108, STEP = 15, DIRS = [[1, 0], [0, -1], [-1, 0], [0, 1]], ALIGN = 172;
@@ -11,7 +11,7 @@ const geo = per(() => {
   const segs: { x0: number; y0: number; x1: number; y1: number }[] = [];
   let x = CX, y = CY;
   for (let k = 0; k < 16; k++) { const l = (Math.floor(k / 2) + 1) * U, [dx, dy] = DIRS[k % 4]; segs.push({ x0: x, y0: y, x1: x + dx * l, y1: y + dy * l }); x += dx * l; y += dy * l; }
-  const bw = pick(800, 720), bx = pick(130, (W - 720) / 2), lines = lockup(["KEEP MY", "PROMISES", "TO MYSELF."], pick(650, 196), bw, 24);
+  const bw = pick(800, 720), bx = pick(130, (W - 720) / 2), lines = lockup(["KEEP MY", "PROMISES", "TO MYSELF."], pick(674, 262), bw, 24);
   // each word: where and how large it arrives, and its place in the sentence
   const start = pick([{ x: 64, y: 392, size: 470 }, { x: 64, y: 884, size: 228 }, { x: 64, y: 1226, size: 300 }], [{ x: 110, y: 96, size: 430 }, { x: 900, y: 430, size: 250 }, { x: 330, y: 744, size: 300 }]);
   const words = [
@@ -69,7 +69,6 @@ export const S04: React.FC<{ f: number }> = ({ f: raw }) => {
       </div>
       <Cap x={G.bx + aw("TO MYSELF") * LINES[2].size} y={LINES[2].y} size={LINES[2].size} color={BLUE} opacity={f >= ALIGN + 30 ? 1 : 0}>.</Cap>
       <Rule x={G.bx} y={LINES[0].y - 40} w={G.bw * ramp(f, ALIGN + 8, ALIGN + 30, outExpo)} h={2} opacity={0.7} />
-      <SubIn f={f} at={ALIGN + 30} x={G.bx} y={LINES[2].y + LINES[2].cap + 44}>나 자신과의 약속을 지킨다.</SubIn>
     </>
   );
 };

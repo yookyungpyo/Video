@@ -1,5 +1,5 @@
 // SCENE 06 — I'M READY.  The end card. A hairline of light travels across the dark and leaves 2027 behind it, in
-// a strong blue; a restrained light passes over the figures; "I'm ready," — the Korean line — and everything holds.
+// a strong blue; a restrained light passes over the figures; "I'm ready," — and everything holds.
 import React from "react";
 import { Dust, Light, Rule, Sub } from "../components/Kit";
 import { BLUE, BODONI, CX, IVORY, SERIF, W, inOutCubic, mix, outExpo, pick, ramp } from "../theme";
@@ -34,8 +34,7 @@ export const S06: React.FC<{ f: number }> = ({ f }) => {
         <div style={{ position: "absolute", left: CX, top: 14, transform: `translateX(-50%) translateY(${(rise(92, 20) * 150).toFixed(1)}px)`, fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: 104, lineHeight: 1.1, whiteSpace: "pre", color: IVORY, opacity: f >= 92 ? 1 : 0 }}>I’m ready,</div>
       </div>
       <Rule x={CX - 70 * ramp(f, 116, 136, outExpo)} y={1166 + dy} w={140 * ramp(f, 116, 136, outExpo)} h={2} color={BLUE} />
-      <Sub x={CX} y={1202 + dy + rise(124, 16) * 22} size={46} align="center" ls={0.06} opacity={0.92 * ramp(f, 124, 138)}>2027년, 나는 준비됐다.</Sub>
-      <Sub x={CX} y={1352 + dy} size={24} align="center" ls={0.5} weight={500} opacity={0.5 * ramp(f, 134, 150)} style={{ marginLeft: "0.25em" }}>QUIETLY, FEARLESSLY.</Sub>
+      <Sub x={CX} y={1214 + dy} size={24} align="center" ls={0.5} weight={500} opacity={0.5 * ramp(f, 124, 140)} style={{ marginLeft: "0.25em" }}>QUIETLY, FEARLESSLY.</Sub>
     </div>
   );
 };

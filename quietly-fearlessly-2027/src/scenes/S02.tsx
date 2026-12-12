@@ -3,14 +3,14 @@
 // the hairlines fall into one, and one composed sentence stands on it. In the end only the line is left.
 // (f runs from −36: the first rows are already seen through the figures of scene 1.)
 import React from "react";
-import { Cap, Dust, RiseLine, Rule, SubIn, lockup, smear } from "../components/Kit";
+import { Cap, Dust, RiseLine, Rule, lockup, smear } from "../components/Kit";
 import { BLOCK, CAP, CX, CY, IVORY, W, aw, hit, inOutExpo, mix, outExpo, per, pick, ramp, rnd } from "../theme";
 
 const STOP = 60;
 const FS = 600, CH = CAP * FS, PITCH = aw("LOUD") * FS + 96;
 const SPEED = [1900, -2600, 2300, -1800, 2500];
 /** the line the sentence stands on (scene 3 starts from it) */
-export const lineY = () => pick(1110, 716);
+export const lineY = () => pick(1180, 768);
 const geo = per(() => ({
   rows: pick([-150, 290, 730, 1170, 1610], [-150, 290, 730]).map((y, i) => ({ y, v: SPEED[i] })),
   lines: lockup(["NO LOUD", "PROMISES."], lineY() - 34 - (CAP * (BLOCK.w / aw("NO LOUD")) + 26 + CAP * (BLOCK.w / aw("PROMISES.")))),
@@ -59,7 +59,6 @@ export const S02: React.FC<{ f: number }> = ({ f }) => {
       <div style={{ position: "absolute", inset: 0, transformOrigin: `${BLOCK.x + BLOCK.w / 2}px ${LINE_Y}px`, transform: `scale(${(1 + 0.022 * ramp(f, STOP + 26, 178)).toFixed(5)})` }}>
         <RiseLine f={f} at={STOP + 30} out={160} x={BLOCK.x} line={G.lines[0]} />
         <RiseLine f={f} at={STOP + 26} out={163} x={BLOCK.x} line={G.lines[1]} />
-        <SubIn f={f} at={STOP + 40} out={158} x={BLOCK.x} y={LINE_Y + 36}>요란한 다짐은 하지 않는다.</SubIn>
       </div>
     </>
   );
