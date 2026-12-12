@@ -3,17 +3,19 @@
 2027년을 조용하지만 담대하게 맞이하는 태도를 담은 22초 브랜드 필름입니다(2027년 전사 사업계획 발표 인트로용).
 사진 · 영상 · 일러스트 · 캐릭터 없이 **타이포그래피, 도형, 선, 빛, 입자, 마스크, 카메라 무빙만으로**, 전부 코드로 만들었습니다.
 
-- React + TypeScript + Remotion 4 · FFmpeg · 1080×1920(9:16) · **60fps** · 22초(1320프레임) · H.264(yuv420p, BT.709) + AAC · MP4 faststart
-- **결과물:** `2027_Quietly_Fearlessly_Final.mp4` · `2027_Cover.png` · `storyboard_preview.png`
+- React + TypeScript + Remotion 4 · FFmpeg · **60fps** · 22초(1320프레임) · H.264(yuv420p, BT.709) + AAC · MP4 faststart
+- **두 가지 화면비:** 세로 9:16(1080×1920)과 가로 16:9(1920×1080). 같은 소스 · 같은 타임라인 · 같은 사운드이고, 가로는 화면에 맞게 배치를 다시 잡았습니다.
+- **결과물:** `2027_Quietly_Fearlessly_Final.mp4`(세로) · `2027_Quietly_Fearlessly_Final_16x9.mp4`(가로) · `2027_Cover.png` · `storyboard_preview.png`
 - 내레이션 없음. 영문 메인 카피 + 한글 서브 카피. 사운드는 전부 직접 합성한 오리지널입니다.
 
 ## 실행 · 렌더링 (`quietly-fearlessly-2027` 폴더에서)
 
 ```bash
 npm install                # 처음 한 번
-npm run preview            # Remotion Studio 미리보기 (컴포지션: Film, Cover)
-npm run render             # → 2027_Quietly_Fearlessly_Final.mp4 + 2027_Cover.png
-npm run verify             # 해상도 · fps · 프레임 수 · 코덱 · yuv420p · faststart · 오디오 검사
+npm run preview            # Remotion Studio 미리보기 (컴포지션: Film, FilmWide, Cover)
+npm run render             # → 2027_Quietly_Fearlessly_Final.mp4 (세로) + 2027_Cover.png
+npm run render:wide        # → 2027_Quietly_Fearlessly_Final_16x9.mp4 (가로)
+npm run verify             # 해상도 · fps · 프레임 수 · 코덱 · yuv420p · faststart · 오디오 검사 (가로는 npm run verify:wide)
 python scripts/make_preview.py     # → storyboard_preview.png (완성된 MP4에서 장면별 3컷)
 ```
 
@@ -29,7 +31,7 @@ python scripts/subset_fonts.py     # Pretendard를 실제 쓰는 글자만 남�
 
 | 바꾸고 싶은 것 | 파일 |
 |---|---|
-| 색 · 글꼴 · 안전 영역 · 박자(120bpm) · 장면 시작 프레임 · 이징/스프링 | `src/theme.ts` |
+| 색 · 글꼴 · 화면비별 크기와 안전 영역(`setFormat`) · 박자(120bpm) · 장면 시작 프레임 · 이징/스프링 | `src/theme.ts` |
 | 장면별 문구와 모션 | `src/scenes/S01.tsx` … `S06.tsx` (장면마다 파일 하나, 위쪽 주석에 연출 요약) |
 | 장면이 이어지는 방식(겹침 · 전환) | `src/Film.tsx` |
 | 공통 부품: 대문자 높이 기준 글자 배치, 양끝 맞춤 락업, 마스크 등장, 헤어라인, 빛, 입자, 한 방향 블러 | `src/components/Kit.tsx` |
@@ -63,6 +65,18 @@ Dark Cinematic × Kinetic Typography × Swiss Graphic Design
 | 04 PROMISE TO MYSELF | 9–13s (540–780) | KEEP MY PROMISES TO MYSELF. / 나 자신과의 약속을 지킨다. | 빛의 점이 8분음표마다 한 걸음, 두 걸음마다 한 칸씩 길어지는 선이 쌓여 구조가 됨 · 박자에 맞춰 KEEP(왼쪽에서) · PROMISES(자간이 조여 들며) · MYSELF(아래에서, 골드) → 세 단어가 한 문장으로 정렬 | 13.0초에 **모든 것이 멈춤** |
 | 05 QUIETLY. FEARLESSLY. | 13–18s (780–1080) | QUIETLY. FEARLESSLY. / 조용하게. 그러나 담대하게. | 멈춘 화면이 어둠으로 물러남 → 작고 가는 QUIETLY가 한 글자씩, 입자와 가는 선만 → **15.5초 드롭**: FEAR / LESS / LY.가 화면보다 크게 돌진, 중앙에서 선 · 원 · 빛이 바깥으로 → 빠른 풀아웃으로 전체 락업 → QUIETLY가 골드로 락업 안에 자리 잡음 | 락업 전체가 **한 줄의 빛**으로 눌리고 점으로 줄어 사라짐 |
 | 06 I'M READY | 18–22s (1080–1320) | I’m ready, 2027. / 2027년, 나는 준비됐다. | 수직 빛줄기가 지나가며 골드 **2027.**을 남김 → 숫자 위로 절제된 빛이 한 번 지나감 → I’m ready, → 한글 카피 → 마지막 1.5초는 모든 글자가 온전히 보인 채 유지 | — |
+
+## 가로(16:9) 버전에서 달라지는 배치
+
+타이밍 · 모션 · 사운드는 세로와 같습니다. 화면에 따라 달라지는 배치는 각 장면 파일의 `per(() => …)` / `pick(세로, 가로)`에 모여 있습니다.
+
+| 씬 | 세로 | 가로 |
+|---|---|---|
+| 01 | 숫자 두 줄(20 / 26) | 숫자 한 줄(2026)이 화면 폭을 채움 |
+| 02 | LOUD 5줄 | LOUD 3줄 |
+| 04 | 세 단어가 위 · 가운데 · 아래 | 세 단어가 왼쪽 위 · 오른쪽 가운데 · 아래로 엇갈림 |
+| 05 | FEAR / LESS / LY. 세 줄, QUIETLY는 LY. 옆 | **FEARLESSLY.** 한 줄이 화면 폭을 채움, QUIETLY는 그 위 왼쪽, 한글은 아래 |
+| 06 | 엔드카드 세로 가운데 | 같은 구성을 화면 가운데로 |
 
 ## 사운드
 

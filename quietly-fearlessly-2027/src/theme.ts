@@ -2,14 +2,30 @@ import { Easing, interpolate, staticFile } from "remotion";
 import metrics from "./data/metrics.json";
 
 // ── Design system ───────────────────────────────────────────────────────────────────────────────────────────────
-export const W = 1080, H = 1920, FPS = 60, TOTAL = 22 * FPS;
+export const FPS = 60, TOTAL = 22 * FPS;
 export const BLACK = "#080808", CHARCOAL = "#242424", IVORY = "#F4F4F0", GOLD = "#C5B382";
 export const ANTON = "Anton, sans-serif", KR = "Pretendard, sans-serif", SERIF = "'Bodoni Moda', serif";
-// Every sentence that is meant to be read sits inside this area (Instagram UI above, below and on the right).
-export const SAFE = { top: 356, bottom: 1590, left: 64, right: 930 };
+
+// ── Format: the film exists upright (9:16, 1080 × 1920) and wide (16:9, 1920 × 1080) ───────────────────────────
+// The composition calls setFormat() before anything is drawn; W, H, CX, CY and BLOCK then describe that screen.
+// Geometry that depends on the screen is written as per(() => …): computed once for each format.
+export type Format = "tall" | "wide";
+export let FORMAT: Format = "tall";
+export let W = 1080, H = 1920, CX = 540, CY = 960;
 // The lock-ups: lines of capitals justified to one width.
-export const BLOCK = { x: 130, w: 800 };
-export const CX = 540, CY = 960;
+export let BLOCK = { x: 130, w: 800 };
+// Every sentence that is meant to be read sits inside this area (upright: clear of the Instagram UI; wide: title-safe).
+export let SAFE = { top: 356, bottom: 1590, left: 64, right: 930 };
+export const setFormat = (f: Format) => {
+  FORMAT = f;
+  if (f === "wide") { W = 1920; H = 1080; BLOCK = { x: 560, w: 800 }; SAFE = { top: 80, bottom: 1000, left: 110, right: 1810 }; }
+  else { W = 1080; H = 1920; BLOCK = { x: 130, w: 800 }; SAFE = { top: 356, bottom: 1590, left: 64, right: 930 }; }
+  CX = W / 2; CY = H / 2;
+};
+/** geometry that depends on the format: made once per format, on first use */
+export const per = <T,>(make: () => T) => { const cache: Partial<Record<Format, T>> = {}; return (): T => (cache[FORMAT] ??= make()); };
+/** a value for the upright film and one for the wide film */
+export const pick = <T,>(tall: T, wide: T): T => (FORMAT === "wide" ? wide : tall);
 
 // ── Time: 120 bpm at 60 fps — a beat is 30 frames, an eighth 15 ─────────────────────────────────────────────────
 export const BEAT = 30;

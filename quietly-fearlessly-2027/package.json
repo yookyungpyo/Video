@@ -8,7 +8,9 @@
     "audio": "python scripts/build_audio.py",
     "preview": "remotion studio src/index.ts",
     "render": "node scripts/render.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "render:wide": "node scripts/render.mjs --wide",
+    "verify:wide": "node scripts/verify.mjs --wide"
   },
   "dependencies": {
     "@remotion/cli": "4.0.441",

@@ -4,17 +4,22 @@
 // (f runs from −36: the first rows are already seen through the figures of scene 1.)
 import React from "react";
 import { Cap, Dust, RiseLine, Rule, SubIn, lockup, smear } from "../components/Kit";
-import { BLOCK, CAP, IVORY, W, aw, hit, inOutExpo, mix, outExpo, ramp, rnd } from "../theme";
+import { BLOCK, CAP, CX, CY, IVORY, W, aw, hit, inOutExpo, mix, outExpo, per, pick, ramp, rnd } from "../theme";
 
-export const LINE_Y = 1110;                                   // the line the sentence stands on (scene 3 starts from it)
 const STOP = 60;
 const FS = 600, CH = CAP * FS, PITCH = aw("LOUD") * FS + 96;
-const ROWS = [{ y: -150, v: 1900 }, { y: 290, v: -2600 }, { y: 730, v: 2300 }, { y: 1170, v: -1800 }, { y: 1610, v: 2500 }];
-const LINES = lockup(["NO LOUD", "PROMISES."], LINE_Y - 34 - (CAP * (800 / aw("NO LOUD")) + 26 + CAP * (800 / aw("PROMISES."))));
+const SPEED = [1900, -2600, 2300, -1800, 2500];
+/** the line the sentence stands on (scene 3 starts from it) */
+export const lineY = () => pick(1110, 716);
+const geo = per(() => ({
+  rows: pick([-150, 290, 730, 1170, 1610], [-150, 290, 730]).map((y, i) => ({ y, v: SPEED[i] })),
+  lines: lockup(["NO LOUD", "PROMISES."], lineY() - 34 - (CAP * (BLOCK.w / aw("NO LOUD")) + 26 + CAP * (BLOCK.w / aw("PROMISES.")))),
+}));
 
 const inverted = (f: number) => f < 15 || (f >= 30 && f < 45) || (f >= 45 && f < STOP && Math.floor((f - 45) / 4) % 2 === 1);
 
 export const S02: React.FC<{ f: number }> = ({ f }) => {
+  const G = geo(), LINE_Y = lineY();
   const g = Math.min(f, STOP), tt = (g + 36) / 60;             // the rows run until the stop, then hold their place
   const energy = 0.7 + 0.5 * tt, amp = f >= STOP ? 0 : 4 + 20 * ramp(f, -36, STOP);
   const press = ramp(f, STOP + 4, STOP + 18, inOutExpo), fall = ramp(f, STOP + 18, STOP + 32, outExpo);
@@ -23,7 +28,7 @@ export const S02: React.FC<{ f: number }> = ({ f }) => {
     <>
       {f < STOP + 18 && (
         <div style={{ position: "absolute", inset: 0, background: "#000", isolation: "isolate", overflow: "hidden" }}>
-          {ROWS.map((r, i) => {
+          {G.rows.map((r, i) => {
             const pos = r.v * (0.7 * tt + 0.25 * tt * tt);
             const x = (((pos % PITCH) + PITCH) % PITCH) - PITCH;
             const bump = (i + eighth) % 2 === 0 ? 1 : -1;        // on every eighth two neighbours slam into each other
@@ -37,14 +42,14 @@ export const S02: React.FC<{ f: number }> = ({ f }) => {
             );
           })}
           {/* one more LOUD, far larger than the screen, pounding on every beat */}
-          <div style={{ position: "absolute", left: 540, top: 960, mixBlendMode: "difference", transform: `translate(-50%, -50%) rotate(-8deg) scale(${(1 + (f >= STOP ? 0 : 0.22 * hit(g - Math.floor(g / 30) * 30, 0, 12)) + 0.12 * tt).toFixed(4)}, ${((1 + 0.12 * tt) * mix(1, 0.004, press)).toFixed(5)})` }}>
+          <div style={{ position: "absolute", left: CX, top: CY, mixBlendMode: "difference", transform: `translate(-50%, -50%) rotate(-8deg) scale(${(1 + (f >= STOP ? 0 : 0.22 * hit(g - Math.floor(g / 30) * 30, 0, 12)) + 0.12 * tt).toFixed(4)}, ${((1 + 0.12 * tt) * mix(1, 0.004, press)).toFixed(5)})` }}>
             <div style={{ fontFamily: "Anton", fontSize: 1500, lineHeight: 1, whiteSpace: "pre", color: "transparent", WebkitTextStroke: `7px ${IVORY}` }}>LOUD</div>
           </div>
           {inverted(f) && <div style={{ position: "absolute", inset: 0, background: IVORY, mixBlendMode: "difference" }} />}
         </div>
       )}
-      {/* pressed flat: five hairlines that fall into one */}
-      {f >= STOP + 16 && ROWS.map((r, i) => {
+      {/* pressed flat: hairlines that fall into one */}
+      {f >= STOP + 16 && G.rows.map((r, i) => {
         const t = ramp(f, STOP + 18 + i * 1.5, STOP + 32 + i * 1.5, outExpo);
         if (i > 0 && t >= 1) return null;
         return <Rule key={i} x={mix(0, BLOCK.x, t)} y={mix(r.y + CH / 2, LINE_Y, t) - 1.5} w={mix(W, BLOCK.w, t)} h={3} opacity={ramp(f, STOP + 16, STOP + 18)} glow={8 * (1 - fall)} />;
@@ -52,8 +57,8 @@ export const S02: React.FC<{ f: number }> = ({ f }) => {
       {/* NO LOUD PROMISES. — the calm is never dead: the sentence drifts very slowly, a few particles pass */}
       <Dust f={f} n={26} opacity={0.5 * ramp(f, STOP + 30, STOP + 60) * (1 - ramp(f, 160, 176))} seed={9} />
       <div style={{ position: "absolute", inset: 0, transformOrigin: `${BLOCK.x + BLOCK.w / 2}px ${LINE_Y}px`, transform: `scale(${(1 + 0.022 * ramp(f, STOP + 26, 178)).toFixed(5)})` }}>
-        <RiseLine f={f} at={STOP + 30} out={160} x={BLOCK.x} line={LINES[0]} />
-        <RiseLine f={f} at={STOP + 26} out={163} x={BLOCK.x} line={LINES[1]} />
+        <RiseLine f={f} at={STOP + 30} out={160} x={BLOCK.x} line={G.lines[0]} />
+        <RiseLine f={f} at={STOP + 26} out={163} x={BLOCK.x} line={G.lines[1]} />
         <SubIn f={f} at={STOP + 40} out={158} x={BLOCK.x} y={LINE_Y + 36}>요란한 다짐은 하지 않는다.</SubIn>
       </div>
     </>

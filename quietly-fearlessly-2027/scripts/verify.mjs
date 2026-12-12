@@ -1,8 +1,11 @@
-// Check 2027_Quietly_Fearlessly_Final.mp4: 1080×1920, 60 fps, 1320 frames (22 s), H.264 yuv420p + AAC, faststart.
+// Check the film: 60 fps, 1320 frames (22 s), H.264 yuv420p + AAC, faststart —
+// 1080×1920 for 2027_Quietly_Fearlessly_Final.mp4, 1920×1080 with --wide (2027_Quietly_Fearlessly_Final_16x9.mp4).
 import { execFileSync } from "node:child_process";
 import { closeSync, openSync, readSync } from "node:fs";
 
-const OUT = "2027_Quietly_Fearlessly_Final.mp4", FRAMES = 1320, FPS = 60;
+const wide = process.argv.includes("--wide");
+const OUT = wide ? "2027_Quietly_Fearlessly_Final_16x9.mp4" : "2027_Quietly_Fearlessly_Final.mp4", FRAMES = 1320, FPS = 60;
+const [WW, HH] = wide ? [1920, 1080] : [1080, 1920];
 const run = (args) => execFileSync("npx", args, { encoding: "utf8", shell: process.platform === "win32" });
 const probe = JSON.parse(run(["remotion", "ffprobe", "-v", "error", "-count_frames", "-show_entries",
   "stream=codec_type,codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_read_frames,sample_rate,channels:format=duration", "-of", "json", OUT]));
@@ -18,7 +21,7 @@ function faststart() {
   return moov > 0 && (mdat < 0 || moov < mdat);
 }
 const checks = [
-  ["resolution 1080×1920", v.width === 1080 && v.height === 1920, `${v.width}×${v.height}`],
+  [`resolution ${WW}×${HH}`, v.width === WW && v.height === HH, `${v.width}×${v.height}`],
   ["60 fps", v.r_frame_rate === `${FPS}/1`, v.r_frame_rate],
   [`frames = ${FRAMES}`, Number(v.nb_read_frames) === FRAMES, v.nb_read_frames],
   ["video codec H.264", v.codec_name === "h264", `${v.codec_name} (${v.profile})`],

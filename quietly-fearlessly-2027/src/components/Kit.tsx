@@ -57,7 +57,7 @@ export const smear = (axis: "h" | "v", pxPerFrame: number) => { const s = Math.a
 import { BLOCK, CAP, fit, outExpo, inExpo, ramp } from "../theme";
 export type Line = { t: string; size: number; cap: number; y: number };
 /** sizes and positions of a justified lock-up whose first line starts at y */
-export const lockup = (texts: string[], y: number, w = BLOCK.w, gap = 26): Line[] => {
+export const lockup = (texts: string[], y: number, w: number = BLOCK.w, gap = 26): Line[] => {
   const out: Line[] = [];
   let top = y;
   for (const t of texts) { const size = fit(t, w); out.push({ t, size, cap: CAP * size, y: top }); top += CAP * size + gap; }
@@ -70,7 +70,7 @@ export const RiseLine: React.FC<{ f: number; at: number; out?: number; x: number
   const dir = from === "below" ? 1 : -1;
   const off = dir * (1 - tin) * (line.cap + 16) + dir * tout * (line.cap + 16);
   return (
-    <div style={{ position: "absolute", left: x - 30, top: line.y - 6, width: 1140, height: line.cap + 12, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: x - 30, top: line.y - 6, width: 2400, height: line.cap + 12, overflow: "hidden" }}>
       <Cap x={30} y={6 + off} size={line.size} color={color}>{children ?? line.t}</Cap>
     </div>
   );
@@ -80,7 +80,7 @@ export const SubIn: React.FC<{ f: number; at: number; out?: number; x: number; y
   if (f < at || (out !== undefined && f >= out + 10)) return null;
   const tin = ramp(f, at, at + 14, outExpo), tout = out === undefined ? 0 : ramp(f, out, out + 10, inExpo);
   return (
-    <div style={{ position: "absolute", left: x - 10, top: y - 4, width: 1000, height: size * 1.3 + 8, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: x - 10, top: y - 4, width: 1600, height: size * 1.3 + 8, overflow: "hidden" }}>
       <Sub x={10} y={4 - (1 - tin) * (size * 1.4) - tout * (size * 1.4)} size={size} color={color} opacity={0.88}>{children}</Sub>
     </div>
   );
