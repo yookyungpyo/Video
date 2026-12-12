@@ -1,10 +1,10 @@
 // SCENE 04 — PROMISE TO MYSELF.  A point of light. On every eighth it takes one step and leaves a line; the lines add
 // up — one step longer every second step — to an exact structure. KEEP, PROMISES, MYSELF arrive on the beat, each
-// in a space of its own, and then come to rest as one sentence on the grid. Only MYSELF is gold.
+// in a space of its own, and then come to rest as one sentence on the grid. Only MYSELF is blue.
 // (The scene is frozen from frame 240: the stillness scene 5 begins with.)
 import React from "react";
 import { Cap, Light, Rule, SubIn, lockup, smear } from "../components/Kit";
-import { BEAT, CX, CY, GOLD, H, IVORY, W, aw, hit, inOutExpo, mix, outBack, outCubic, outExpo, per, pick, ramp } from "../theme";
+import { BEAT, BLUE, CX, CY, H, IVORY, W, aw, hit, inOutExpo, mix, outBack, outCubic, outExpo, per, pick, ramp } from "../theme";
 
 const U = 108, STEP = 15, DIRS = [[1, 0], [0, -1], [-1, 0], [0, 1]], ALIGN = 172;
 const geo = per(() => {
@@ -17,7 +17,7 @@ const geo = per(() => {
   const words = [
     { t: "KEEP", at: BEAT, ...start[0], to: { x: bx, y: lines[0].y, size: lines[0].size }, color: IVORY },
     { t: "PROMISES", at: 3 * BEAT, ...start[1], to: { x: bx, y: lines[1].y, size: lines[1].size }, color: IVORY },
-    { t: "MYSELF", at: 5 * BEAT, ...start[2], to: { x: bx + aw("TO ") * lines[2].size, y: lines[2].y, size: lines[2].size }, color: GOLD },
+    { t: "MYSELF", at: 5 * BEAT, ...start[2], to: { x: bx + aw("TO ") * lines[2].size, y: lines[2].y, size: lines[2].size }, color: BLUE },
   ];
   return { segs, bw, bx, lines, words };
 });
@@ -67,7 +67,7 @@ export const S04: React.FC<{ f: number }> = ({ f: raw }) => {
       <div style={{ position: "absolute", left: G.bx, top: LINES[2].y - 6, width: aw("TO ") * LINES[2].size, height: LINES[2].cap + 12, overflow: "hidden" }}>
         <Cap x={-(1 - ramp(f, ALIGN + 20, ALIGN + 36, outExpo)) * 220} y={6} size={LINES[2].size}>TO</Cap>
       </div>
-      <Cap x={G.bx + aw("TO MYSELF") * LINES[2].size} y={LINES[2].y} size={LINES[2].size} color={GOLD} opacity={f >= ALIGN + 30 ? 1 : 0}>.</Cap>
+      <Cap x={G.bx + aw("TO MYSELF") * LINES[2].size} y={LINES[2].y} size={LINES[2].size} color={BLUE} opacity={f >= ALIGN + 30 ? 1 : 0}>.</Cap>
       <Rule x={G.bx} y={LINES[0].y - 40} w={G.bw * ramp(f, ALIGN + 8, ALIGN + 30, outExpo)} h={2} opacity={0.7} />
       <SubIn f={f} at={ALIGN + 30} x={G.bx} y={LINES[2].y + LINES[2].cap + 44}>나 자신과의 약속을 지킨다.</SubIn>
     </>

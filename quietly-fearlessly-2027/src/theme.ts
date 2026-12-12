@@ -3,7 +3,7 @@ import metrics from "./data/metrics.json";
 
 // ── Design system ───────────────────────────────────────────────────────────────────────────────────────────────
 export const FPS = 60, TOTAL = 22 * FPS;
-export const BLACK = "#080808", CHARCOAL = "#242424", IVORY = "#F4F4F0", GOLD = "#C5B382";
+export const BLACK = "#080808", CHARCOAL = "#242424", IVORY = "#F4F4F0", GOLD = "#C5B382", BLUE = "#2B66FF";
 export const ANTON = "Anton, sans-serif", KR = "Pretendard, sans-serif", SERIF = "'Bodoni Moda', serif";
 
 // ── Format: the film exists upright (9:16, 1080 × 1920) and wide (16:9, 1920 × 1080) ───────────────────────────
