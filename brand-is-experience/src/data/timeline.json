@@ -1,0 +1,19 @@
+{
+ "_": "The timeline of the film. Frames at 30 fps; the music runs at 120 BPM, so one beat = 15 frames and every scene and cue sits on a beat or half a beat. from / to = the scene on screen. caption = its lines ({…} = key words in lime; at = the frame the first word appears, step = frames between words). word = the big English word of the scene. cues = the moments the motion and the sound share. Read by the film (src/) and by scripts/build_audio.py.",
+ "fps": 30,
+ "bpm": 120,
+ "beat": 15,
+ "totalFrames": 1050,
+ "scenes": [
+  {"n": 1, "title": "질문", "from": 0, "to": 90, "size": 84, "caption": [{"text": "브랜드는 누가", "at": 4, "step": 15}, {"text": "만드는 것일까?", "at": 34, "step": 15}], "cues": {"pan": 2, "glow": 60}},
+  {"n": 2, "title": "로고", "from": 90, "to": 150, "size": 64, "word": "LOGO", "caption": [{"text": "기업이 만든 로고?", "at": 98, "step": 6}], "cues": {"trace": 97, "lit": 135}},
+  {"n": 3, "title": "디자인", "from": 150, "to": 210, "size": 64, "word": "DESIGN", "caption": [{"text": "멋진 디자인?", "at": 158, "step": 7}], "cues": {"word": 156}},
+  {"n": 4, "title": "슬로건", "from": 210, "to": 270, "size": 64, "word": "SLOGAN", "caption": [{"text": "매력적인 슬로건?", "at": 220, "step": 7}], "cues": {"lamps": 216, "lampStep": 6, "word": 225}},
+  {"n": 5, "title": "말한 것보다", "from": 270, "to": 390, "size": 60, "caption": [{"text": "고객은 당신이 무엇을", "at": 278, "step": 8}, {"text": "말했는지보다,", "at": 318, "step": 8}], "cues": {"strike": 300, "strikeStep": 15}},
+  {"n": 6, "title": "경험", "from": 390, "to": 510, "size": 60, "word": "EXPERIENCE", "caption": [{"text": "당신을 통해 무엇을", "at": 396, "step": 8}, {"text": "{경험}했는지를 기억한다.", "at": 438, "step": 9}], "cues": {"word": 405}},
+  {"n": 7, "title": "순간들", "from": 510, "to": 660, "size": 54, "caption": [], "rows": [["제품을 사용하는", "순간,"], ["직원과 대화하는", "순간,"], ["문제가 해결되는", "순간."]], "cues": {"card1": 510, "card2": 555, "card3": 600}},
+  {"n": 8, "title": "쌓이다", "from": 660, "to": 750, "size": 60, "caption": [{"text": "그 모든 경험이 쌓여", "at": 664, "step": 7}, {"text": "{브랜드}가 된다.", "at": 700, "step": 8}], "cues": {"stack": 648, "stackStep": 15, "travel": 12, "flash": 705}},
+  {"n": 9, "title": "완성", "from": 750, "to": 900, "size": 60, "caption": [{"text": "브랜드는 기업이 정의하지만,", "at": 758, "step": 8}, {"text": "{고객의 경험}으로 완성된다.", "at": 810, "step": 9}], "cues": {"light": 810}},
+  {"n": 10, "title": "Brand is Experience.", "from": 900, "to": 1050, "size": 52, "caption": [{"text": "브랜드를 꾸미기보다", "at": 975, "step": 7}, {"text": "{고객의 경험}을 설계하라.", "at": 993, "step": 7}], "cues": {"brand": 915, "experience": 930}}
+ ]
+}

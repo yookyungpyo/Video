@@ -1,0 +1,79 @@
+{
+ "1": {
+  "mark": {
+   "file": "layers/mark_01.png",
+   "x": 0.59284,
+   "y": 0.0,
+   "w": 0.34172,
+   "h": 1.0
+  }
+ },
+ "2": {
+  "edge": {
+   "file": "layers/edge_02.png",
+   "x": 0.32774,
+   "y": 0.09173,
+   "w": 0.41667,
+   "h": 0.78424
+  },
+  "centre": [
+   0.529,
+   0.4868
+  ]
+ },
+ "3": {
+  "objects": {
+   "file": "layers/objects_03.png",
+   "x": 0.0632,
+   "y": 0.00656,
+   "w": 0.85179,
+   "h": 0.99344
+  }
+ },
+ "cards": {
+  "phone": {
+   "file": "layers/card_phone.png",
+   "scene": 7,
+   "rect": [
+    0.0,
+    0.1,
+    0.295,
+    0.93
+   ],
+   "aspect": 0.8307
+  },
+  "barista": {
+   "file": "layers/card_barista.png",
+   "scene": 7,
+   "rect": [
+    0.385,
+    0.0,
+    0.655,
+    0.86
+   ],
+   "aspect": 0.7338
+  },
+  "agent": {
+   "file": "layers/card_agent.png",
+   "scene": 7,
+   "rect": [
+    0.755,
+    0.04,
+    1.0,
+    0.9
+   ],
+   "aspect": 0.6658
+  },
+  "cup": {
+   "file": "layers/card_cup.png",
+   "scene": 3,
+   "rect": [
+    0.615,
+    0.24,
+    0.885,
+    1.0
+   ],
+   "aspect": 0.8336
+  }
+ }
+}
