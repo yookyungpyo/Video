@@ -8,7 +8,7 @@
  "scenes": [
   {"n": 1, "title": "질문", "from": 0, "to": 90, "size": 78, "caption": [{"text": "어떤 회사가", "at": 6, "step": 8}, {"text": "{망하는} 길을 걷고 있을까?", "at": 36, "step": 7}], "cues": {"slam": 36, "flash": 38, "flash2": 63}},
   {"n": 2, "title": "험담", "from": 90, "to": 210, "size": 80, "caption": [{"text": "사람이 퇴사할 때마다,", "at": 96, "step": 8}, {"text": "떠난 사람을 {험담한다}.", "at": 150, "step": 9}], "cues": {"pan": 126, "panEnd": 166, "whisper": 132}},
-  {"n": 3, "title": "회의", "from": 210, "to": 360, "size": 76, "caption": [{"text": "회의는 길고,", "at": 216, "step": 8}, {"text": "결정은 늦고,", "at": 261, "step": 8}, {"text": "책임지는 사람은 없다.", "at": 306, "step": 8}], "cues": {"tick": 210}},
+  {"n": 3, "title": "회의", "from": 210, "to": 360, "size": 76, "caption": [{"text": "회의는 윗사람 말만 길고,", "at": 216, "step": 8}, {"text": "결정은 늦고,", "at": 261, "step": 8}, {"text": "책임지는 사람은 없다.", "at": 306, "step": 8}], "cues": {"tick": 210}},
   {"n": 4, "title": "숫자", "from": 360, "to": 480, "size": 72, "caption": [{"text": "현장은 지쳐 있는데,", "at": 366, "step": 8}, {"text": "경영진은 {숫자만} 보고 있다.", "at": 420, "step": 8}], "cues": {"rise": 396, "riseEnd": 436, "glow": 436}},
   {"n": 5, "title": "열정", "from": 480, "to": 600, "size": 66, "caption": [{"text": "비전은 거창하지만,", "at": 486, "step": 8}, {"text": "현장의 {열정}은 이미 식어 있다.", "at": 534, "step": 7}], "cues": {"tilt": 504, "tiltEnd": 548, "drain": 555, "drainStep": 15, "cold": 560}},
   {"n": 6, "title": "떠나는 사람", "from": 600, "to": 750, "size": 62, "caption": [{"text": "열심히 일하는 사람은 떠나고,", "at": 606, "step": 7}, {"text": "남은 사람들의 {불평}은 늘어간다.", "at": 672, "step": 8}], "cues": {"step": 600, "stepEvery": 15}},
