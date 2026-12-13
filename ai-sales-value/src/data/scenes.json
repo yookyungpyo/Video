@@ -1,0 +1,61 @@
+{
+ "storyboard": "storyboard.png",
+ "up": 3,
+ "scenes": [
+  {
+   "n": 1,
+   "file": "scenes/scene_01.png",
+   "srcW": 428,
+   "srcH": 718,
+   "aspect": 0.5961,
+   "top": "#E6DAD7",
+   "bottom": "#EFE4DE",
+   "left": "#EBDFDA",
+   "right": "#EADFDA"
+  },
+  {
+   "n": 2,
+   "file": "scenes/scene_02.png",
+   "srcW": 426,
+   "srcH": 718,
+   "aspect": 0.5933,
+   "top": "#ECDFD9",
+   "bottom": "#ECE1DA",
+   "left": "#ECE0DB",
+   "right": "#ECE0D9"
+  },
+  {
+   "n": 3,
+   "file": "scenes/scene_03.png",
+   "srcW": 426,
+   "srcH": 718,
+   "aspect": 0.5933,
+   "top": "#ECE0DC",
+   "bottom": "#F4E8E2",
+   "left": "#ECE0DA",
+   "right": "#EBE0DB"
+  },
+  {
+   "n": 4,
+   "file": "scenes/scene_04.png",
+   "srcW": 428,
+   "srcH": 718,
+   "aspect": 0.5961,
+   "top": "#EBDCD6",
+   "bottom": "#F2E5DF",
+   "left": "#EFE6D9",
+   "right": "#ECE0D9"
+  },
+  {
+   "n": 5,
+   "file": "scenes/scene_05.png",
+   "srcW": 430,
+   "srcH": 718,
+   "aspect": 0.5989,
+   "top": "#F1E0D9",
+   "bottom": "#E9DFD2",
+   "left": "#EEDFD3",
+   "right": "#F5E7DC"
+  }
+ ]
+}
