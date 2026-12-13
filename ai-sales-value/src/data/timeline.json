@@ -1,27 +1,15 @@
 {
- "_": "The timeline of the film. Frames at 30 fps; the music runs at 120 BPM, so one beat = 15 frames and every cue below sits on a beat or half a beat. from / to = the scene on screen. caption = its lines ({…} = key words on the lime marker; at = the frame the first word appears, step = frames between words). cues = the moments the motion and the sound share. Read by the film (src/) and by scripts/build_audio.py.",
+ "_": "The timeline of the film. Frames at 30 fps; the music runs at 120 BPM, so one beat = 15 frames and every cue below sits on a beat or half a beat. from / to = the scene on screen. caption = its lines ({…} = key words on the lime marker; every word appears when the narrator says it — see voice.json; at / step are only used without a voice). cues = the moments the motion and the sound share. voice = the narration: which take, and the frame each spoken unit starts (a unit = that many words of the take, cut out between two silences). Read by the film (src/) and by scripts/build_audio.py.",
  "fps": 30,
  "bpm": 120,
  "beat": 15,
  "totalFrames": 570,
  "scenes": [
-  {"n": 1, "title": "연결하는 능력", "from": 0, "to": 120, "size": 62, "caption": [
-    {"text": "앞으로 사람과 사람을", "at": 0, "step": 7},
-    {"text": "{연결하는 능력}이 중요해진다.", "at": 60, "step": 8}],
-   "cues": {"travel": 15, "done": 60}},
-  {"n": 2, "title": "휴먼 네트워크", "from": 120, "to": 240, "size": 62, "caption": [
-    {"text": "그리고 {누구와} 연결되어 있는가.", "at": 124, "step": 7},
-    {"text": "{휴먼 네트워크}가 경쟁력이 된다.", "at": 180, "step": 8}],
-   "cues": {"lights": 128, "type": 180}},
-  {"n": 3, "title": "질문", "from": 240, "to": 330, "size": 64, "caption": [
-    {"text": "이 {두 가지}를 모두 가진 직업은?", "at": 244, "step": 6}],
-   "cues": {"first": 255, "second": 285, "mark": 315, "stop": 322}},
-  {"n": 4, "title": "SALES", "from": 330, "to": 420, "size": 0, "caption": [],
-   "words": ["영업!!!", "SALES!!!"],
-   "cues": {"drop": 330, "sales": 345}},
-  {"n": 5, "title": "영업의 가치", "from": 420, "to": 570, "size": 72, "caption": [
-    {"text": "AI 시대,", "at": 428, "step": 8},
-    {"text": "{영업의 가치}는 더욱 커진다.", "at": 450, "step": 8}],
-   "cues": {"ring": 435, "spread": 480, "final": 510}}
- ]
+  {"n": 1, "title": "연결하는 능력", "from": 0, "to": 120, "size": 62, "caption": [{"text": "앞으로 사람과 사람을", "at": 0, "step": 7}, {"text": "{연결하는 능력}이 중요해진다.", "at": 60, "step": 8}], "cues": {"travel": 15, "done": 60}},
+  {"n": 2, "title": "휴먼 네트워크", "from": 120, "to": 270, "size": 62, "caption": [{"text": "그리고 {누구와} 연결되어 있는가.", "at": 124, "step": 7}, {"text": "{휴먼 네트워크}가 경쟁력이 된다.", "at": 201, "step": 8}], "cues": {"lights": 128, "type": 195}},
+  {"n": 3, "title": "질문", "from": 270, "to": 360, "size": 64, "caption": [{"text": "이 {두 가지}를 모두 가진 직업은?", "at": 274, "step": 6}], "cues": {"first": 285, "second": 315, "mark": 345, "stop": 352}},
+  {"n": 4, "title": "SALES", "from": 360, "to": 450, "size": 0, "caption": [], "words": ["영업!!!", "SALES!!!"], "cues": {"drop": 360, "sales": 375}},
+  {"n": 5, "title": "영업의 가치", "from": 450, "to": 570, "size": 72, "caption": [{"text": "AI 시대,", "at": 458, "step": 8}, {"text": "{영업의 가치}는 더욱 커진다.", "at": 480, "step": 8}], "cues": {"ring": 465, "spread": 495, "final": 525}}
+ ],
+ "voice": {"take": "b", "name": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)", "units": [{"scene": 1, "at": 2, "words": 6}, {"scene": 2, "at": 124, "words": 8}, {"scene": 3, "at": 274, "words": 6}, {"scene": 4, "at": 360, "words": 1}, {"scene": 4, "at": 375, "words": 1}, {"scene": 5, "at": 458, "words": 6}]}
 }

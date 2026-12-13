@@ -1,0 +1,146 @@
+{
+"voice": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2)",
+"model": "eleven_v4",
+"words": [
+{
+"text": "앞으로",
+"start": 0.16,
+"end": 0.48
+},
+{
+"text": "사람과",
+"start": 0.72,
+"end": 1.12
+},
+{
+"text": "사람을,",
+"start": 1.28,
+"end": 1.76
+},
+{
+"text": "연결하는",
+"start": 2.0,
+"end": 2.4
+},
+{
+"text": "능력이",
+"start": 2.56,
+"end": 2.88
+},
+{
+"text": "중요해진다.",
+"start": 3.04,
+"end": 3.92
+},
+{
+"text": "그리고",
+"start": 4.0,
+"end": 4.64
+},
+{
+"text": "누구와",
+"start": 4.8,
+"end": 5.12
+},
+{
+"text": "연결되어",
+"start": 5.28,
+"end": 5.6
+},
+{
+"text": "있는가.",
+"start": 5.76,
+"end": 6.48
+},
+{
+"text": "휴먼",
+"start": 6.64,
+"end": 6.88
+},
+{
+"text": "네트워크가",
+"start": 6.96,
+"end": 7.6
+},
+{
+"text": "경쟁력이",
+"start": 7.84,
+"end": 8.24
+},
+{
+"text": "된다.",
+"start": 8.32,
+"end": 8.96
+},
+{
+"text": "이",
+"start": 9.168,
+"end": 9.2
+},
+{
+"text": "두",
+"start": 9.36,
+"end": 9.44
+},
+{
+"text": "가지를",
+"start": 9.6,
+"end": 10.0
+},
+{
+"text": "모두",
+"start": 10.16,
+"end": 10.32
+},
+{
+"text": "가진",
+"start": 10.4,
+"end": 10.64
+},
+{
+"text": "직업은?",
+"start": 10.72,
+"end": 11.04
+},
+{
+"text": "영업!",
+"start": 11.6,
+"end": 12.107
+},
+{
+"text": "세일즈!",
+"start": 12.24,
+"end": 12.907
+},
+{
+"text": "에이아이",
+"start": 13.12,
+"end": 13.44
+},
+{
+"text": "시대,",
+"start": 13.52,
+"end": 13.947
+},
+{
+"text": "영업의",
+"start": 14.08,
+"end": 14.36
+},
+{
+"text": "가치는",
+"start": 14.48,
+"end": 14.88
+},
+{
+"text": "더욱",
+"start": 14.96,
+"end": 15.2
+},
+{
+"text": "커진다.",
+"start": 15.28,
+"end": 15.92
+}
+]
+}

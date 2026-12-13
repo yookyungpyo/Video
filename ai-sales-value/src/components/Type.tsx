@@ -1,5 +1,5 @@
 import React from "react";
-import { S } from "../data";
+import { S, spoken } from "../data";
 import { CAP_Y, CX, INK, KR, LIME, easeExpo, ramp, spring } from "../theme";
 
 type Piece = { t: string; key: boolean; w: number; first: boolean };
@@ -15,7 +15,7 @@ const parse = (text: string) => {
   return out;
 };
 
-/** The caption of scene n: centred under the picture. Words pop in one after the other on the rhythm of the music;
+/** The caption of scene n: centred under the picture. Every word pops in on the frame the narrator starts it;
  *  key words stand on a lime marker that sweeps in under them. */
 export const Caption: React.FC<{ n: number; g: number; hold?: boolean; lh?: number; y?: number }> = ({ n, g, hold, lh, y = CAP_Y }) => {
   const s = S(n);
@@ -30,7 +30,8 @@ export const Caption: React.FC<{ n: number; g: number; hold?: boolean; lh?: numb
           const last = groups[groups.length - 1];
           if (p.key && last && last.key) last.pieces.push(p); else groups.push({ key: p.key, pieces: [p] });
         }
-        const at = (w: number) => l.at + w * l.step;
+        const fr = spoken(n)?.[li];
+        const at = (w: number) => (fr ? fr[Math.min(w, fr.length - 1)] : l.at + w * l.step);   // the frame the narrator starts the word
         const word = (p: Piece, i: number, gap: boolean) => {
           const v = spring(g, at(p.w), 0.25, 1.2);
           return <span key={i} style={{ display: "inline-block", marginLeft: gap ? "0.26em" : 0, opacity: Math.min(1, v * 2.5), transform: `translateY(${(1 - Math.min(1, v)) * 0.35}em) scale(${0.7 + 0.3 * v})`, transformOrigin: "50% 80%" }}>{p.t}</span>;

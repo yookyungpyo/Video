@@ -16,7 +16,7 @@
 npm install
 python scripts/split_storyboard.py   # storyboard.png → scenes/, public/scenes/ (×3)
 python scripts/make_layers.py        # 연결점 불빛·광선을 레이어로 분리 → public/layers/
-python scripts/build_audio.py        # 음악·효과음 합성, 믹스, subtitles.srt
+python scripts/build_audio.py        # 나레이션 배치, 음악·효과음 합성, 믹스, subtitles.srt
 npm run render                       # AI_Sales_Value_Final.mp4
 npm run verify                       # 규격 확인 + 장면별 스틸
 ```
@@ -29,10 +29,18 @@ Python: numpy, Pillow, opencv-python. ffmpeg는 Remotion에 들어 있는 것을
 | 초 | 장면 | 컷 | 연출 |
 |---|---|---|---|
 | 0–4 | 연결하는 능력 | 01 | 푸시인, 라임 선을 따라 빛 두 개가 내려가 4박째에 만나며 발광 |
-| 4–8 | 휴먼 네트워크 | 02 | 풀아웃, 가운데에서 바깥으로 연결점이 차례로 점등, HUMAN NETWORK 라임 띠 |
-| 8–11 | 질문 | 03 | 얼굴 쪽으로 점진 확대, 두 버블 차례로 강조, 마지막 반 박자 정지 |
-| 11–14 | SALES | 04 | 비트 드롭에 영업!!!, 반 박자 뒤 SALES!!! (화면 폭의 85%), 방사형 라임·충격파 |
-| 14–19 | 영업의 가치 | 05 | 크레인 업, 주변 7명이 차례로 발광, 라임 빛이 화면 가장자리에서 번짐 |
+| 4–9 | 휴먼 네트워크 | 02 | 풀아웃, 가운데에서 바깥으로 연결점이 차례로 점등, HUMAN NETWORK 라임 띠 |
+| 9–12 | 질문 | 03 | 얼굴 쪽으로 점진 확대, 두 버블 차례로 강조, 마지막 반 박자 정지 |
+| 12–15 | SALES | 04 | 비트 드롭에 영업!!!, 반 박자 뒤 SALES!!! (화면 폭의 85%), 방사형 라임·충격파 |
+| 15–19 | 영업의 가치 | 05 | 크레인 업, 주변 7명이 차례로 발광, "커진다"에 마지막 코드, 라임 빛이 가장자리에서 번짐 |
+
+## 나레이션
+
+ElevenLabs · Miller (`7YOalxFVXU7SwIZeJCX2`) · eleven_v4 · 테이크 B (`audio/narration/take-b.mp3`, 15.5초).
+`build_audio.py`가 테이크를 실제 침묵 구간 한가운데에서만 잘라 문장별로 `timeline.json`의 프레임에 놓는다 —
+속도를 바꾸거나 잘라내지 않는다. 자막의 단어는 나레이터가 그 단어를 말하기 시작하는 프레임에 뜬다
+(`src/data/voice.json`, 자동 생성). 나레이터가 말하는 동안 음악·효과음은 말소리 대역에서 물러난다.
+2번 장면의 두 문장이 4초에 들어가지 않아 2번을 5초, 5번을 4초로 잡았다(전체 19초 유지).
 
 ## 화면 규칙 (인스타그램)
 
