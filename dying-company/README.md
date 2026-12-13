@@ -12,7 +12,7 @@
 ```bash
 npm install
 npm run split      # storyboard.png → scenes/ (7컷) + public/scenes/ (3배 작업본) + public/layers/
-npm run audio      # 음악·효과음 합성 → public/audio/track.mp4, subtitles.srt
+npm run audio      # 내레이션 배치 + 음악·효과음 합성 → public/audio/track.mp4, subtitles.srt
 npm run render     # dying_company_final.mp4
 npm run verify     # 해상도·프레임 수·코덱 확인 + 장면별 스틸
 ```
@@ -26,7 +26,7 @@ npm run verify     # 해상도·프레임 수·코덱 확인 + 장면별 스틸
 | `src/data/timeline.json` | 장면 길이, 자막(`{…}` = 라임 강조어), 큐, 균열이 자라는 프레임. 영상과 사운드가 같이 읽는다 |
 | `scripts/split_storyboard.py` | 흰 구분선을 픽셀에서 찾아 행별로 따로 분할 (위 4컷 · 아래 3컷은 폭이 다르다) |
 | `scripts/make_layers.py` | 앞쪽 캐릭터 분리(패럴랙스), 건물 균열 발광선(S01), 꺼진 창문(S07) |
-| `scripts/build_audio.py` | 저음 BGM과 효과음을 전부 합성 (샘플·외부 음원 없음) |
+| `scripts/build_audio.py` | 내레이션 배치 + 저음 BGM과 효과음 합성 (샘플·외부 음원 없음), `src/data/voice.json` 생성 |
 | `src/components/Cracks.tsx` | 화면 균열: SVG path가 `stroke-dashoffset`으로 자란다. 모든 장면이 같은 균열을 공유 |
 | `src/components/Stage.tsx` | 카메라(크롭·이동·3D 기울기), 레이어, 먼지 |
 | `src/Scenes.tsx` | 장면 7개 |
@@ -55,3 +55,10 @@ npm run verify     # 해상도·프레임 수·코덱 확인 + 장면별 스틸
 120 BPM(1박 = 15프레임) 기준. 장면이 갈수록 저음 펄스가 촘촘해지고 커진다.
 균열음은 균열이 자라는 프레임마다, 초침은 S03의 박마다(정지 구간에서 멈춤), 발걸음은 S06의 박마다.
 25초에 음악과 모든 소리가 6ms 안에 끊기고, 이후에는 건물의 삐걱임·균열음·떨어지는 조각 소리만 남는다.
+
+## 내레이션
+
+ElevenLabs · Miller (`7YOalxFVXU7SwIZeJCX2`) · eleven_v4 · 테이크 A (`audio/narration/take-a.mp3`, 28.2초).
+속도는 바꾸지 않았고, 문장 사이의 무음에서만 잘라 각 장면의 시작에 놓았다 (`timeline.json`의 `voice.units`).
+자막의 단어는 그 단어가 발음되는 프레임에 나타난다 (`src/data/voice.json`).
+말하는 동안 음악과 효과음은 300–4000Hz 대역에서 물러나고, 화면 균열은 가능한 한 말 사이의 쉼에서 갈라진다.

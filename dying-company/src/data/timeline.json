@@ -1,26 +1,27 @@
 {
- "_": "The timeline of the film. Frames at 30 fps; the pulse of the music is 120 BPM, so one beat = 15 frames and every scene starts on a beat. from / to = the scene on screen. caption = its lines ({…} = the key word in lime; at = the frame the first word appears, step = frames between words). cues = the moments the motion and the sound share. freeze = the frames in which scene 3 stands still. cracks = the cracks on the screen: where each one starts on the edge of the screen (x, y), its direction (degrees, 0 = to the right, 90 = down) and its stages [frame, length in px, branch 0/1] — every stage makes the crack longer, and they stay until the end. Read by the film (src/) and by scripts/build_audio.py.",
+ "_": "The timeline of the film. Frames at 30 fps; the pulse of the music is 120 BPM, so one beat = 15 frames and every scene starts on a beat. from / to = the scene on screen. caption = its lines ({…} = the key word in lime; every word appears when the narrator says it — see voice.json; at / step are only used without a voice). cues = the moments the motion and the sound share. freeze = the frames in which scene 3 stands still. voice = the narration: which take, and the frame each sentence starts (a unit = that many words of the take, cut out between two silences). cracks = the cracks on the screen: where each one starts on the edge of the screen (x, y), its direction (degrees, 0 = to the right, 90 = down) and its stages [frame, length in px, branch 0/1] — every stage makes the crack longer, and they stay until the end; they break in the pauses of the narrator where they can, so the crack sounds do not cover his words. Read by the film (src/) and by scripts/build_audio.py.",
  "fps": 30,
  "bpm": 120,
  "beat": 15,
  "totalFrames": 900,
  "freeze": [324, 342],
  "scenes": [
-  {"n": 1, "title": "질문", "from": 0, "to": 90, "size": 78, "caption": [{"text": "어떤 회사가", "at": 6, "step": 8}, {"text": "{망하는} 길을 걷고 있을까?", "at": 36, "step": 7}], "cues": {"slam": 36, "flash": 38, "flash2": 63}},
+  {"n": 1, "title": "질문", "from": 0, "to": 90, "size": 78, "caption": [{"text": "어떤 회사가", "at": 2, "step": 13}, {"text": "{망하는} 길을 걷고 있을까?", "at": 40, "step": 8}], "cues": {"slam": 40, "flash": 42, "flash2": 80}},
   {"n": 2, "title": "험담", "from": 90, "to": 210, "size": 80, "caption": [{"text": "사람이 퇴사할 때마다,", "at": 96, "step": 8}, {"text": "떠난 사람을 {험담한다}.", "at": 150, "step": 9}], "cues": {"pan": 126, "panEnd": 166, "whisper": 132}},
   {"n": 3, "title": "회의", "from": 210, "to": 360, "size": 76, "caption": [{"text": "회의는 윗사람 말만 길고,", "at": 216, "step": 8}, {"text": "결정은 늦고,", "at": 261, "step": 8}, {"text": "책임지는 사람은 없다.", "at": 306, "step": 8}], "cues": {"tick": 210}},
   {"n": 4, "title": "숫자", "from": 360, "to": 480, "size": 72, "caption": [{"text": "현장은 지쳐 있는데,", "at": 366, "step": 8}, {"text": "경영진은 {숫자만} 보고 있다.", "at": 420, "step": 8}], "cues": {"rise": 396, "riseEnd": 436, "glow": 436}},
   {"n": 5, "title": "열정", "from": 480, "to": 600, "size": 66, "caption": [{"text": "비전은 거창하지만,", "at": 486, "step": 8}, {"text": "현장의 {열정}은 이미 식어 있다.", "at": 534, "step": 7}], "cues": {"tilt": 504, "tiltEnd": 548, "drain": 555, "drainStep": 15, "cold": 560}},
   {"n": 6, "title": "떠나는 사람", "from": 600, "to": 750, "size": 62, "caption": [{"text": "열심히 일하는 사람은 떠나고,", "at": 606, "step": 7}, {"text": "남은 사람들의 {불평}은 늘어간다.", "at": 672, "step": 8}], "cues": {"step": 600, "stepEvery": 15}},
-  {"n": 7, "title": "어느 날 갑자기", "from": 750, "to": 900, "size": 80, "caption": [{"text": "회사는 어느 날", "at": 778, "step": 9}, {"text": "{갑자기} 망하는 것이 아니다.", "at": 808, "step": 9}], "cues": {"in": 756, "lights": 772, "lightStep": 14, "hold": 843, "out": 888}}
+  {"n": 7, "title": "어느 날 갑자기", "from": 750, "to": 900, "size": 80, "caption": [{"text": "회사는 어느 날", "at": 765, "step": 13}, {"text": "{갑자기} 망하는 것이 아니다.", "at": 808, "step": 9}], "cues": {"in": 756, "lights": 772, "lightStep": 14, "crack": 852, "hold": 846, "out": 888}}
  ],
+ "voice": {"take": "a", "name": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)", "units": [{"scene": 1, "at": 2, "words": 6}, {"scene": 2, "at": 96, "words": 6}, {"scene": 3, "at": 213, "words": 9}, {"scene": 4, "at": 366, "words": 7}, {"scene": 5, "at": 486, "words": 7}, {"scene": 6, "at": 606, "words": 8}, {"scene": 7, "at": 765, "words": 7}]},
  "cracks": [
-  {"x": 0, "y": 1010, "angle": -16, "stages": [[168, 250, 0], [261, 130, 0], [306, 110, 1], [342, 110, 1], [615, 250, 1], [705, 230, 1]]},
-  {"x": 1080, "y": 560, "angle": 158, "stages": [[428, 230, 0], [555, 140, 1], [645, 280, 1], [735, 240, 1]]},
-  {"x": 0, "y": 470, "angle": 30, "stages": [[510, 190, 0], [585, 110, 1], [675, 300, 1], [735, 150, 0]]},
-  {"x": 1080, "y": 1150, "angle": 196, "stages": [[615, 250, 0], [675, 210, 1], [735, 260, 1]]},
-  {"x": 0, "y": 1490, "angle": -34, "stages": [[645, 110, 0], [705, 40, 0]]},
-  {"x": 1080, "y": 1420, "angle": 205, "stages": [[675, 100, 0], [735, 40, 0]]},
-  {"x": 0, "y": 740, "angle": 8, "stages": [[705, 160, 0], [735, 130, 1]]}
+  {"x": 0, "y": 1010, "angle": -16, "stages": [[188, 250, 0], [271, 130, 0], [306, 110, 1], [342, 110, 1], [600, 250, 1], [724, 230, 1]]},
+  {"x": 1080, "y": 560, "angle": 158, "stages": [[409, 230, 0], [593, 140, 1], [659, 280, 1], [742, 240, 1]]},
+  {"x": 0, "y": 470, "angle": 30, "stages": [[529, 190, 0], [593, 110, 1], [690, 300, 1], [733, 150, 0]]},
+  {"x": 1080, "y": 1150, "angle": 196, "stages": [[600, 250, 0], [690, 210, 1], [742, 260, 1]]},
+  {"x": 0, "y": 1490, "angle": -34, "stages": [[659, 110, 0], [724, 40, 0]]},
+  {"x": 1080, "y": 1420, "angle": 205, "stages": [[690, 100, 0], [733, 40, 0]]},
+  {"x": 0, "y": 740, "angle": 8, "stages": [[724, 160, 0], [742, 130, 1]]}
  ]
 }
