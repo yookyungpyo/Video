@@ -1,0 +1,9 @@
+node_modules/
+output/
+*.mp4
+!public/audio/track.mp4
+# the bank's original screens and the supplied package are not stored in git (unzip the package to source/ and run
+# python3 scripts/prepare_assets.py — it checks every file against asset_manifest.json and fills public/ui)
+source/
+public/ui/
+public/graphics/
