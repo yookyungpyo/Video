@@ -11,7 +11,7 @@ export const C10: React.FC<CutProps> = ({ f, g }) => {
   const cur = path(f, [[96, 1500, 800], [click - 4, 1228, 600]]);
   return (
     <>
-      <Person kind="rm" x={470} y={810} size={450} g={g} opacity={ramp(f, 0, 10) * (1 - out)} />
+      <Person kind="rm" x={470} y={810} size={450} g={g} opacity={ramp(f, 0, 10) * (1 - out)} mood={f > 120 ? "smile" : "neutral"} />
       <Bubble x={250} y={196} w={470} text={"이 회사,\n어떤 곳일까?"} f={f} at={58} tail="left" size={38} />
       <Panel x={880} y={270} w={700} h={410} title="알림" opacity={Math.min(1, v * 1.8)} transform={`translateY(${(1 - Math.min(1, v)) * 40}px) scale(${mix(0.92, 1, Math.min(1.05, v)) + out * 0.25})`}>
         <div style={{ position: "absolute", left: 40, top: 104, width: 124, height: 124, borderRadius: 30, background: VIOLET, display: "flex", alignItems: "center", justifyContent: "center", ...T(46, 800, WHITE), boxShadow: `0 14px 28px rgba(${VIOLET_RGB},0.35)`, transform: `scale(${1 + 0.06 * hit(f, pop + 8, 14)})` }}>D-1</div>

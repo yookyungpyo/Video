@@ -1,21 +1,17 @@
 import React from "react";
 import { BLUE, LINE, MUTE, NAVY, NAVY_RGB, SHADOW, SHADOW_SOFT, SOFT, T, VIOLET, VIOLET_RGB, WHITE, easeExpo, hit, mix, ramp, spring } from "../theme";
+import { Figure, Mood } from "./People";
 import { Bars, Concept } from "./Space";
 import type { Frame } from "./Ui";
 
 export type CutProps = { f: number; g: number; d: number };
 
-/** a member of staff who is not the RM (new graphic in the style of the supplied figures) */
-export const Avatar: React.FC<{ x: number; y: number; size: number; label?: string; sub?: string; tone?: string; opacity?: number; scale?: number }> = ({ x, y, size, label, sub, tone = BLUE, opacity = 1, scale = 1 }) =>
+/** a member of staff who is not the RM: the same kind of figure, in a round frame */
+export const Avatar: React.FC<{ x: number; y: number; size: number; label?: string; sub?: string; tone?: string; opacity?: number; scale?: number; g?: number; mood?: Mood }> = ({ x, y, size, label, sub, tone = BLUE, opacity = 1, scale = 1, g = 0, mood = "neutral" }) =>
   opacity <= 0.003 ? null : (
     <div style={{ position: "absolute", left: 0, top: 0, opacity }}>
-      <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: "50%", background: WHITE, boxShadow: SHADOW, transform: `scale(${scale})`, overflow: "hidden", border: `3px solid ${WHITE}` }}>
-        <svg viewBox="0 0 100 100" width={size} height={size}>
-          <rect width="100" height="100" fill={SOFT} />
-          <rect x="20" y="62" width="60" height="60" rx="24" fill={tone} />
-          <circle cx="50" cy="42" r="19" fill="#F1DDCF" />
-          <path d="M31 40 C31 24 69 24 69 40 C62 33 40 33 31 40Z" fill={NAVY} />
-        </svg>
+      <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: "50%", background: SOFT, boxShadow: SHADOW, transform: `scale(${scale})`, overflow: "hidden", border: `4px solid ${WHITE}`, boxSizing: "border-box" }}>
+        <Figure who={tone === BLUE ? "rate" : "reviewer"} size={size * 1.12} mood={mood} t={g} style={{ position: "absolute", left: -size * 0.06 - 4, top: size * 0.04 }} />
       </div>
       {label ? <div style={{ position: "absolute", left: x - 170, top: y + size / 2 + 14, width: 340, textAlign: "center", ...T(25, 700) }}>{label}{sub ? <div style={{ ...T(19, 500, MUTE), marginTop: 2 }}>{sub}</div> : null}</div> : null}
     </div>

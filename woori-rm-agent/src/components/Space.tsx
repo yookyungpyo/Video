@@ -1,5 +1,6 @@
 import React from "react";
 import { Img, staticFile } from "remotion";
+import { Figure, Mood } from "./People";
 import { BG, BLUE, BLUE_RGB, H, KR, LINE, MUTE, NAVY, NAVY_RGB, SHADOW, SHADOW_SOFT, SOFT, T, VIOLET, VIOLET_RGB, W, WHITE, easeExpo, hit, mix, ramp, rnd, spring } from "../theme";
 
 /** the slow drift of the whole space: layers further back move less (parallax) */
@@ -42,14 +43,14 @@ export const pop = (f: number, at: number, from = 0.86) => { const v = spring(f,
 export const Gfx: React.FC<{ name: string; x: number; y: number; size: number; opacity?: number; transform?: string; filter?: string }> = ({ name, x, y, size, opacity = 1, transform, filter }) =>
   opacity <= 0.003 ? null : <Img src={staticFile(`graphics/${name}.svg`)} style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, opacity, transform, filter }} />;
 
-/** A person (the supplied rm.svg / customer.svg): x = middle, y = where the body ends. Breathes a little; a soft shadow under it. */
-export const Person: React.FC<{ kind: "rm" | "customer"; x: number; y: number; size: number; g: number; opacity?: number; name?: string; role?: string; scale?: number; dx?: number }> = ({ kind, x, y, size, g, opacity = 1, name, role, scale = 1, dx = 0 }) => {
+/** A person: x = middle, y = where the shoulders end. Breathes a little; a soft shadow under it. */
+export const Person: React.FC<{ kind: "rm" | "customer"; x: number; y: number; size: number; g: number; opacity?: number; name?: string; role?: string; scale?: number; dx?: number; mood?: Mood }> = ({ kind, x, y, size, g, opacity = 1, name, role, scale = 1, dx = 0, mood = "smile" }) => {
   if (opacity <= 0.003) return null;
-  const s = size * scale, bob = Math.sin(g * 0.06 + (kind === "rm" ? 0 : 2)) * 4;
+  const s = size * scale, bob = Math.sin(g * 0.06 + (kind === "rm" ? 0 : 2)) * 3;
   return (
     <div style={{ position: "absolute", left: 0, top: 0, opacity, transform: `translateX(${dx}px)` }}>
-      <div style={{ position: "absolute", left: x - s * 0.36, top: y - s * 0.075, width: s * 0.72, height: s * 0.11, borderRadius: "50%", background: `radial-gradient(ellipse, rgba(${NAVY_RGB},0.22) 0%, rgba(${NAVY_RGB},0) 70%)` }} />
-      <Img src={staticFile(`graphics/${kind}.svg`)} style={{ position: "absolute", left: x - s / 2, top: y - s * 0.94 + bob, width: s, height: s, filter: `drop-shadow(0 18px 22px rgba(${NAVY_RGB},0.16))` }} />
+      <div style={{ position: "absolute", left: x - s * 0.46, top: y - s * 0.055, width: s * 0.92, height: s * 0.11, borderRadius: "50%", background: `radial-gradient(ellipse, rgba(${NAVY_RGB},0.2) 0%, rgba(${NAVY_RGB},0) 70%)` }} />
+      <Figure who={kind} size={s} mood={mood} t={g} style={{ position: "absolute", left: x - s / 2, top: y - s + bob, filter: `drop-shadow(0 16px 20px rgba(${NAVY_RGB},0.14))` }} />
       {name ? (
         <div style={{ position: "absolute", left: x - 160, top: y + 18, width: 320, textAlign: "center" }}>
           <div style={{ display: "inline-block", padding: "9px 22px", borderRadius: 999, background: WHITE, boxShadow: SHADOW_SOFT, ...T(26, 700) }}>{name}{role ? <span style={{ marginLeft: 10, ...T(22, 500, MUTE) }}>{role}</span> : null}</div>
@@ -59,14 +60,10 @@ export const Person: React.FC<{ kind: "rm" | "customer"; x: number; y: number; s
   );
 };
 
-/** the RM seen from behind (new graphic in the same flat style) */
-export const Back: React.FC<{ x: number; y: number; size: number; opacity?: number; blur?: number }> = ({ x, y, size, opacity = 1, blur = 0 }) =>
+/** the RM seen from behind */
+export const Back: React.FC<{ x: number; y: number; size: number; opacity?: number; g?: number }> = ({ x, y, size, opacity = 1, g = 0 }) =>
   opacity <= 0.003 ? null : (
-    <svg viewBox="0 0 400 400" width={size} height={size} style={{ position: "absolute", left: x - size / 2, top: y - size * 0.94, opacity, filter: `drop-shadow(0 22px 26px rgba(${NAVY_RGB},0.2))${blur ? ` blur(${blur}px)` : ""}` }}>
-      <rect x="104" y="218" width="192" height="170" rx="65" fill={NAVY} />
-      <rect x="133" y="60" width="134" height="170" rx="65" fill="#0A2F54" />
-      <rect x="170" y="212" width="60" height="26" rx="10" fill="#E8D8CC" />
-    </svg>
+    <Figure who="rm" size={size} back t={g} style={{ position: "absolute", left: x - size / 2, top: y - size, opacity, filter: `drop-shadow(0 22px 26px rgba(${NAVY_RGB},0.2))` }} />
   );
 
 /** The AI Agent: the supplied orb, with a slow ring and a breathing light around it. */

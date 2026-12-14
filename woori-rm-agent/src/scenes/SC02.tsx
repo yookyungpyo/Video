@@ -20,7 +20,7 @@ export const C6: React.FC<CutProps> = ({ f, g }) => (
       ); })}
       <div style={{ position: "absolute", left: 36, top: 528, width: 800, height: 60, borderRadius: 14, border: `2px dashed ${LINE}`, opacity: ramp(f, 50, 60), display: "flex", alignItems: "center", justifyContent: "center", ...T(22, 600, MUTE) }}>+ 조건 추가</div>
     </Panel>
-    <Person kind="rm" x={1470} y={810} size={430} g={g} opacity={ramp(f, 0, 10)} />
+    <Person kind="rm" x={1470} y={810} size={430} g={g} opacity={ramp(f, 0, 10)} mood="worry" />
     <Bubble x={1190} y={210} w={430} text={"어디서부터\n찾아야 할까…"} f={f} at={34} tail="right" size={36} />
   </>
 );

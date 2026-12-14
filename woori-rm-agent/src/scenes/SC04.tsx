@@ -19,7 +19,7 @@ export const C14: React.FC<CutProps> = ({ f, g }) => {
   return (
     <>
       <Person kind="rm" x={500} y={810} size={430} g={g} opacity={ramp(f, 0, 10)} name="김우리 과장" />
-      <Person kind="customer" x={1420} y={810} size={430} g={g} opacity={ramp(f, 6, 16)} name="박 대표" role="(주)뉴로모션" />
+      <Person kind="customer" x={1420} y={810} size={430} g={g} opacity={ramp(f, 6, 16)} name="박 대표" role="(주)뉴로모션" mood={f > 40 ? "worry" : "neutral"} />
       <Table opacity={ramp(f, 4, 14)} />
       <Bubble x={800} y={170} w={640} text={"“설비를 늘려야 하는데,\n아직 재무가 약해서요…”"} f={f} at={pop} tail="right" size={40} />
       <div style={{ position: "absolute", left: 560, top: 420, opacity: Math.min(1, spring(f, pop + 34) * 1.8), transform: `scale(${mix(0.8, 1, Math.min(1.06, spring(f, pop + 34)))})`, display: "flex", alignItems: "center", gap: 12, padding: "10px 24px 10px 12px", borderRadius: 999, background: WHITE, boxShadow: SHADOW_SOFT, ...T(27, 700) }}>
@@ -39,7 +39,7 @@ export const C15: React.FC<CutProps> = ({ f, g }) => {
   return (
     <>
       <Person kind="rm" x={250} y={810} size={300} g={g} opacity={ramp(f, 0, 8)} />
-      <Person kind="customer" x={570} y={810} size={300} g={g} opacity={ramp(f, 0, 8)} />
+      <Person kind="customer" x={570} y={810} size={300} g={g} opacity={ramp(f, 0, 8)} mood="neutral" />
       <Chip x={410} y={196} text="고객 동의 완료" tone="white" size={25} align="center" opacity={ramp(f, 2, 10)} dot />
       <Check x={268} y={196} size={44} f={f} at={6} />
       <Chip x={410} y={262} text="상담 기록 중" tone="violet" size={25} align="center" opacity={ramp(f, h0, h0 + 8) * (0.75 + 0.25 * Math.sin(f * 0.3))} transform={`scale(${1 + 0.12 * hit(f, h0, 12)})`} dot />
@@ -238,7 +238,7 @@ export const C21: React.FC<CutProps> = ({ f, g }) => {
         <Concept x={480} y={24} />
         <div style={{ position: "absolute", right: -12, top: -12, width: 34, height: 34, borderRadius: "50%", background: VIOLET, border: `4px solid ${WHITE}`, transform: `scale(${1 + 0.3 * hit(f, pops[0] + 6, 14)})` }} />
       </Card>
-      <Person kind="customer" x={1320} y={810} size={450} g={g} opacity={ramp(f, 0, 8)} name="박 대표" />
+      <Person kind="customer" x={1320} y={810} size={450} g={g} opacity={ramp(f, 0, 8)} name="박 대표" mood={f > 40 ? "happy" : "smile"} />
       <Bubble x={880} y={190} w={560} text={"“기술력으로도\n가능하군요!”"} f={f} at={pops[1]} tail="right" size={42} />
     </>
   );

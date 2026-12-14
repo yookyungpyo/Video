@@ -14,9 +14,9 @@ export const C32: React.FC<CutProps> = ({ f, g }) => {
       {Array.from({ length: 5 }, (_, i) => i === 3 ? (
         <div key={i} style={{ position: "absolute", left: 230 + i * 160, top: 216, width: 130, height: 170, borderRadius: 14, border: `3.5px dashed ${VIOLET}`, background: `rgba(${VIOLET_RGB},${0.05 + 0.07 * hit(f % 30, 0, 30)})`, boxSizing: "border-box", opacity: ramp(f, pops[0], pops[0] + 8), transform: `scale(${1 + 0.1 * hit(f, pops[0], 14)})`, display: "flex", alignItems: "center", justifyContent: "center", ...T(27, 800, VIOLET) }}>누락</div>
       ) : <Paper key={i} x={230 + i * 160} y={216} w={130} h={170} lines={4} opacity={ramp(f, 2 + i * 3, 12 + i * 3)} accent={i % 2 ? BLUE : NAVY} />)}
-      <Person kind="rm" x={520} y={820} size={360} g={g} opacity={ramp(f, 0, 10)} />
+      <Person kind="rm" x={520} y={820} size={360} g={g} opacity={ramp(f, 0, 10)} mood="worry" />
       <div style={{ position: "absolute", left: 640, top: 470, width: 84, height: 84, borderRadius: "50%", background: NAVY, display: "flex", alignItems: "center", justifyContent: "center", ...T(52, 800, WHITE), lineHeight: 1, opacity: Math.min(1, spring(f, pops[0] + 10) * 1.8), transform: `scale(${mix(0.4, 1, Math.min(1.1, spring(f, pops[0] + 10, 0.3)))}) rotate(${Math.sin(f * 0.12) * 8}deg)` }}>?</div>
-      <Person kind="customer" x={1440} y={820} size={400} g={g} opacity={ramp(f, 4, 14)} />
+      <Person kind="customer" x={1440} y={820} size={400} g={g} opacity={ramp(f, 4, 14)} mood="worry" />
       <Bubble x={1030} y={220} w={590} text={"“서류 때문에\n다시 방문해야 하나요?”"} f={f} at={pops[1]} tail="right" size={38} />
     </>
   );
@@ -52,7 +52,7 @@ export const C34: React.FC<CutProps> = ({ f, g }) => {
         <Concept x={470} y={22} />
       </Card>
       <Check x={330} y={455} size={120} f={f} at={h0} />
-      <Person kind="customer" x={1340} y={810} size={450} g={g} opacity={ramp(f, 0, 8)} name="박 대표" />
+      <Person kind="customer" x={1340} y={810} size={450} g={g} opacity={ramp(f, 0, 8)} name="박 대표" mood="happy" />
       <Bubble x={900} y={190} w={560} text={"“한 번에 끝났네요!”"} f={f} at={pop} tail="right" size={44} />
     </>
   );

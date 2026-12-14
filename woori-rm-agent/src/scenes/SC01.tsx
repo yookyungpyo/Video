@@ -50,7 +50,7 @@ export const C2: React.FC<CutProps> = ({ f, g }) => {
         );
       })}
       {Array.from({ length: 6 }, (_, i) => { const t = ((f + i * 23) % 120) / 120, x = 780 + rnd(i + 3) * 900 + t * 140, y = 760 - t * 520 - rnd(i) * 60; return <Gfx key={i} name="document" x={x} y={y} size={84 + rnd(i + 5) * 40} opacity={ramp(f, 30, 44) * Math.sin(Math.PI * t) * 0.85} transform={`rotate(${(rnd(i) - 0.5) * 50 + t * 80}deg)`} />; })}
-      <Person kind="rm" x={470} y={810} size={450} g={g} opacity={ramp(f, 0, 8)} />
+      <Person kind="rm" x={470} y={810} size={450} g={g} opacity={ramp(f, 0, 8)} mood={f > 40 ? "worry" : "neutral"} />
     </>
   );
 };
@@ -84,9 +84,9 @@ export const C4: React.FC<CutProps> = ({ f, g }) => (
   <>
     <Clock x={1560} y={300} size={210} turn={f / 22} opacity={ramp(f, 10, 20)} />
     {[0, 1, 2].map((i) => <div key={i} style={{ position: "absolute", left: 1560 - 150 - i * 34, top: 300 - 150 - i * 34, width: 300 + i * 68, height: 300 + i * 68, borderRadius: "50%", border: `2px solid rgba(${NAVY_RGB},${0.1 - i * 0.025})`, opacity: ramp(f, 14 + i * 5, 26 + i * 5), transform: `scale(${1 + 0.03 * Math.sin(f * 0.1 - i)})` }} />)}
-    <Person kind="customer" x={1180} y={800} size={420} g={g} opacity={ramp(f, 2, 12)} name="박 대표" />
+    <Person kind="customer" x={1180} y={800} size={420} g={g} opacity={ramp(f, 2, 12)} name="박 대표" mood="worry" />
     <Bubble x={760} y={250} w={470} text={"“아직 검토 중인가요?”"} f={f} at={24} tail="right" size={38} />
-    <Back x={470} y={890} size={600} opacity={ramp(f, 0, 10)} />
+    <Back x={470} y={890} size={600} opacity={ramp(f, 0, 10)} g={g} />
   </>
 );
 

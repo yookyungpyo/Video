@@ -11,7 +11,7 @@ export const C26: React.FC<CutProps> = ({ f, g }) => {
   return (
     <>
       <Person kind="rm" x={500} y={810} size={430} g={g} opacity={ramp(f, 0, 10)} name="김우리 과장" />
-      <Person kind="customer" x={1420} y={810} size={430} g={g} opacity={ramp(f, 0, 10)} name="박 대표" />
+      <Person kind="customer" x={1420} y={810} size={430} g={g} opacity={ramp(f, 0, 10)} name="박 대표" mood="neutral" />
       <div style={{ position: "absolute", left: 640, top: 700, width: 640, height: 34, borderRadius: 17, background: WHITE, boxShadow: SHADOW, opacity: ramp(f, 0, 10) }} />
       <div style={{ position: "absolute", left: 930, top: 734, width: 60, height: 80, background: `linear-gradient(180deg, #DCE9F4, ${SOFT})`, opacity: ramp(f, 0, 10) }} />
       <Bubble x={900} y={150} w={640} text={"“금리를 조금 더\n조정할 수 있을까요?”"} f={f} at={pops[0]} tail="right" size={40} />
@@ -29,7 +29,7 @@ export const C27: React.FC<CutProps> = ({ f, g }) => {
       <Before f={f} />
       <div style={{ position: "absolute", left: 170, top: 300, width: 480, height: 560, borderRadius: 36, background: "rgba(255,255,255,0.5)", border: `2px dashed ${LINE}`, opacity: ramp(f, 2, 12) }}><div style={{ position: "absolute", left: 28, top: 20, ...T(24, 700, MUTE) }}>영업점</div></div>
       <div style={{ position: "absolute", left: 860, top: 240, width: 880, height: 620, borderRadius: 36, background: "rgba(255,255,255,0.5)", border: `2px dashed ${LINE}`, opacity: ramp(f, 6, 16) }}><div style={{ position: "absolute", left: 28, top: 20, ...T(24, 700, MUTE) }}>본부</div></div>
-      <Person kind="rm" x={410} y={810} size={340} g={g} opacity={ramp(f, 0, 10)} />
+      <Person kind="rm" x={410} y={810} size={340} g={g} opacity={ramp(f, 0, 10)} mood="worry" />
       <Avatar x={B[0] + 90} y={B[1]} size={170} label="금리 담당자" opacity={ramp(f, 8, 18)} />
       <Avatar x={Cc[0] + 90} y={Cc[1]} size={170} label="본부 심사역" opacity={ramp(f, 12, 22)} tone={NAVY} />
       {legs.map(([a, b], i) => { const t = ramp(f, pops[i], pops[i] + 28, easeInOut), x = mix(a[0], b[0], t), y = mix(a[1], b[1], t) - Math.sin(Math.PI * t) * 60; return (
@@ -133,7 +133,7 @@ export const C31: React.FC<CutProps> = ({ f, g }) => {
   const pops = K(31, "pop"), v = spring(f, pops[3]), X = [330, 620, 910];
   return (
     <>
-      <Person kind="rm" x={X[0]} y={560} size={230} g={g} opacity={ramp(f, 0, 8)} />
+      <Person kind="rm" x={X[0]} y={560} size={230} g={g} opacity={ramp(f, 0, 8)} mood="happy" />
       <div style={{ position: "absolute", left: X[0] - 170, top: 574, width: 340, textAlign: "center", ...T(25, 700), opacity: ramp(f, 0, 8) }}>RM</div>
       <Avatar x={X[1]} y={450} size={170} label="금리 담당자" opacity={ramp(f, 2, 10)} />
       <Avatar x={X[2]} y={450} size={170} label="본부 심사역" opacity={ramp(f, 4, 12)} tone={NAVY} />
@@ -147,7 +147,7 @@ export const C31: React.FC<CutProps> = ({ f, g }) => {
         <Bars x={34} y={146} w={410} n={3} gap={26} f={f} at={pops[3] + 6} />
         <div style={{ position: "absolute", left: 34, top: 244, display: "flex", alignItems: "center", gap: 12, ...T(26, 700, VIOLET), opacity: ramp(f, pops[3] + 20, pops[3] + 30) }}><svg width={30} height={30} viewBox="0 0 30 30"><path d="M15 3 C9 3 6 8 6 13 V19 L3 23 H27 L24 19 V13 C24 8 21 3 15 3Z" fill={VIOLET} /><circle cx="15" cy="26" r="3" fill={VIOLET} /></svg>고객에게 바로 안내</div>
       </Card>
-      <Person kind="customer" x={1560} y={850} size={250} g={g} opacity={ramp(f, pops[3] + 16, pops[3] + 26)} />
+      <Person kind="customer" x={1560} y={850} size={250} g={g} opacity={ramp(f, pops[3] + 16, pops[3] + 26)} mood="happy" />
     </>
   );
 };

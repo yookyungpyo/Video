@@ -4,47 +4,47 @@ longest stretch without any movement: 13 frames (from frame 5243) — the backdr
 stretches of 15 frames or more without movement: none
 
 cut points (mean change of the picture at the cut, 0–255; a match cut is small, a transition is spread over ~10 frames):
-  → cut  2 at frame  120: change at the cut  0.15, over the 10 frames around it  1.25
-  → cut  3 at frame  240: change at the cut  0.19, over the 10 frames around it  0.96
-  → cut  4 at frame  390: change at the cut  0.33, over the 10 frames around it  1.44
-  → cut  5 at frame  480: change at the cut  0.10, over the 10 frames around it  1.02
-  → cut  6 at frame  600: change at the cut  0.06, over the 10 frames around it  1.54
-  → cut  7 at frame  690: change at the cut  0.02, over the 10 frames around it  1.29
+  → cut  2 at frame  120: change at the cut  0.03, over the 10 frames around it  1.48
+  → cut  3 at frame  240: change at the cut  0.19, over the 10 frames around it  1.03
+  → cut  4 at frame  390: change at the cut  0.33, over the 10 frames around it  1.50
+  → cut  5 at frame  480: change at the cut  0.10, over the 10 frames around it  1.15
+  → cut  6 at frame  600: change at the cut  0.06, over the 10 frames around it  1.57
+  → cut  7 at frame  690: change at the cut  0.14, over the 10 frames around it  1.39
   → cut  8 at frame  840: change at the cut  0.08, over the 10 frames around it  0.67
   → cut  9 at frame  990: change at the cut  2.53, over the 10 frames around it  1.54
-  → cut 10 at frame 1110: change at the cut  0.38, over the 10 frames around it  1.79
+  → cut 10 at frame 1110: change at the cut  0.38, over the 10 frames around it  1.82
   → cut 11 at frame 1260: change at the cut  0.04, over the 10 frames around it  1.30
-  → cut 12 at frame 1410: change at the cut  0.31, over the 10 frames around it  1.88
+  → cut 12 at frame 1410: change at the cut  0.30, over the 10 frames around it  1.88
   → cut 13 at frame 1710: change at the cut  0.01, over the 10 frames around it  1.53
-  → cut 14 at frame 1890: change at the cut  0.31, over the 10 frames around it  2.51
-  → cut 15 at frame 2070: change at the cut  0.02, over the 10 frames around it  1.00
-  → cut 16 at frame 2250: change at the cut  0.28, over the 10 frames around it  2.04
-  → cut 17 at frame 2400: change at the cut  0.01, over the 10 frames around it  1.80
+  → cut 14 at frame 1890: change at the cut  0.30, over the 10 frames around it  2.54
+  → cut 15 at frame 2070: change at the cut  0.14, over the 10 frames around it  1.11
+  → cut 16 at frame 2250: change at the cut  0.23, over the 10 frames around it  2.17
+  → cut 17 at frame 2400: change at the cut  0.12, over the 10 frames around it  1.90
   → cut 18 at frame 2580: change at the cut  0.21, over the 10 frames around it  1.08
   → cut 19 at frame 2820: change at the cut  1.42, over the 10 frames around it  1.05
   → cut 20 at frame 3030: change at the cut  0.05, over the 10 frames around it  2.09
-  → cut 21 at frame 3180: change at the cut  0.02, over the 10 frames around it  2.16
-  → cut 22 at frame 3270: change at the cut  0.28, over the 10 frames around it  2.73
+  → cut 21 at frame 3180: change at the cut  0.01, over the 10 frames around it  2.20
+  → cut 22 at frame 3270: change at the cut  0.28, over the 10 frames around it  2.83
   → cut 23 at frame 3510: change at the cut  0.01, over the 10 frames around it  2.35
   → cut 24 at frame 3690: change at the cut  0.49, over the 10 frames around it  1.11
   → cut 25 at frame 3840: change at the cut  0.23, over the 10 frames around it  2.86
-  → cut 26 at frame 4020: change at the cut  0.76, over the 10 frames around it  2.93
-  → cut 27 at frame 4200: change at the cut  0.02, over the 10 frames around it  1.51
-  → cut 28 at frame 4380: change at the cut  0.07, over the 10 frames around it  1.54
+  → cut 26 at frame 4020: change at the cut  0.77, over the 10 frames around it  2.95
+  → cut 27 at frame 4200: change at the cut  0.15, over the 10 frames around it  1.61
+  → cut 28 at frame 4380: change at the cut  0.07, over the 10 frames around it  1.61
   → cut 29 at frame 4560: change at the cut  0.19, over the 10 frames around it  1.94
-  → cut 30 at frame 4740: change at the cut  0.06, over the 10 frames around it  1.04
-  → cut 31 at frame 4950: change at the cut  0.09, over the 10 frames around it  1.59
-  → cut 32 at frame 5100: change at the cut  0.31, over the 10 frames around it  2.31
-  → cut 33 at frame 5220: change at the cut  0.12, over the 10 frames around it  1.81
-  → cut 34 at frame 5430: change at the cut  0.24, over the 10 frames around it  2.64
-  → cut 35 at frame 5490: change at the cut  0.02, over the 10 frames around it  0.72
+  → cut 30 at frame 4740: change at the cut  0.06, over the 10 frames around it  1.05
+  → cut 31 at frame 4950: change at the cut  0.09, over the 10 frames around it  1.67
+  → cut 32 at frame 5100: change at the cut  0.32, over the 10 frames around it  2.37
+  → cut 33 at frame 5220: change at the cut  0.33, over the 10 frames around it  2.00
+  → cut 34 at frame 5430: change at the cut  0.24, over the 10 frames around it  2.66
+  → cut 35 at frame 5490: change at the cut  0.03, over the 10 frames around it  0.79
   → cut 36 at frame 5580: change at the cut  0.36, over the 10 frames around it  2.39
   → cut 37 at frame 5700: change at the cut  2.00, over the 10 frames around it  0.46
   → cut 38 at frame 5850: change at the cut  0.13, over the 10 frames around it  1.26
   → cut 39 at frame 6120: change at the cut  0.16, over the 10 frames around it  1.94
-  → cut 40 at frame 6240: change at the cut  0.43, over the 10 frames around it  1.05
-  → cut 41 at frame 6360: change at the cut  0.02, over the 10 frames around it  1.35
-  → cut 42 at frame 6480: change at the cut  0.02, over the 10 frames around it  0.82
+  → cut 40 at frame 6240: change at the cut  0.42, over the 10 frames around it  1.03
+  → cut 41 at frame 6360: change at the cut  0.02, over the 10 frames around it  1.43
+  → cut 42 at frame 6480: change at the cut  0.02, over the 10 frames around it  0.93
 
 fidelity of the original screens (inside the frame, corners excluded):
   frame 1288 · B-07: 76 % of the picture is flat colour → mean difference 0.42, 99 % within 4.3 (of 255, after H.264)

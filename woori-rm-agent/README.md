@@ -37,6 +37,7 @@ src/theme.ts             신규 제작 영역의 디자인 시스템 (#F0F7FC 70
 src/components/Ui.tsx    원본 화면 표시: 프레임, 카메라(이미지 픽셀 좌표), 강조 박스, 타이핑 마스크,
                          모달 전환, 고정 헤더, 화면 밖 설명 라벨, 커서
 src/components/Space.tsx 공간 배경(패럴랙스), 인물, AI 오브, 카드, 연결선 등 신규 그래픽
+src/components/People.tsx 인물 캐릭터(김우리 과장, 박 대표, 본부 담당자): 새로 그린 SVG, 표정·눈 깜빡임
 src/components/Kit.tsx   개념 화면 패널("개념 이미지" 표기 포함), 버튼, 서류, 체크 등
 src/components/Chrome.tsx 6단계 절차 바(SC01 끝부터), 하단 자막
 src/scenes/SC01…SC09.tsx 42컷 (컷 번호 = 컴포넌트 이름 C1…C42)
