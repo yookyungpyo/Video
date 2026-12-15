@@ -1,0 +1,9 @@
+node_modules/
+output/
+.remotion/
+__pycache__/
+# made by scripts/split_storyboard.py and scripts/make_layers.py from storyboard.png
+public/scenes/
+public/layers/
+# render
+right_brain_final.mp4

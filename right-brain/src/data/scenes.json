@@ -1,0 +1,159 @@
+{
+ "storyboard": "storyboard.png",
+ "up": 3,
+ "scenes": [
+  {
+   "n": 1,
+   "file": "scenes/scene_01.png",
+   "srcW": 548,
+   "srcH": 305,
+   "aspect": 1.7967,
+   "top": [
+    210,
+    209,
+    200
+   ],
+   "bottom": [
+    204,
+    198,
+    191
+   ]
+  },
+  {
+   "n": 2,
+   "file": "scenes/scene_02.png",
+   "srcW": 548,
+   "srcH": 305,
+   "aspect": 1.7967,
+   "top": [
+    217,
+    215,
+    214
+   ],
+   "bottom": [
+    200,
+    193,
+    183
+   ]
+  },
+  {
+   "n": 3,
+   "file": "scenes/scene_03.png",
+   "srcW": 549,
+   "srcH": 305,
+   "aspect": 1.8,
+   "top": [
+    208,
+    207,
+    203
+   ],
+   "bottom": [
+    180,
+    194,
+    156
+   ]
+  },
+  {
+   "n": 4,
+   "file": "scenes/scene_04.png",
+   "srcW": 548,
+   "srcH": 304,
+   "aspect": 1.8026,
+   "top": [
+    231,
+    228,
+    226
+   ],
+   "bottom": [
+    223,
+    212,
+    207
+   ]
+  },
+  {
+   "n": 5,
+   "file": "scenes/scene_05.png",
+   "srcW": 548,
+   "srcH": 304,
+   "aspect": 1.8026,
+   "top": [
+    169,
+    177,
+    164
+   ],
+   "bottom": [
+    170,
+    182,
+    163
+   ]
+  },
+  {
+   "n": 6,
+   "file": "scenes/scene_06.png",
+   "srcW": 549,
+   "srcH": 304,
+   "aspect": 1.8059,
+   "top": [
+    224,
+    220,
+    207
+   ],
+   "bottom": [
+    217,
+    209,
+    201
+   ]
+  },
+  {
+   "n": 7,
+   "file": "scenes/scene_07.png",
+   "srcW": 548,
+   "srcH": 305,
+   "aspect": 1.7967,
+   "top": [
+    199,
+    199,
+    184
+   ],
+   "bottom": [
+    198,
+    186,
+    166
+   ]
+  },
+  {
+   "n": 8,
+   "file": "scenes/scene_08.png",
+   "srcW": 548,
+   "srcH": 305,
+   "aspect": 1.7967,
+   "top": [
+    198,
+    212,
+    230
+   ],
+   "bottom": [
+    158,
+    157,
+    87
+   ]
+  },
+  {
+   "n": 9,
+   "file": "scenes/scene_09.png",
+   "srcW": 549,
+   "srcH": 305,
+   "aspect": 1.8,
+   "top": [
+    230,
+    226,
+    213
+   ],
+   "bottom": [
+    248,
+    243,
+    235
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "9": {
+  "plate": "layers/plate_09.png",
+  "seesaw": "layers/seesaw_09.png",
+  "fulcrum": "layers/fulcrum_09.png",
+  "pivot": [
+   0.525,
+   0.726
+  ],
+  "tilt": 7.84
+ }
+}
