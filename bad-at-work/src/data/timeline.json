@@ -1,0 +1,31 @@
+{
+ "_": "The timeline of the film. Frames at 30 fps; the music runs at 120 BPM, so one beat = 15 frames and every scene starts on a beat. from / to = the scene on screen; cues = the frames things happen at (read by the film and by scripts/build_audio.py, so picture and sound cannot drift apart). caps = the text of the scene in blocks: block 0 is the headline, the others are the explanation; from / to on screen, size (px), lines with the frame they come in ({…} = key word in red; dim = grey).",
+ "fps": 30, "bpm": 120, "beat": 15, "totalFrames": 1470,
+ "scenes": [
+  {"n": 1, "title": "HOOK", "from": 0, "to": 90, "cues": {"slash": 0, "title": 12, "five": 40, "line2": 54},
+   "caps": [{"from": 0, "to": 90, "size": 92, "lines": [{"text": "일 못하는 사람들의", "at": 12}, {"text": "특징 {5가지}", "at": 54, "size": 140}]}]},
+  {"n": 2, "num": "01", "title": "바쁜 척", "from": 90, "to": 300, "cues": {"num": 96, "key": 112, "whip": 168, "freeze": 266},
+   "caps": [{"from": 96, "to": 170, "size": 88, "lines": [{"text": "자신이 얼마나 {바쁜지}", "at": 104}, {"text": "{티 내고} 다닌다.", "at": 126}]},
+            {"from": 172, "to": 300, "size": 60, "lines": [{"text": "성과보다 자신이 얼마나", "at": 176}, {"text": "많은 일을 하고 있는지", "at": 202}, {"text": "{인정}받으려 한다.", "at": 228}]}]},
+  {"n": 3, "num": "02", "title": "안 되는 이유", "from": 300, "to": 510, "cues": {"num": 306, "key": 334, "x": 322, "xStep": 13, "how": 382, "why": 436, "cover": 490},
+   "caps": [{"from": 306, "to": 380, "size": 88, "lines": [{"text": "{안 되는 이유}를", "at": 314}, {"text": "찾는 데 능숙하다.", "at": 336}]},
+            {"from": 382, "to": 434, "size": 60, "lines": [{"text": "어떻게 하면 될까를", "at": 384, "size": 78}, {"text": "고민하기보다", "at": 404, "dim": true}]},
+            {"from": 436, "to": 510, "size": 60, "lines": [{"text": "{왜 안 되는지}를", "at": 438, "size": 86}, {"text": "설명하는 데 시간을 쓴다.", "at": 460}]}]},
+  {"n": 4, "num": "03", "title": "목적 없는 실행", "from": 510, "to": 720, "cues": {"num": 516, "key": 546, "gone": 572, "dolly": 556, "dollyEnd": 700},
+   "caps": [{"from": 516, "to": 598, "size": 88, "lines": [{"text": "일의 목적보다", "at": 524}, {"text": "{시킨 일}에 집중한다.", "at": 546}]},
+            {"from": 600, "to": 638, "size": 64, "lines": [{"text": "왜 하는지", "at": 602}, {"text": "고민하지 않는다.", "at": 614}]},
+            {"from": 640, "to": 720, "size": 60, "lines": [{"text": "시키는 일을 했으니", "at": 642}, {"text": "자신의 {역할은 끝났다}고", "at": 664}, {"text": "생각한다.", "at": 688}]}]},
+  {"n": 5, "num": "04", "title": "복잡하게 만들기", "from": 720, "to": 930, "cues": {"num": 726, "key": 756, "grow": 734, "collapse": 906},
+   "caps": [{"from": 726, "to": 798, "size": 88, "lines": [{"text": "스스로 일을", "at": 734}, {"text": "{복잡하게} 만든다.", "at": 756}]},
+            {"from": 800, "to": 854, "size": 58, "lines": [{"text": "간단하게 해결할 수 있는 일도", "at": 802}, {"text": "복잡하게 만들고,", "at": 826}]},
+            {"from": 856, "to": 930, "size": 60, "lines": [{"text": "그것을 자신의 {전문성}이라고", "at": 858}, {"text": "{착각}한다.", "at": 882, "size": 84}]}]},
+  {"n": 6, "num": "05", "title": "책임 회피", "from": 930, "to": 1140, "cues": {"num": 936, "key": 964, "fingers": [948, 962, 976, 990], "cut": 1124},
+   "caps": [{"from": 936, "to": 1022, "size": 84, "lines": [{"text": "문제가 생기면", "at": 944}, {"text": "자신의 {책임}부터", "at": 962}, {"text": "피한다.", "at": 984}]},
+            {"from": 1024, "to": 1056, "size": 62, "lines": [{"text": "문제를 해결하는 것보다", "at": 1026}]},
+            {"from": 1058, "to": 1140, "size": 60, "lines": [{"text": "자신에게 {책임이 없다}는 것을", "at": 1060}, {"text": "증명하는 데 집중한다.", "at": 1086}]}]},
+  {"n": 7, "title": "CONTRAST", "from": 1140, "to": 1320, "cues": {"in": 1140},
+   "caps": [{"from": 1140, "to": 1320, "size": 62, "lines": [{"text": "일을 잘하는 사람은", "at": 1160}, {"text": "자신이 얼마나 열심히 일했는지", "at": 1204}, {"text": "설명하지 않는다.", "at": 1252}]}]},
+  {"n": 8, "title": "ENDING", "from": 1320, "to": 1470, "cues": {"black": 1320, "result": 1335, "bars": 1350, "barStep": 8, "arrow": 1392, "last": 1410},
+   "caps": [{"from": 1335, "to": 1470, "size": 230, "lines": [{"text": "{결과로}", "at": 1335}, {"text": "자신을 설명한다.", "at": 1410, "size": 100}]}]}
+ ]
+}
