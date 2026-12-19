@@ -1,0 +1,11 @@
+{
+ "5": {
+  "plate": "layers/plate_05.png",
+  "ring": "layers/ring_05.png",
+  "front": "layers/front_05.png",
+  "pivot": [
+   0.765,
+   0.21499999999999997
+  ]
+ }
+}

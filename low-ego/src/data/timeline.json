@@ -1,0 +1,31 @@
+{
+ "_": "The timeline of the film. Frames at 30 fps; the music runs at 120 BPM (one beat = 15 frames) and every scene starts on a beat. from / to = the scene on screen. caps = its caption blocks: from / to on screen, size (px), lines ({…} = key word on a lime marker). own = the scene draws that text itself. Every word appears when the narrator says it — see voice.json (generated). voice = the narration: which take, and the frame each spoken unit starts (a unit = that many words of the take, cut out between two silences — never sped up). Read by the film (src/) and by scripts/build_audio.py.",
+ "fps": 30, "bpm": 120, "beat": 15, "totalFrames": 1260,
+ "scenes": [
+  {"n": 1, "title": "내가 틀릴 수도 있어", "from": 0, "to": 75,
+   "caps": [{"own": true, "from": 0, "to": 75, "size": 112, "lines": [{"text": "내가"}, {"text": "{틀릴 수도} 있어."}]}]},
+  {"n": 2, "title": "왕관", "from": 75, "to": 255,
+   "caps": [{"from": 75, "to": 163, "size": 76, "lines": [{"text": "내 경험이 항상"}, {"text": "{정답}은 아니고,"}]},
+            {"from": 163, "to": 255, "size": 76, "lines": [{"text": "내 판단이 항상"}, {"text": "{옳은 것}도 아니야."}]}]},
+  {"n": 3, "title": "부서지는 왕관", "from": 255, "to": 390,
+   "caps": [{"from": 255, "to": 314, "size": 76, "lines": [{"text": "나보다 경험이"}, {"text": "적은 사람이"}]},
+            {"from": 314, "to": 390, "size": 76, "lines": [{"text": "나보다 {좋은 생각}을"}, {"text": "할 수도 있어."}]}]},
+  {"n": 4, "title": "대화", "from": 390, "to": 540,
+   "caps": [{"from": 390, "to": 456, "size": 76, "lines": [{"text": "상대방의 의견을"}, {"text": "받아들인다고"}]},
+            {"from": 456, "to": 540, "size": 76, "lines": [{"text": "내 {가치}가"}, {"text": "낮아지는 건 아니야."}]}]},
+  {"n": 5, "title": "성장은 멈춘다", "from": 540, "to": 705,
+   "caps": [{"from": 540, "to": 636, "size": 72, "lines": [{"text": "자존심 때문에 틀린 것을"}, {"text": "{고집}하는 순간,"}]},
+            {"own": true, "from": 636, "to": 705, "size": 88, "lines": [{"text": "성장은 {멈추기} 시작해."}]}]},
+  {"n": 6, "title": "퍼즐", "from": 705, "to": 915,
+   "caps": [{"from": 705, "to": 807, "size": 76, "lines": [{"text": "{자신감}은 갖되,"}, {"text": "{확신}은 경계하자."}]},
+            {"from": 807, "to": 915, "size": 72, "lines": [{"text": "내가 틀렸다면"}, {"text": "기꺼이 {생각을 바꾸자}."}]}]},
+  {"n": 7, "title": "LOW EGO. HIGH GROWTH.", "from": 915, "to": 1050,
+   "caps": [{"own": true, "from": 915, "to": 1050, "size": 104, "lines": [{"text": "LOW EGO."}, {"text": "HIGH GROWTH."}]}]},
+  {"n": 8, "title": "성장", "from": 1050, "to": 1260, "card": 1200,
+   "caps": [{"from": 1050, "to": 1104, "size": 76, "lines": [{"text": "자존심을"}, {"text": "지키는 것보다"}]},
+            {"from": 1104, "to": 1198, "size": 72, "lines": [{"text": "나 자신을 {성장}시키는"}, {"text": "것이 더 중요하니까."}]}]}
+ ],
+ "voice": {"take": "a", "name": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)",
+  "units": [{"scene": 1, "at": 6, "words": 4}, {"scene": 2, "at": 82, "words": 5}, {"scene": 2, "at": 166, "words": 6}, {"scene": 3, "at": 261, "words": 10}, {"scene": 4, "at": 398, "words": 8},
+            {"scene": 5, "at": 546, "words": 6}, {"scene": 5, "at": 640, "words": 3}, {"scene": 6, "at": 711, "words": 4}, {"scene": 6, "at": 810, "words": 5}, {"scene": 7, "at": 930, "words": 4}, {"scene": 8, "at": 1058, "words": 9}]}
+}
