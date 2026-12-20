@@ -108,7 +108,7 @@ $("subText").textContent = C.hint;
 $("tsub").textContent = C.titleSub;
 
 /* ---------------- QR ---------------- */
-const joinUrl = params.get("join") || (new URL("./", location.href).href + (session !== "main" ? "?s=" + session : ""));
+const joinUrl = params.get("join") || (new URL("index.html", location.href).href + (session !== "main" ? "?s=" + session : ""));
 (function drawQR() {
   const qr = qrcode(0, "M"); qr.addData(joinUrl); qr.make();
   const n = qr.getModuleCount(), margin = 2, px = Math.max(4, Math.floor((window.innerHeight * 0.34) / (n + margin * 2)));
