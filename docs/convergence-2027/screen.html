@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 REDESIGN · 스크린</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root { --bg:#060b1f; --cyan:#4ee6ff; --violet:#9b6bff; --ink:#eaf2ff; --mute:#8b97b8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); cursor:default;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  canvas { position:fixed; inset:0; width:100vw; height:100vh; display:block; }
+  .layer { position:fixed; pointer-events:none; transition:all 900ms cubic-bezier(.7,0,.2,1); }
+
+  #head { left:0; right:0; top:5.5vh; text-align:center; }
+  #head .kicker { font-size:1.6vh; letter-spacing:.5em; color:var(--cyan); font-weight:700; }
+  #head .q { font-size:5.4vh; font-weight:800; letter-spacing:-.02em; margin-top:1.2vh; text-shadow:0 0 30px rgba(78,230,255,.25); }
+  #head .sub { font-size:2.1vh; color:var(--mute); margin-top:.8vh; font-weight:500; }
+
+  #qr { display:flex; flex-direction:column; align-items:center; gap:1.2vh; padding:1.6vh; border-radius:2vh;
+        background:rgba(10,18,48,.72); border:1px solid rgba(78,230,255,.35); box-shadow:0 0 60px rgba(78,230,255,.12); }
+  #qr canvas { position:static; width:auto; height:auto; border-radius:1vh; background:#fff; }
+  #qr .url { font-size:1.5vh; color:var(--mute); max-width:40vh; text-align:center; word-break:break-all; }
+  #qr .cta { font-size:2vh; font-weight:800; color:var(--ink); }
+  body.qr-big #qr { left:50%; top:56%; transform:translate(-50%,-50%) scale(1); }
+  body:not(.qr-big) #qr { left:3vh; bottom:3vh; transform:scale(.52); transform-origin:left bottom; }
+
+  #stat { right:3.5vh; bottom:3vh; text-align:right; font-size:2vh; color:var(--mute); font-weight:600; }
+  #stat b { color:var(--ink); font-size:3.4vh; font-weight:800; }
+  #dot { display:inline-block; width:1vh; height:1vh; border-radius:50%; background:#3a4566; margin-right:.6vh; vertical-align:middle; }
+  #dot.ok { background:#3dffa8; box-shadow:0 0 10px #3dffa8; } #dot.bad { background:#ff5a6e; box-shadow:0 0 10px #ff5a6e; }
+
+  #count { left:50%; top:50%; transform:translate(-50%,-50%); font-size:30vh; font-weight:900; opacity:0;
+           color:#fff; text-shadow:0 0 60px var(--cyan), 0 0 120px var(--violet); transition:none; }
+  #count.pop { animation:pop 1000ms ease-out forwards; }
+  @keyframes pop { 0%{opacity:0; transform:translate(-50%,-50%) scale(1.6);} 15%{opacity:1; transform:translate(-50%,-50%) scale(1);} 80%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-50%) scale(.85);} }
+
+  #tsub { left:0; right:0; top:71vh; text-align:center; font-size:3.4vh; font-weight:600; opacity:0; letter-spacing:.02em; color:#cfe0ff; }
+  #tsub.on { opacity:1; transition:opacity 1600ms ease; }
+
+  #flash { inset:0; background:#fff; opacity:0; transition:none; }
+  #flash.go { animation:flash 900ms ease-out forwards; }
+  @keyframes flash { 0%{opacity:.95;} 100%{opacity:0;} }
+
+  #start { inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2vh;
+           background:rgba(6,11,31,.88); pointer-events:auto; cursor:pointer; z-index:5; }
+  #start .big { font-size:4vh; font-weight:800; } #start .small { color:var(--mute); font-size:2vh; }
+
+  #help { right:3vh; top:3vh; padding:2vh 2.4vh; border-radius:1.5vh; background:rgba(10,18,48,.9); border:1px solid rgba(255,255,255,.15);
+          font-size:1.7vh; line-height:1.9; color:#cdd7f2; opacity:0; z-index:4; }
+  #help.on { opacity:1; }
+  #help kbd { display:inline-block; min-width:3.2vh; text-align:center; padding:0 .6vh; border-radius:.5vh; background:#1c2650; color:#fff; font-family:inherit; font-weight:700; margin-right:.8vh; }
+  #toast { left:50%; bottom:4vh; transform:translateX(-50%); padding:1vh 2vh; border-radius:1vh; background:rgba(0,0,0,.6); font-size:1.8vh; opacity:0; z-index:4; }
+  #toast.on { opacity:1; transition:opacity 200ms; }
+
+  body.phase-top5 #head, body.phase-converge #head, body.phase-title #head,
+  body.phase-converge #qr, body.phase-title #qr,
+  body.phase-converge #stat, body.phase-title #stat { opacity:0; }
+</style>
+</head>
+<body class="qr-big phase-intro">
+<canvas id="cv"></canvas>
+
+<div id="head" class="layer">
+  <div class="kicker">CONVERGENCE · 2027</div>
+  <div class="q" id="qText"></div>
+  <div class="sub" id="subText"></div>
+</div>
+
+<div id="qr" class="layer">
+  <div class="cta">📱 카메라로 스캔하세요</div>
+  <canvas id="qrc"></canvas>
+  <div class="url" id="qrUrl"></div>
+</div>
+
+<div id="stat" class="layer"><span id="dot"></span>참여 <b id="nPeople">0</b>명 · 단어 <b id="nWords">0</b>개</div>
+<div id="count" class="layer"></div>
+<div id="tsub" class="layer"></div>
+<div id="flash" class="layer"></div>
+<div id="toast" class="layer"></div>
+<div id="help" class="layer">
+  <div><kbd>Space</kbd>다음 단계 (QR 크게 → 수집 → TOP 5 → 수렴 → 타이틀)</div>
+  <div><kbd>←</kbd>이전 단계</div>
+  <div><kbd>Q</kbd>QR 크게/작게</div>
+  <div><kbd>F</kbd>전체화면 · <kbd>M</kbd>소리 끄기/켜기</div>
+  <div><kbd>클릭</kbd>부적절한 단어 숨기기 · <kbd>Z</kbd>숨기기 취소</div>
+  <div><kbd>D</kbd>연습용 단어 1개 · <kbd>⇧D</kbd>20개</div>
+  <div><kbd>R</kbd>두 번: 화면 초기화(리허설 단어 지우기)</div>
+  <div><kbd>H</kbd>이 도움말 열기/닫기</div>
+</div>
+<div id="start" class="layer">
+  <div class="big">클릭하거나 아무 키나 눌러 시작</div>
+  <div class="small">소리를 켜기 위해 한 번 눌러야 합니다 · <b>H</b> 도움말</div>
+</div>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(() => {
+"use strict";
+const C = window.CVG_CONFIG, U = window.CVG, session = U.session();
+const params = new URLSearchParams(location.search);
+const DEMO = params.get("demo") === "1";
+const $ = (id) => document.getElementById(id);
+$("qText").textContent = C.question;
+$("subText").textContent = C.hint;
+$("tsub").textContent = C.titleSub;
+
+/* ---------------- QR ---------------- */
+const joinUrl = params.get("join") || (new URL("./", location.href).href + (session !== "main" ? "?s=" + session : ""));
+(function drawQR() {
+  const qr = qrcode(0, "M"); qr.addData(joinUrl); qr.make();
+  const n = qr.getModuleCount(), margin = 2, px = Math.max(4, Math.floor((window.innerHeight * 0.34) / (n + margin * 2)));
+  const c = $("qrc"), s = (n + margin * 2) * px; c.width = s; c.height = s;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, s, s); x.fillStyle = "#060b1f";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) x.fillRect((k + margin) * px, (r + margin) * px, px, px);
+  $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
+})();
+
+/* ---------------- Canvas ---------------- */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, S = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight; S = H / 1080;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (phase === "title") buildTitle(false);
+}
+window.addEventListener("resize", resize);
+
+const FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+const PALETTE = ["#4ee6ff", "#9b6bff", "#eaf2ff", "#6fffd2", "#7fa8ff", "#c79bff"];
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) | 0; return Math.abs(h); };
+
+/* stars */
+const stars = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), r: rand(.3, 1.4), p: rand(0, 6.28), s: rand(.002, .012) }));
+
+/* ---------------- State ---------------- */
+let phase = "intro";            // intro → live → top5 → converge → title
+const PHASES = ["intro", "live", "top5", "converge", "title"];
+const words = new Map();        // key → word node
+const hiddenKeys = JSON.parse(localStorage.getItem("cvg27:hidden:" + session) || "[]");
+const hidden = new Set(hiddenKeys); const hideStack = [];
+const clients = new Set(); let totalWords = 0;
+let comets = [], rings = [], particles = [], phaseT0 = performance.now();
+let titleAlpha = 0, top5 = [];
+
+const keyOf = (w) => w.toLowerCase().replace(/\s+/g, "");
+function fontPx(n) { return (30 + 22 * Math.sqrt(n - 1)) * S * (n >= 6 ? 1.06 : 1); }
+function region() { // where words may float (avoid header & corner widgets)
+  const top = (phase === "intro" ? 0.24 : 0.24) * H, bottom = H - 0.06 * H;
+  return { l: 0.05 * W, r: W - 0.05 * W, t: top, b: bottom };
+}
+function freeSpot() {
+  const R = region(); let best = null, bestD = -1;
+  for (let i = 0; i < 24; i++) {
+    const x = rand(R.l + 80 * S, R.r - 80 * S), y = rand(R.t + 40 * S, R.b - 40 * S);
+    if (document.body.classList.contains("qr-big") && Math.abs(x - W / 2) < 0.22 * H && y > 0.3 * H) continue;
+    let d = 1e9; for (const w of words.values()) d = Math.min(d, Math.hypot(w.x - x, w.y - y));
+    if (d > bestD) { bestD = d; best = { x, y }; }
+  }
+  return best || { x: W / 2, y: H / 2 };
+}
+
+function addWord(raw, opts = {}) {
+  const text = U.normalize(raw); if (!text || !U.isClean(text)) return;
+  const key = keyOf(text); totalWords++;
+  if (opts.client) clients.add(opts.client);
+  let w = words.get(key);
+  if (!w) {
+    const p = freeSpot();
+    w = { key, text, count: 0, x: p.x, y: p.y, vx: rand(-.2, .2), vy: rand(-.2, .2), size: 0, alpha: 0, show: !opts.animate,
+          color: PALETTE[hash(key) % PALETTE.length], seed: Math.random() * 1000, pulse: 0, tx: 0, ty: 0 };
+    words.set(key, w);
+  }
+  if (phase === "converge" || phase === "title") opts.animate = false;
+  if (opts.animate && !hidden.has(key)) {
+    const side = Math.floor(Math.random() * 4);
+    const sx = side === 0 ? rand(0, W) : side === 1 ? W + 40 : side === 2 ? rand(0, W) : -40;
+    const sy = side === 0 ? -40 : side === 1 ? rand(0, H) : side === 2 ? H + 40 : rand(0, H);
+    comets.push({ w, sx, sy, t: 0, dur: rand(700, 1100), trail: [] });
+  } else { w.count++; w.show = true; }
+  updateStats();
+}
+function landComet(c) {
+  const w = c.w; w.count++; w.show = true; w.pulse = 1;
+  rings.push({ x: w.x, y: w.y, t: 0, color: w.color });
+  Sound.tick(w.count);
+}
+function updateStats() { $("nPeople").textContent = clients.size; $("nWords").textContent = totalWords; }
+
+/* ---------------- Physics ---------------- */
+function measure(w) { ctx.font = `800 ${fontPx(Math.max(1, w.count))}px ${FONT}`; return ctx.measureText(w.text).width; }
+function stepWords(dt, now) {
+  const R = region(), list = [...words.values()].filter((w) => w.show && !hidden.has(w.key));
+  for (const w of list) {
+    w.size += (fontPx(Math.max(1, w.count)) - w.size) * 0.12;
+    w.alpha = Math.min(1, w.alpha + dt * 0.003);
+    w.pulse *= 0.94;
+    w.hw = measure(w) / 2 + 14 * S; w.hh = w.size * 0.62;
+  }
+  if (phase === "converge") return;
+  if (phase === "top5") {
+    list.forEach((w) => {
+      const i = top5.indexOf(w);
+      if (i >= 0) { w.tx = W / 2; w.ty = 0.34 * H + i * 0.115 * H; }
+      w.x += ((i >= 0 ? w.tx : w.x) - w.x) * 0.08; w.y += ((i >= 0 ? w.ty : w.y) - w.y) * 0.08;
+    });
+    return;
+  }
+  // gentle wander
+  for (const w of list) {
+    const t = now * 0.00012 + w.seed;
+    w.vx += Math.cos(t * 1.7) * 0.004; w.vy += Math.sin(t * 1.3) * 0.004;
+  }
+  // AABB-ish repulsion
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    const dx = b.x - a.x, dy = b.y - a.y, ox = a.hw + b.hw - Math.abs(dx), oy = a.hh + b.hh - Math.abs(dy);
+    if (ox > 0 && oy > 0) {
+      if (ox / (a.hw + b.hw) < oy / (a.hh + b.hh)) { const f = ox * 0.02 * Math.sign(dx || 1); a.vx -= f; b.vx += f; }
+      else { const f = oy * 0.02 * Math.sign(dy || 1); a.vy -= f; b.vy += f; }
+    }
+  }
+  const big = document.body.classList.contains("qr-big");
+  const qrBox = big ? { l: W / 2 - 0.24 * H, r: W / 2 + 0.24 * H, t: 0.3 * H, b: 0.84 * H }
+                    : { l: 0, r: 0.26 * H, t: H - 0.31 * H, b: H };
+  const statBox = { l: W - 0.42 * H, r: W, t: H - 0.1 * H, b: H };
+  for (const w of list) {
+    if (w.x - w.hw < R.l) w.vx += 0.05; if (w.x + w.hw > R.r) w.vx -= 0.05;
+    if (w.y - w.hh < R.t) w.vy += 0.05; if (w.y + w.hh > R.b) w.vy -= 0.05;
+    for (const box of [qrBox, statBox]) {
+      if (w.x + w.hw > box.l && w.x - w.hw < box.r && w.y + w.hh > box.t && w.y - w.hh < box.b) {
+        const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+        const dx = w.x - cx, dy = w.y - cy, d = Math.hypot(dx, dy) || 1;
+        w.vx += dx / d * 0.25; w.vy += dy / d * 0.25;
+      }
+    }
+    w.vx *= 0.93; w.vy *= 0.93;
+    w.x += w.vx * dt * 0.06; w.y += w.vy * dt * 0.06;
+  }
+}
+
+/* ---------------- Converge & Title ---------------- */
+let convergeStart = 0, collapsed = false, titleStart = 0;
+function startConverge() {
+  convergeStart = performance.now(); collapsed = false;
+  for (const w of words.values()) { w.cx0 = w.x; w.cy0 = w.y; w.ang = Math.atan2(w.y - H / 2, w.x - W / 2); w.rad = Math.hypot(w.x - W / 2, w.y - H / 2); }
+  Sound.riser(3.4);
+  [3, 2, 1].forEach((n, i) => setTimeout(() => { if (phase !== "converge") return; const c = $("count"); c.textContent = n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); Sound.beat(i); }, i * 1000));
+  setTimeout(() => { if (phase === "converge") collapse(); }, 3000);
+}
+function collapse() {
+  collapsed = true; Sound.boom();
+  const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+  setPhase("title");
+}
+function sampleText() {
+  const oc = document.createElement("canvas"), w = Math.floor(W), h = Math.floor(H);
+  oc.width = w; oc.height = h; const o = oc.getContext("2d");
+  o.fillStyle = "#fff"; o.textAlign = "center"; o.textBaseline = "middle";
+  o.font = `800 ${Math.round(0.052 * H)}px ${FONT}`;
+  try { o.letterSpacing = `${Math.round(0.02 * H)}px`; } catch (e) {}
+  o.fillText(C.titleTop, W / 2 + Math.round(0.01 * H), 0.33 * H);
+  try { o.letterSpacing = "0px"; } catch (e) {}
+  let mainSize = 0.21 * H; o.font = `900 ${mainSize}px ${FONT}`;
+  while (o.measureText(C.titleMain).width > W * 0.86) { mainSize *= 0.95; o.font = `900 ${mainSize}px ${FONT}`; }
+  o.fillText(C.titleMain, W / 2, 0.52 * H);
+  const data = o.getImageData(0, 0, w, h).data, pts = [], step = Math.max(4, Math.round(5 * S));
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (data[(y * w + x) * 4 + 3] > 128) pts.push({ x, y });
+  return { pts, mainSize };
+}
+let titleInfo = null;
+function buildTitle(fresh) {
+  titleInfo = sampleText();
+  const pts = titleInfo.pts;
+  if (fresh) {
+    particles = pts.map((p) => {
+      const a = rand(0, Math.PI * 2), sp = rand(4, 22) * S;
+      return { x: W / 2, y: H / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, tx: p.x, ty: p.y,
+               c: Math.random() < .5 ? "#4ee6ff" : (Math.random() < .5 ? "#9b6bff" : "#eaf2ff"), d: rand(0, 600) };
+    });
+  } else particles.forEach((p, i) => { const q = pts[i % pts.length]; p.tx = q.x; p.ty = q.y; });
+}
+
+/* ---------------- Render ---------------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(50, now - last); last = now;
+  ctx.clearRect(0, 0, W, H);
+  // background
+  const g1 = ctx.createRadialGradient(W * .5, -H * .1, 0, W * .5, -H * .1, H * 1.1);
+  g1.addColorStop(0, "#17205a"); g1.addColorStop(1, "rgba(6,11,31,0)");
+  ctx.fillStyle = "#060b1f"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+  const bx = W * (.8 + .05 * Math.sin(now * .0002)), by = H * (1 + .04 * Math.cos(now * .00017));
+  const g2 = ctx.createRadialGradient(bx, by, 0, bx, by, H * .9);
+  g2.addColorStop(0, "rgba(60,22,120,.55)"); g2.addColorStop(1, "rgba(6,11,31,0)"); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) { s.p += s.s * dt * .06; ctx.globalAlpha = .25 + .35 * Math.sin(s.p); ctx.fillStyle = "#cfe6ff"; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * S * 1.4, 0, 6.283); ctx.fill(); }
+  ctx.globalAlpha = 1;
+
+  stepWords(dt, now);
+
+  // comets
+  ctx.globalCompositeOperation = "lighter";
+  comets = comets.filter((c) => {
+    c.t += dt; const k = ease(clamp(c.t / c.dur, 0, 1));
+    const x = c.sx + (c.w.x - c.sx) * k, y = c.sy + (c.w.y - c.sy) * k - Math.sin(k * Math.PI) * 60 * S;
+    c.trail.push({ x, y }); if (c.trail.length > 18) c.trail.shift();
+    c.trail.forEach((p, i) => { const a = i / c.trail.length; ctx.fillStyle = c.w.color; ctx.globalAlpha = a * .7; ctx.beginPath(); ctx.arc(p.x, p.y, (1 + a * 5) * S, 0, 6.283); ctx.fill(); });
+    ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 5 * S, 0, 6.283); ctx.fill();
+    if (c.t >= c.dur) { landComet(c); return false; } return true;
+  });
+  rings = rings.filter((r) => {
+    r.t += dt; const k = r.t / 900; if (k >= 1) return false;
+    ctx.strokeStyle = r.color; ctx.globalAlpha = (1 - k) * .8; ctx.lineWidth = 3 * S * (1 - k);
+    ctx.beginPath(); ctx.arc(r.x, r.y, (20 + 140 * ease(k)) * S, 0, 6.283); ctx.stroke(); return true;
+  });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+
+  // words
+  if (phase !== "title") {
+    const ct = phase === "converge" ? (now - convergeStart) / 1000 : 0;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const list = [...words.values()].filter((w) => w.show && !hidden.has(w.key)).sort((a, b) => a.count - b.count);
+    for (const w of list) {
+      let x = w.x, y = w.y, a = w.alpha, sc = 1 + w.pulse * .35;
+      if (phase === "top5" && !top5.includes(w)) a *= .12;
+      if (phase === "converge") {
+        if (w.rad == null || w.cx0 == null) { w.cx0 = w.x; w.cy0 = w.y; w.ang = Math.atan2(w.y - H / 2, w.x - W / 2); w.rad = Math.hypot(w.x - W / 2, w.y - H / 2); }
+        const k = clamp(ct / 3, 0, 1), spin = ease(k) * 2.2 + k * k * 4;
+        const rad = w.rad * (1 - ease(k) * .92);
+        x = W / 2 + Math.cos(w.ang + spin) * rad; y = H / 2 + Math.sin(w.ang + spin) * rad * .8;
+        sc *= 1 - k * .55; a *= 1 - k * .3; w.x = x; w.y = y;
+      }
+      ctx.font = `800 ${w.size * sc}px ${FONT}`;
+      ctx.globalAlpha = a; ctx.shadowColor = w.color; ctx.shadowBlur = (14 + Math.min(40, w.count * 6) + w.pulse * 30) * S;
+      ctx.fillStyle = w.count >= 3 ? w.color : "#eaf2ff"; ctx.fillText(w.text, x, y);
+      if (phase === "top5" && top5.includes(w)) {
+        const i = top5.indexOf(w); ctx.shadowBlur = 0; ctx.globalAlpha = a * .9;
+        ctx.font = `700 ${28 * S}px ${FONT}`; ctx.fillStyle = "#8b97b8";
+        ctx.textAlign = "right"; ctx.fillText(`${i + 1}위`, x - w.hw - 20 * S, y);
+        ctx.textAlign = "left"; ctx.fillText(`${w.count}표`, x + w.hw + 20 * S, y); ctx.textAlign = "center";
+      }
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    if (phase === "top5") {
+      ctx.font = `800 ${46 * S}px ${FONT}`; ctx.fillStyle = "#eaf2ff"; ctx.globalAlpha = clamp((now - phaseT0) / 600, 0, 1);
+      ctx.fillText("가장 많이 나온 단어", W / 2, 0.2 * H); ctx.globalAlpha = 1;
+    }
+    if (phase === "converge") { // central glow grows
+      const k = clamp(ct / 3, 0, 1), r = (40 + 260 * k * k) * S;
+      const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
+      g.addColorStop(0, `rgba(255,255,255,${.25 + .6 * k})`); g.addColorStop(.4, `rgba(78,230,255,${.25 * k})`); g.addColorStop(1, "rgba(78,230,255,0)");
+      ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = "source-over";
+    }
+  }
+
+  // title particles
+  if (phase === "title" && titleInfo) {
+    const tt = now - titleStart;
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of particles) {
+      if (tt < 450 + p.d * .3) { p.x += p.vx * dt * .06; p.y += p.vy * dt * .06; p.vx *= .965; p.vy *= .965; }
+      else { p.x += (p.tx - p.x) * .075; p.y += (p.ty - p.y) * .075; }
+      const tw = .55 + .45 * Math.sin(now * .004 + p.tx * .05);
+      ctx.fillStyle = p.c; ctx.globalAlpha = (tt > 2600 ? .35 : .9) * tw;
+      ctx.fillRect(p.x - 1.4 * S, p.y - 1.4 * S, 2.8 * S, 2.8 * S);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    titleAlpha = clamp((tt - 2200) / 1400, 0, 1);
+    if (titleAlpha > 0) {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = titleAlpha;
+      ctx.shadowColor = "#4ee6ff"; ctx.shadowBlur = 40 * S; ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${titleInfo.mainSize}px ${FONT}`; ctx.fillText(C.titleMain, W / 2, 0.52 * H);
+      ctx.shadowColor = "#9b6bff"; ctx.shadowBlur = 20 * S; ctx.fillStyle = "#cfe9ff";
+      ctx.font = `800 ${Math.round(0.052 * H)}px ${FONT}`;
+      try { ctx.letterSpacing = `${Math.round(0.02 * H)}px`; } catch (e) {}
+      ctx.fillText(C.titleTop, W / 2 + Math.round(0.01 * H), 0.33 * H);
+      try { ctx.letterSpacing = "0px"; } catch (e) {}
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    if (tt > 3400) $("tsub").classList.add("on");
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- Phases ---------------- */
+function setPhase(p) {
+  const prev = phase; phase = p; phaseT0 = performance.now();
+  document.body.className = document.body.className.replace(/phase-\w+/, "phase-" + p);
+  if (p === "intro") document.body.classList.add("qr-big");
+  if (p === "live") document.body.classList.remove("qr-big");
+  if (p === "top5") {
+    top5 = [...words.values()].filter((w) => w.show && !hidden.has(w.key)).sort((a, b) => b.count - a.count).slice(0, 5);
+    Sound.whoosh();
+  }
+  if (p === "converge") startConverge();
+  if (p === "title") { titleStart = performance.now(); buildTitle(true); Sound.shimmer(); }
+  if (p !== "title") { $("tsub").classList.remove("on"); particles = []; titleInfo = null; }
+  if (prev === "converge" && p !== "title") { $("count").classList.remove("pop"); for (const w of words.values()) { if (w.cx0 != null) { w.x = w.cx0; w.y = w.cy0; } } }
+}
+function next() { const i = PHASES.indexOf(phase); if (phase === "converge") return; if (i < PHASES.length - 1) setPhase(PHASES[i + 1]); }
+function prev() {
+  if (phase === "title" || phase === "converge") {
+    for (const w of words.values()) if (w.cx0 != null) { w.x = w.cx0; w.y = w.cy0; }
+    return setPhase("top5");
+  }
+  const i = PHASES.indexOf(phase); if (i > 0) setPhase(PHASES[i - 1]);
+}
+
+/* ---------------- Sound (Web Audio, 합성) ---------------- */
+const Sound = (() => {
+  let ac = null, master = null, muted = false, amb = null;
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+  function init() {
+    if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = .8;
+    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+    ambient();
+  }
+  function noiseBuf(sec) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function ambient() {
+    const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.06, ac.currentTime + 4);
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.Q.value = 2;
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .07; lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    [55, 82.41, 110.5, 164.8].forEach((f, i) => { const o = ac.createOscillator(); o.type = i % 2 ? "triangle" : "sawtooth"; o.frequency.value = f; o.detune.value = rand(-8, 8); o.connect(lp); o.start(); });
+    lp.connect(g); g.connect(master); amb = g;
+  }
+  function env(node, t, a, peak, d) { node.gain.setValueAtTime(0, t); node.gain.linearRampToValueAtTime(peak, t + a); node.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+  return {
+    init, get on() { return !!ac; },
+    toggle() { if (!ac) return; muted = !muted; master.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .05); return muted; },
+    tick(count) {
+      if (!ac) return; const t = ac.currentTime, f = 523.25 * Math.pow(2, PENTA[Math.floor(Math.random() * PENTA.length)] / 12);
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; env(g, t, .005, count > 1 ? .22 : .15, .5);
+      const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = "triangle"; o2.frequency.value = f * 2; env(g2, t, .003, .05, .25);
+      o.connect(g); o2.connect(g2); g.connect(master); g2.connect(master); o.start(t); o2.start(t); o.stop(t + .7); o2.stop(t + .4);
+    },
+    whoosh() {
+      if (!ac) return; const t = ac.currentTime, n = ac.createBufferSource(); n.buffer = noiseBuf(1.2);
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.2; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(3000, t + .5); bp.frequency.exponentialRampToValueAtTime(500, t + 1.1);
+      const g = ac.createGain(); env(g, t, .3, .25, .8); n.connect(bp); bp.connect(g); g.connect(master); n.start(t);
+    },
+    beat(i) {
+      if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(180 + i * 40, t); o.frequency.exponentialRampToValueAtTime(60, t + .25); env(g, t, .005, .7, .35);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + .5);
+    },
+    riser(sec) {
+      if (!ac) return; const t = ac.currentTime;
+      const n = ac.createBufferSource(); n.buffer = noiseBuf(sec + .2);
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 3; bp.frequency.setValueAtTime(200, t); bp.frequency.exponentialRampToValueAtTime(6000, t + sec);
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + sec - .05); g.gain.linearRampToValueAtTime(0, t + sec);
+      n.connect(bp); bp.connect(g); g.connect(master); n.start(t); n.stop(t + sec + .1);
+      const o = ac.createOscillator(), og = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+      o.type = "sawtooth"; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(560, t + sec);
+      og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.18, t + sec - .05); og.gain.linearRampToValueAtTime(0, t + sec);
+      o.connect(lp); lp.connect(og); og.connect(master); o.start(t); o.stop(t + sec + .1);
+      if (amb) { amb.gain.setTargetAtTime(0, t, .8); }
+    },
+    boom() {
+      if (!ac) return; const t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.4);
+      g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4); o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.5);
+      const n = ac.createBufferSource(); n.buffer = noiseBuf(2); const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(5000, t); lp.frequency.exponentialRampToValueAtTime(200, t + 1.5);
+      const ng = ac.createGain(); ng.gain.setValueAtTime(.6, t); ng.gain.exponentialRampToValueAtTime(.0001, t + 1.8); n.connect(lp); lp.connect(ng); ng.connect(master); n.start(t);
+    },
+    shimmer() {
+      if (!ac) return; const t0 = ac.currentTime + .4;
+      [0, 7, 12, 16, 19, 24].forEach((st, i) => {
+        const t = t0 + i * .16, f = 392 * Math.pow(2, st / 12), o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f; env(g, t, .01, .13, 2.2); o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.4);
+      });
+      const pad = ac.createGain(); pad.gain.setValueAtTime(0, t0); pad.gain.linearRampToValueAtTime(.07, t0 + 2); pad.connect(master);
+      [196, 293.7, 392, 493.9].forEach((f) => { const o = ac.createOscillator(); o.type = "triangle"; o.frequency.value = f; o.detune.value = rand(-6, 6); o.connect(pad); o.start(t0); });
+    },
+  };
+})();
+
+/* ---------------- Network (Supabase REST 폴링) ---------------- */
+const BASE_KEY = "cvg27:base:" + session;
+let baseId = Number(localStorage.getItem(BASE_KEY) || 0), lastId = baseId, firstLoad = true, failCount = 0;
+async function poll() {
+  if (DEMO) return;
+  try {
+    const url = `${C.supabaseUrl}/rest/v1/words?select=id,word,client&session=eq.${encodeURIComponent(session)}&id=gt.${lastId}&order=id.asc&limit=500`;
+    const r = await fetch(url, { headers: U.headers(), cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    rows.forEach((row, i) => {
+      lastId = Math.max(lastId, row.id);
+      if (firstLoad) addWord(row.word, { client: row.client, animate: false });
+      else setTimeout(() => addWord(row.word, { client: row.client, animate: true }), i * 180);
+    });
+    firstLoad = false; failCount = 0; $("dot").className = "ok";
+  } catch (e) { failCount++; $("dot").className = failCount > 2 ? "bad" : ""; }
+}
+setInterval(poll, 1200); poll();
+
+/* ---------------- Demo / 연습 ---------------- */
+const SAMPLE = ["협업", "AI", "속도", "고객", "데이터", "성장", "도전", "연결", "실행", "혁신", "협업", "AI", "자동화", "팀워크", "몰입", "고객", "플랫폼", "수익", "협업", "AI", "신뢰", "소통", "글로벌", "융합", "협업", "데이터", "AI", "효율", "커머스", "브랜드", "실험", "집중"];
+let demoClient = 0;
+function demoWord() { addWord(SAMPLE[Math.floor(Math.random() * SAMPLE.length)], { client: "demo" + (demoClient++ % 40), animate: true }); }
+if (DEMO) { (function loop() { if (phase === "intro" || phase === "live") demoWord(); setTimeout(loop, rand(500, 1500)); })(); }
+
+/* ---------------- Input ---------------- */
+let resetArmed = 0;
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 1800); }
+function start() { Sound.init(); $("start").remove(); }
+$("start").addEventListener("click", start);
+window.addEventListener("keydown", (e) => {
+  if ($("start")) { start(); if (e.key !== " ") return; }
+  const k = e.key;
+  if (k === " " || k === "ArrowRight" || k === "Enter" || k === "PageDown") { e.preventDefault(); next(); }
+  else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); prev(); }
+  else if (k === "q" || k === "Q") document.body.classList.toggle("qr-big");
+  else if (k === "f" || k === "F") { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  else if (k === "m" || k === "M") toast(Sound.toggle() ? "소리 꺼짐" : "소리 켜짐");
+  else if (k === "h" || k === "H") $("help").classList.toggle("on");
+  else if (k === "d") demoWord();
+  else if (k === "D") { for (let i = 0; i < 20; i++) setTimeout(demoWord, i * 120); }
+  else if (k === "z" || k === "Z") { const key = hideStack.pop(); if (key) { hidden.delete(key); saveHidden(); toast("숨긴 단어를 되돌렸어요"); } }
+  else if (k === "r" || k === "R") {
+    if (Date.now() - resetArmed < 2000) {
+      baseId = lastId; localStorage.setItem(BASE_KEY, String(baseId)); words.clear(); clients.clear(); totalWords = 0; comets = []; rings = [];
+      hidden.clear(); saveHidden(); updateStats(); setPhase("intro"); toast("초기화했어요 — 이제부터 들어오는 단어만 보입니다");
+    } else { resetArmed = Date.now(); toast("한 번 더 R을 누르면 화면을 초기화합니다"); }
+  }
+});
+function saveHidden() { localStorage.setItem("cvg27:hidden:" + session, JSON.stringify([...hidden])); }
+cv.addEventListener("click", (e) => {
+  if (phase === "converge" || phase === "title") return;
+  let hit = null;
+  for (const w of words.values()) if (w.show && !hidden.has(w.key) && Math.abs(e.clientX - w.x) < w.hw && Math.abs(e.clientY - w.y) < w.hh) hit = w;
+  if (hit) { hidden.add(hit.key); hideStack.push(hit.key); saveHidden(); toast(`"${hit.text}" 숨김 (Z로 취소)`); }
+});
+
+resize();
+document.fonts?.ready?.then(() => { if (phase === "title") buildTitle(false); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

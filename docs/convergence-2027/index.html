@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b1f">
+<title>2027 REDESIGN · 단어 보내기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root { --bg:#060b1f; --cyan:#4ee6ff; --violet:#9b6bff; --ink:#eaf2ff; --mute:#8b97b8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  html,body { margin:0; min-height:100%; color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  body { display:flex; flex-direction:column; min-height:100dvh;
+    background: radial-gradient(120% 60% at 50% 0%, #1a1f5a 0%, transparent 60%),
+                radial-gradient(80% 50% at 100% 100%, #2a1252 0%, transparent 60%), var(--bg); }
+  main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:32px 24px calc(32px + env(safe-area-inset-bottom)); max-width:520px; width:100%; margin:0 auto; }
+  .kicker { font-size:13px; letter-spacing:.32em; color:var(--cyan); font-weight:700; }
+  h1 { word-break:keep-all; font-size:30px; line-height:1.3; margin:12px 0 8px; font-weight:800; letter-spacing:-.02em; }
+  p.hint { color:var(--mute); margin:0 0 28px; font-size:16px; }
+  form { display:flex; flex-direction:column; gap:12px; }
+  input { width:100%; font:inherit; font-size:24px; font-weight:700; color:var(--ink); background:rgba(255,255,255,.06);
+    border:1.5px solid rgba(78,230,255,.35); border-radius:16px; padding:18px 18px; outline:none; text-align:center; }
+  input:focus { border-color:var(--cyan); box-shadow:0 0 0 4px rgba(78,230,255,.15); }
+  button { font:inherit; font-size:19px; font-weight:800; color:#061024; border:0; border-radius:16px; padding:18px;
+    background:linear-gradient(90deg,var(--cyan),var(--violet)); cursor:pointer; }
+  button:disabled { opacity:.45; }
+  .count { text-align:right; font-size:13px; color:var(--mute); margin-top:-4px; }
+  .msg { min-height:28px; margin-top:18px; text-align:center; font-size:16px; font-weight:600; }
+  .msg.ok { color:var(--cyan); } .msg.err { color:#ff8a8a; }
+  .sent { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+  .chip { padding:8px 14px; border-radius:999px; background:rgba(155,107,255,.18); border:1px solid rgba(155,107,255,.45); font-weight:700; }
+  .done { text-align:center; }
+  .done h2 { font-size:26px; margin:0 0 8px; }
+  .fly { position:fixed; left:50%; top:45%; transform:translate(-50%,-50%); font-size:28px; font-weight:800; color:var(--cyan);
+    pointer-events:none; text-shadow:0 0 18px var(--cyan); animation:fly 900ms cubic-bezier(.5,0,.75,0) forwards; }
+  @keyframes fly { to { transform:translate(-50%,-260%) scale(.4); opacity:0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">CONVERGENCE · 2027</div>
+  <h1 id="q"></h1>
+  <p class="hint" id="h"></p>
+  <form id="f" autocomplete="off">
+    <input id="w" maxlength="20" placeholder="예: 협업" enterkeyhint="send" aria-label="단어 입력">
+    <div class="count"><span id="left"></span></div>
+    <button id="b" type="submit">스크린으로 보내기</button>
+  </form>
+  <div class="msg" id="m" role="status" aria-live="polite"></div>
+  <div class="sent" id="sent"></div>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+  const C = window.CVG_CONFIG, U = window.CVG, session = U.session();
+  const $ = (id) => document.getElementById(id);
+  $("q").textContent = C.question; $("h").textContent = C.hint;
+
+  const KEY = "cvg27:" + session;
+  let client = localStorage.getItem("cvg27:client");
+  if (!client) { client = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("cvg27:client", client); }
+  let sent = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+  function render() {
+    $("sent").innerHTML = "";
+    sent.forEach((w) => { const s = document.createElement("span"); s.className = "chip"; s.textContent = w; $("sent").appendChild(s); });
+    const left = C.maxWordsPerPerson - sent.length;
+    $("left").textContent = left > 0 ? `${left}번 더 보낼 수 있어요` : "";
+    if (left <= 0) {
+      $("f").style.display = "none";
+      $("m").className = "msg ok";
+      $("m").innerHTML = "<div class='done'><h2>고마워요!</h2>이제 스크린을 봐주세요 👀</div>";
+    }
+  }
+  function say(t, ok) { $("m").className = "msg " + (ok ? "ok" : "err"); $("m").textContent = t; }
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const word = U.normalize($("w").value);
+    if (!word) return say("단어를 입력해 주세요", false);
+    if (word.length > C.maxLen) return say(`${C.maxLen}자 이내로 써주세요`, false);
+    if (!U.isClean(word)) return say("다른 단어로 부탁드려요 🙏", false);
+    if (sent.length >= C.maxWordsPerPerson) return render();
+    $("b").disabled = true; say("보내는 중…", true);
+    try {
+      const r = await fetch(C.supabaseUrl + "/rest/v1/words", {
+        method: "POST", headers: { ...U.headers(), Prefer: "return=minimal" },
+        body: JSON.stringify({ session, word, client }),
+      });
+      if (!r.ok) throw new Error(r.status);
+      const fly = document.createElement("div"); fly.className = "fly"; fly.textContent = word;
+      document.body.appendChild(fly); setTimeout(() => fly.remove(), 1000);
+      sent.push(word); localStorage.setItem(KEY, JSON.stringify(sent));
+      $("w").value = ""; say("스크린으로 날아갔어요! ✨", true); render();
+    } catch (err) {
+      say("전송이 안 됐어요. 와이파이를 확인하고 다시 눌러주세요", false);
+    } finally { $("b").disabled = false; }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
