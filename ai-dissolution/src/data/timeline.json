@@ -1,0 +1,26 @@
+{
+ "_": "The timeline of the film: 960 frames at 30 fps = 32 s. from / to = the scene on screen. caps = its caption blocks: from / to on screen, size (px), lines ({…} = key word in champagne gold; a line may have its own size — key lines are larger). own = the scene draws that block itself. Every word appears when the narrator says it — see voice.json (generated). voice = the narration: which take, and the frame each spoken unit starts (a unit = that many words of the take, cut out between two silences — never sped up). Read by the film (src/) and by scripts/build_audio.py.",
+ "fps": 30, "bpm": 60, "beat": 30, "totalFrames": 960, "fade": 936,
+ "scenes": [
+  {"n": 1, "title": "소금 결정", "from": 0, "to": 96, "caps": [
+     {"from": 0, "to": 96, "size": 86, "lines": [{"text": "나는"}, {"text": "{AI가 사라질}", "size": 126}, {"text": "것이라고 생각한다."}]}]},
+  {"n": 2, "title": "수면 충돌", "from": 96, "to": 180, "impact": 102, "caps": [
+     {"from": 96, "to": 180, "size": 92, "lines": [{"text": "기술이 사라진다는"}, {"text": "{뜻이 아니다}.", "size": 118}]}]},
+  {"n": 3, "title": "분해", "from": 180, "to": 300, "caps": [
+     {"own": true, "from": 180, "to": 300, "size": 88, "lines": [{"text": "AI라는"}, {"text": "{특별한 존재감}이", "size": 118}, {"text": "사라진다는 것이다."}]}]},
+  {"n": 4, "title": "확산", "from": 300, "to": 390, "caps": [
+     {"from": 300, "to": 390, "size": 92, "lines": [{"text": "일하는 방식에"}, {"text": "{스며들고}.", "size": 124}]}]},
+  {"n": 5, "title": "두 흐름", "from": 390, "to": 480, "caps": [
+     {"from": 390, "to": 480, "size": 92, "lines": [{"text": "사람과 사람 사이에"}, {"text": "{스며들고}.", "size": 124}]}]},
+  {"n": 6, "title": "미세 입자", "from": 480, "to": 600, "caps": [
+     {"from": 480, "to": 600, "size": 92, "lines": [{"text": "우리의 판단과 일상에"}, {"text": "{스며들면서}.", "size": 118}]}]},
+  {"n": 7, "title": "잔잔한 파동", "from": 600, "to": 720, "caps": [
+     {"from": 600, "to": 720, "size": 90, "lines": [{"text": "AI는 자연스럽게"}, {"text": "{사회의 일부}가", "size": 120}, {"text": "될 것이다."}]}]},
+  {"n": 8, "title": "고요한 물", "from": 720, "to": 960, "caps": [
+     {"from": 720, "to": 796, "size": 92, "lines": [{"text": "기술의 궁극적인"}, {"text": "{성공}은", "size": 124}]},
+     {"from": 796, "to": 960, "size": 90, "hold": true, "lines": [{"text": "기술의 {존재}를"}, {"text": "{의식하지 않게}", "size": 120}, {"text": "만드는 것이다."}]}]}
+ ],
+ "voice": {"take": "a", "name": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)",
+  "units": [{"scene": 1, "at": 2, "words": 5}, {"scene": 2, "at": 106, "words": 4}, {"scene": 3, "at": 186, "words": 5}, {"scene": 4, "at": 308, "words": 3},
+            {"scene": 5, "at": 398, "words": 4}, {"scene": 6, "at": 492, "words": 4}, {"scene": 7, "at": 608, "words": 6}, {"scene": 8, "at": 730, "words": 3}, {"scene": 8, "at": 800, "words": 6}]}
+}
