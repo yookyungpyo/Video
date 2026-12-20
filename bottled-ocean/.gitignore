@@ -1,0 +1,8 @@
+node_modules/
+output/
+.remotion/
+__pycache__/
+# made by scripts/split_storyboard.py from storyboard.png
+public/scenes/
+# render
+bottled_ocean_final.mp4

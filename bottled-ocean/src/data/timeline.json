@@ -1,0 +1,30 @@
+{
+ "_": "The timeline of the film. Frames at 30 fps; the music runs at 120 BPM (one beat = 15 frames); the bottle breaks on beat 45 (frame 675). from / to = the scene on screen. caps = its caption blocks: from / to on screen, size (px), lines ({…} = key word in the block's key colour: gold or blue; a line may have its own size). own = the scene draws that text itself. pre = that many lines stand from the block's first frame. Every other word appears when the narrator says it — see voice.json (generated). voice = the narration: which take, and the frame each spoken unit starts (a unit = that many words of the take, cut out between two silences — never sped up). Read by the film (src/) and by scripts/build_audio.py.",
+ "fps": 30, "bpm": 120, "beat": 15, "totalFrames": 1332,
+ "scenes": [
+  {"n": 1, "title": "병 속의 파도", "from": 0, "to": 96, "caps": [
+     {"from": 0, "to": 96, "size": 100, "key": "blue", "pre": 1, "lines": [{"text": "{AI}를 사용하면서"}, {"text": "의외로 느낀"}, {"text": "점이 있다."}]}]},
+  {"n": 2, "title": "병을 바라보는 캐릭터", "from": 96, "to": 225, "caps": [
+     {"from": 96, "to": 166, "size": 96, "key": "blue", "lines": [{"text": "AI로 {한 번도}"}, {"text": "{해보지 않은} 일에"}]},
+     {"from": 166, "to": 225, "size": 96, "key": "gold", "lines": [{"text": "{도전}하는 사람이"}, {"text": "별로 없다."}]}]},
+  {"n": 3, "title": "하던 일에 AI를 끼워 넣는다", "from": 225, "to": 468, "caps": [
+     {"from": 225, "to": 328, "size": 96, "key": "blue", "lines": [{"text": "대부분 자신이"}, {"text": "하던 일에"}, {"text": "AI를 {끼워 넣는다}."}]},
+     {"from": 328, "to": 393, "size": 104, "key": "blue", "lines": [{"text": "기획자는"}, {"text": "기획을 {더 빠르게}."}]},
+     {"from": 393, "to": 468, "size": 104, "key": "blue", "lines": [{"text": "디자이너는"}, {"text": "디자인을 {더 빠르게}."}]}]},
+  {"n": 4, "title": "병 안에 제한된 바다", "from": 468, "to": 675, "caps": [
+     {"from": 468, "to": 549, "size": 92, "key": "gold", "lines": [{"text": "개발을 못하던 사람이"}, {"text": "{서비스}를 만들고,"}]},
+     {"from": 549, "to": 637, "size": 92, "key": "gold", "lines": [{"text": "영상을 만들어본 적"}, {"text": "없는 사람이"}, {"text": "{영화}를 만드는"}]},
+     {"from": 637, "to": 675, "size": 112, "key": "gold", "lines": [{"text": "시대가 아닌가?"}]}]},
+  {"n": 5, "title": "병이 깨진다", "from": 675, "to": 816, "caps": [
+     {"from": 675, "to": 816, "size": 90, "key": "blue", "lines": [{"text": "왜 여전히 자신의"}, {"text": "{직무}와 {경험} 안에서만"}, {"text": "AI를 사용하는가?"}]}]},
+  {"n": 6, "title": "광활한 바다", "from": 816, "to": 958, "caps": [
+     {"from": 816, "to": 887, "size": 100, "key": "gold", "lines": [{"text": "AI 시대에"}, {"text": "가장 {아까운} 것은"}]},
+     {"from": 887, "to": 958, "size": 94, "key": "blue", "lines": [{"text": "{생산성}을 높이지"}, {"text": "못하는 것이 아니라,"}]}]},
+  {"n": 7, "title": "두 팔을 펼친 캐릭터", "from": 958, "to": 1050, "caps": [
+     {"own": true, "from": 958, "to": 1050, "size": 84, "key": "gold", "lines": [{"text": "자신의", "size": 78}, {"text": "{가능성}을", "size": 144}, {"text": "확장하지 못하는 것이다.", "size": 76}]}]},
+  {"n": 8, "title": "끝없는 수평선", "from": 1050, "to": 1332, "question": 1142, "caps": [
+     {"from": 1050, "to": 1142, "size": 94, "key": "blue", "lines": [{"text": "AI는 당신의 {직무}를"}, {"text": "{확장}할 기회인데,"}]},
+     {"own": true, "from": 1142, "to": 1332, "size": 108, "key": "gold", "lines": [{"text": "왜 당신은 여전히"}, {"text": "자신의 직무 안에"}, {"text": "AI를 {가두는가?}", "size": 124}]}]}
+ ],
+ "voice": {"take": "a", "name": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)", "units": [{"scene": 1, "at": 3, "words": 6}, {"scene": 2, "at": 100, "words": 10}, {"scene": 3, "at": 231, "words": 7}, {"scene": 3, "at": 334, "words": 4}, {"scene": 3, "at": 399, "words": 4}, {"scene": 4, "at": 474, "words": 5}, {"scene": 4, "at": 555, "words": 9}, {"scene": 5, "at": 687, "words": 8}, {"scene": 6, "at": 822, "words": 10}, {"scene": 7, "at": 964, "words": 5}, {"scene": 8, "at": 1056, "words": 5}, {"scene": 8, "at": 1150, "words": 8}]}
+}
