@@ -1,0 +1,210 @@
+{
+ "storyboard": "storyboard.png",
+ "up": 4,
+ "scenes": [
+  {
+   "n": 1,
+   "file": "scenes/scene_01.png",
+   "srcW": 306,
+   "srcH": 411,
+   "aspect": 0.7445,
+   "top": [
+    0,
+    72,
+    124
+   ],
+   "bottom": [
+    67,
+    48,
+    38
+   ]
+  },
+  {
+   "n": 2,
+   "file": "scenes/scene_02.png",
+   "srcW": 305,
+   "srcH": 411,
+   "aspect": 0.7421,
+   "top": [
+    0,
+    70,
+    117
+   ],
+   "bottom": [
+    114,
+    75,
+    50
+   ]
+  },
+  {
+   "n": 3,
+   "file": "scenes/scene_03.png",
+   "srcW": 306,
+   "srcH": 411,
+   "aspect": 0.7445,
+   "top": [
+    9,
+    54,
+    89
+   ],
+   "bottom": [
+    69,
+    60,
+    61
+   ]
+  },
+  {
+   "n": 4,
+   "file": "scenes/scene_04.png",
+   "srcW": 306,
+   "srcH": 409,
+   "aspect": 0.7482,
+   "top": [
+    24,
+    17,
+    10
+   ],
+   "bottom": [
+    69,
+    51,
+    42
+   ]
+  },
+  {
+   "n": 5,
+   "file": "scenes/scene_05.png",
+   "srcW": 305,
+   "srcH": 409,
+   "aspect": 0.7457,
+   "top": [
+    52,
+    51,
+    54
+   ],
+   "bottom": [
+    84,
+    58,
+    46
+   ]
+  },
+  {
+   "n": 6,
+   "file": "scenes/scene_06.png",
+   "srcW": 306,
+   "srcH": 409,
+   "aspect": 0.7482,
+   "top": [
+    132,
+    100,
+    85
+   ],
+   "bottom": [
+    104,
+    69,
+    47
+   ]
+  },
+  {
+   "n": 7,
+   "file": "scenes/scene_07.png",
+   "srcW": 306,
+   "srcH": 410,
+   "aspect": 0.7463,
+   "top": [
+    4,
+    55,
+    91
+   ],
+   "bottom": [
+    61,
+    52,
+    48
+   ]
+  },
+  {
+   "n": 8,
+   "file": "scenes/scene_08.png",
+   "srcW": 305,
+   "srcH": 410,
+   "aspect": 0.7439,
+   "top": [
+    4,
+    25,
+    48
+   ],
+   "bottom": [
+    83,
+    55,
+    38
+   ]
+  },
+  {
+   "n": 9,
+   "file": "scenes/scene_09.png",
+   "srcW": 306,
+   "srcH": 410,
+   "aspect": 0.7463,
+   "top": [
+    53,
+    98,
+    142
+   ],
+   "bottom": [
+    7,
+    5,
+    4
+   ]
+  },
+  {
+   "n": 10,
+   "file": "scenes/scene_10.png",
+   "srcW": 306,
+   "srcH": 410,
+   "aspect": 0.7463,
+   "top": [
+    71,
+    66,
+    67
+   ],
+   "bottom": [
+    103,
+    71,
+    50
+   ]
+  },
+  {
+   "n": 11,
+   "file": "scenes/scene_11.png",
+   "srcW": 305,
+   "srcH": 410,
+   "aspect": 0.7439,
+   "top": [
+    5,
+    34,
+    59
+   ],
+   "bottom": [
+    44,
+    38,
+    36
+   ]
+  },
+  {
+   "n": 12,
+   "file": "scenes/scene_12.png",
+   "srcW": 306,
+   "srcH": 410,
+   "aspect": 0.7463,
+   "top": [
+    47,
+    33,
+    24
+   ],
+   "bottom": [
+    75,
+    55,
+    44
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "_": "The timeline of the film. Frames at 30 fps. from / to = the scene on screen. caps = its caption blocks: from / to on screen, size (px), lines ({…} = key word in sand gold; a line may have its own size — key lines are larger). own = the scene draws that block itself. Every word appears when the narrator says it — see voice.json (generated). voice = the narration: which take, and the frame each spoken unit starts (a unit = that many words of the take, cut out between two silences — never sped up). Read by the film (src/) and by scripts/build_audio.py.",
+ "fps": 30, "bpm": 60, "beat": 30, "totalFrames": 1266, "fade": 1250,
+ "scenes": [
+  {"n": 1, "title": "해변", "from": 0, "to": 98, "caps": [
+     {"from": 0, "to": 98, "size": 88, "lines": [{"text": "바닷가 모래사장에"}, {"text": "모래알이"}, {"text": "{몇 개나 있을까?}", "size": 132}]}]},
+  {"n": 2, "title": "모래 표면", "from": 98, "to": 162, "caps": [
+     {"from": 98, "to": 162, "size": 92, "lines": [{"text": "너무 많아서"}, {"text": "{셀 수도 없다}.", "size": 128}]}]},
+  {"n": 3, "title": "수많은 모래알 사이", "from": 162, "to": 354, "caps": [
+     {"from": 162, "to": 256, "size": 88, "lines": [{"text": "그런데 우리는"}, {"text": "그 수많은"}, {"text": "모래알 중에서,"}]},
+     {"from": 256, "to": 354, "size": 88, "lines": [{"text": "{딱 하나}를", "size": 150}, {"text": "AI에게 찾아오라고"}, {"text": "시키고 있다."}]}]},
+  {"n": 4, "title": "그 모래알 하나", "from": 354, "to": 432, "caps": [
+     {"from": 354, "to": 432, "size": 88, "lines": [{"text": "내가 원하는"}, {"text": "바로 그"}, {"text": "{모래알 하나}.", "size": 132}]}]},
+  {"n": 5, "title": "몇 마디의 말로", "from": 432, "to": 494, "caps": [
+     {"from": 432, "to": 494, "size": 136, "own": true, "lines": [{"text": "{몇 마디의 말로}."}]}]},
+  {"n": 6, "title": "가능성 속으로", "from": 494, "to": 676, "caps": [
+     {"from": 494, "to": 582, "size": 88, "lines": [{"text": "AI는 그 무수히 많은"}, {"text": "{가능성} 속에서", "size": 124}]},
+     {"from": 582, "to": 676, "size": 88, "lines": [{"text": "우리의 {의도}를 파악하고"}, {"text": "{결과}를 만들어낸다.", "size": 100}]}]},
+  {"n": 7, "title": "맥락", "from": 676, "to": 732, "caps": [
+     {"from": 676, "to": 732, "size": 100, "lines": [{"text": "우리가 {맥락}을"}, {"text": "더해줄수록,"}]}]},
+  {"n": 8, "title": "목적과 판단 기준", "from": 732, "to": 808, "caps": [
+     {"from": 732, "to": 808, "size": 100, "lines": [{"text": "{목적}과 {판단 기준}을"}, {"text": "알려줄수록,"}]}]},
+  {"n": 9, "title": "가까워진다", "from": 808, "to": 914, "caps": [
+     {"from": 808, "to": 914, "size": 88, "lines": [{"text": "내가 원하는 모래알에"}, {"text": "{가까워질} 가능성이", "size": 104}, {"text": "높아진다.", "size": 104}]}]},
+  {"n": 10, "title": "풀 아웃", "from": 914, "to": 982, "caps": [
+     {"from": 914, "to": 982, "size": 92, "lines": [{"text": "생각해 보면"}, {"text": "{놀랍지 않은가?}", "size": 132}]}]},
+  {"n": 11, "title": "인피니트 줌", "from": 982, "to": 1126, "zooms": [996, 1036, 1078], "caps": [
+     {"from": 982, "to": 1038, "size": 88, "lines": [{"text": "셀 수도 없는"}, {"text": "{가능성} 속에서", "size": 124}]},
+     {"from": 1038, "to": 1126, "size": 88, "lines": [{"text": "내가 원하는"}, {"text": "{단 하나}를", "size": 150}, {"text": "찾아가는 기술."}]}]},
+  {"n": 12, "title": "우리가 지금 사용하고 있는 AI", "from": 1126, "to": 1266, "caps": [
+     {"from": 1126, "to": 1150, "size": 88, "own": true, "lines": [{"text": "그게 바로"}]},
+     {"from": 1150, "to": 1266, "size": 82, "own": true, "hold": true, "lines": [{"text": "우리가 지금 사용하고 있는"}, {"text": "{AI}다.", "size": 210}]}]}
+ ],
+ "voice": {"take": "a", "name": "Miller — Trustworthy Korean Narrator (ElevenLabs 7YOalxFVXU7SwIZeJCX2, eleven_v4)", "units": [{"scene": 1, "at": 3, "words": 6}, {"scene": 2, "at": 102, "words": 5}, {"scene": 3, "at": 166, "words": 6}, {"scene": 3, "at": 260, "words": 6}, {"scene": 4, "at": 360, "words": 6}, {"scene": 5, "at": 444, "words": 3}, {"scene": 6, "at": 500, "words": 11}, {"scene": 7, "at": 680, "words": 3}, {"scene": 8, "at": 736, "words": 4}, {"scene": 9, "at": 812, "words": 6}, {"scene": 10, "at": 919, "words": 4}, {"scene": 11, "at": 986, "words": 11}, {"scene": 12, "at": 1130, "words": 2}, {"scene": 12, "at": 1154, "words": 5}]}
+}
