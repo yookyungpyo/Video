@@ -1,0 +1,9 @@
+node_modules/
+.remotion/
+__pycache__/
+# renders (made by: npm run render)
+output/*
+!output/.gitkeep
+# large intermediates (the film uses the .jpg / .webp / .m4a next to them)
+assets/scenes/hd/*.png
+assets/audio/*.wav

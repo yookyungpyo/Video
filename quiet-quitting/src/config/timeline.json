@@ -1,0 +1,310 @@
+{
+  "_readme": "All times are seconds. scenes[].from/to = the cut points. camera keys: t = seconds from the scene start, z = zoom (1 = picture exactly fills the screen), x/y = the point of the picture in the middle of the screen (0–1), ox/oy = sideways shift of the near layers (orbit), bg/fg = blur of the far/near layers (px), rx = upward tilt (deg), ease = how the camera arrives at this key, cut = jump here. captions.lines: text ({…} = emphasised part), size px, at = seconds from the scene start, y = middle of the line on screen, anim = rise | slam | track | fade.",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "intensity": {
+    "parallax": 1,
+    "shake": 1,
+    "motionBlur": 1,
+    "particles": 1,
+    "glow": 1,
+    "grain": 1,
+    "flash": 1
+  },
+  "audio": {
+    "bgm": "audio/bgm.m4a",
+    "sfx": "audio/sfx.m4a",
+    "bgmVolume": 1,
+    "sfxVolume": 1
+  },
+  "cues": {
+    "portal": 2.55,
+    "stop2": 5.0,
+    "faces4": [9.0, 9.6, 10.2],
+    "freeze4": 10.8,
+    "freeze6": 16.55,
+    "silence": 16.9,
+    "hit": 17.2,
+    "lights6": [17.45, 17.85, 18.25],
+    "descend": 19.9,
+    "ground": 20.9,
+    "cracks7": [21.6, 22.4, 23.2],
+    "cracks8": [24.5, 25.0, 25.5],
+    "shock": 26.0,
+    "riser": 26.6,
+    "title9": 31.1,
+    "flare10": 33.25,
+    "end1": 34.3,
+    "end2": 35.0,
+    "last": 35.9
+  },
+  "scenes": [
+    {
+      "n": 1,
+      "from": 0,
+      "to": 3,
+      "name": "building — crane up, portal into a window",
+      "camera": [
+        { "t": 0, "z": 1.6, "x": 0.4, "y": 0.69, "rx": 7 },
+        { "t": 0.15, "z": 1.58, "x": 0.4, "y": 0.685, "rx": 7, "ease": "linear" },
+        { "t": 1.35, "z": 1.3, "x": 0.5, "y": 0.4, "rx": 2, "ease": "inOutQuart" },
+        { "t": 2.35, "z": 1.36, "x": 0.56, "y": 0.44, "rx": 0, "ease": "linear" },
+        { "t": 3.0, "z": 9, "x": 0.8, "y": 0.515, "ease": "expoIn" }
+      ],
+      "captions": {
+        "align": "left",
+        "x": 72,
+        "out": 2.6,
+        "scrim": {
+          "y0": 300,
+          "y1": 860,
+          "a": 0.42
+        },
+        "lines": [
+          { "text": "회사가 가장", "size": 88, "weight": 700, "at": 0.35, "step": 0.16, "y": 440 },
+          { "text": "평화로워지는", "size": 136, "at": 0.85, "y": 575, "anim": "slam" },
+          { "text": "순간이 있다.", "size": 88, "weight": 700, "at": 1.5, "step": 0.16, "y": 712 }
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "from": 3,
+      "to": 6,
+      "name": "office — dolly, hard stop on one person, pillar wipe",
+      "camera": [
+        { "t": 0, "z": 2.0, "x": 0.31, "y": 0.5 },
+        { "t": 0.45, "z": 1.3, "x": 0.32, "y": 0.5, "ease": "expoOut" },
+        { "t": 1.95, "z": 1.3, "x": 0.66, "y": 0.52, "ease": "inOut" },
+        { "t": 2.2, "z": 1.44, "x": 0.54, "y": 0.57, "ease": "expoOut" },
+        { "t": 3.2, "z": 1.47, "x": 0.54, "y": 0.57, "ease": "linear" }
+      ],
+      "captions": {
+        "align": "left",
+        "x": 72,
+        "out": 2.7,
+        "scrim": {
+          "y0": 1080,
+          "y1": 1700,
+          "a": 0.6
+        },
+        "lines": [
+          { "text": "회의에서", "size": 92, "weight": 700, "at": 0.5, "y": 1235 },
+          { "text": "반대하는 사람이", "size": 112, "at": 0.95, "step": 0.3, "y": 1355 },
+          { "text": "없다.", "size": 150, "at": 2.0, "y": 1492, "anim": "slam" }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "from": 6,
+      "to": 9,
+      "name": "meeting — push-in on the presenter, orbit, focus pulls to the listeners, whip pan",
+      "camera": [
+        { "t": -0.5, "z": 1.12, "x": 0.5, "y": 0.5, "ox": -1, "bg": 0, "fg": 5 },
+        { "t": 0.15, "z": 1.12, "x": 0.5, "y": 0.5, "ox": -1, "bg": 0, "fg": 5, "ease": "linear" },
+        { "t": 1.05, "z": 1.5, "x": 0.48, "y": 0.345, "ox": -0.1, "bg": 0, "fg": 7, "ease": "expoOut" },
+        { "t": 1.7, "z": 1.54, "x": 0.49, "y": 0.345, "ox": 0.4, "bg": 0, "fg": 7, "ease": "linear" },
+        { "t": 2.15, "z": 1.5, "x": 0.5, "y": 0.36, "ox": 0.9, "bg": 5, "fg": 0, "ease": "inOut" },
+        { "t": 3.1, "z": 1.52, "x": 0.52, "y": 0.36, "ox": 1.3, "bg": 5, "fg": 0, "ease": "linear" }
+      ],
+      "captions": {
+        "align": "left",
+        "x": 72,
+        "out": 2.72,
+        "scrim": {
+          "y0": 300,
+          "y1": 760,
+          "a": 0.5
+        },
+        "lines": [
+          { "text": "새로운 일을 시켜도", "size": 88, "weight": 700, "at": 0.3, "step": 0.2, "y": 440 },
+          { "text": "토를 달지 않는다.", "size": 112, "at": 1.15, "y": 572, "anim": "slam" }
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "from": 9,
+      "to": 12,
+      "name": "three faces — three match cuts, each slower; then nothing moves",
+      "camera": [
+        { "t": 0, "z": 1.75, "x": 0.235, "y": 0.468 },
+        { "t": 0.6, "z": 1.86, "x": 0.25, "y": 0.468, "ease": "out" },
+        { "t": 0.6, "z": 1.75, "x": 0.52, "y": 0.448, "cut": true },
+        { "t": 1.2, "z": 1.81, "x": 0.528, "y": 0.448, "ease": "out" },
+        { "t": 1.2, "z": 1.75, "x": 0.765, "y": 0.449, "cut": true },
+        { "t": 1.8, "z": 1.775, "x": 0.767, "y": 0.449, "ease": "out" },
+        { "t": 1.8, "z": 1.02, "x": 0.51, "y": 0.5, "cut": true },
+        { "t": 3.2, "z": 1.02, "x": 0.51, "y": 0.5 }
+      ],
+      "captions": {
+        "align": "center",
+        "out": 3.05,
+        "scrim": {
+          "y0": 880,
+          "y1": 1400,
+          "a": 0.5,
+          "at": 1.8
+        },
+        "lines": [
+          { "text": "잘못된 결정에도", "size": 92, "weight": 700, "at": 0.15, "step": 0.22, "y": 432, "align": "left", "x": 72 },
+          { "text": "아무도", "size": 170, "weight": 900, "at": 1.86, "y": 1055, "anim": "slam" },
+          { "text": "지적하지 않는다.", "size": 104, "at": 2.25, "step": 0.2, "y": 1222 }
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "from": 12,
+      "to": 16,
+      "name": "the calm worker — slow push-in, shallow depth of field, warm; everything looks fine",
+      "camera": [
+        { "t": 0, "z": 1.12, "x": 0.5, "y": 0.5, "ox": -0.7, "bg": 2 },
+        { "t": 4, "z": 1.3, "x": 0.55, "y": 0.45, "ox": 0.7, "bg": 5, "ease": "inOutSine" }
+      ],
+      "captions": {
+        "align": "left",
+        "x": 72,
+        "out": 3.92,
+        "scrim": {
+          "y0": 1060,
+          "y1": 1720,
+          "a": 0.55
+        },
+        "lines": [
+          { "text": "리더는 조직이", "size": 92, "weight": 700, "at": 0.55, "step": 0.4, "y": 1248 },
+          { "text": "안정됐다고", "size": 150, "at": 1.5, "y": 1385, "anim": "track" },
+          { "text": "생각한다.", "size": 92, "weight": 700, "at": 2.3, "y": 1520 }
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "from": 16,
+      "to": 19,
+      "name": "the reversal — match cut, warm turns cold, freeze, rewind, silence, hit, lights go out",
+      "camera": [
+        { "t": 0, "z": 1.3, "x": 0.47, "y": 0.48, "bg": 5 },
+        { "t": 0.55, "z": 1.34, "x": 0.47, "y": 0.48, "bg": 5, "ease": "linear" },
+        { "t": 0.62, "z": 1.34, "x": 0.47, "y": 0.48, "bg": 5 },
+        { "t": 0.9, "z": 1.2, "x": 0.47, "y": 0.48, "bg": 2, "ease": "inOut" },
+        { "t": 1.2, "z": 1.2, "x": 0.47, "y": 0.48, "bg": 2 },
+        { "t": 1.32, "z": 1.33, "x": 0.47, "y": 0.475, "bg": 6, "ease": "expoOut" },
+        { "t": 2.8, "z": 1.4, "x": 0.49, "y": 0.47, "bg": 6, "ease": "linear" },
+        { "t": 3.0, "z": 1.06, "x": 0.5, "y": 0.5, "bg": 0, "ease": "expoIn" }
+      ],
+      "captions": {
+        "align": "center",
+        "out": 2.82,
+        "lines": [
+          { "text": "그런데", "size": 150, "weight": 900, "at": 0.15, "y": 1130, "anim": "slam", "then": { "at": 1.2, "y": 1020, "scale": 0.5, "color": "gray" } },
+          { "text": "그게 아닐 수도", "size": 124, "at": 1.2, "y": 1190, "anim": "slam" },
+          { "text": "있다.", "size": 124, "at": 1.5, "y": 1340, "anim": "slam" }
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "from": 19,
+      "to": 24,
+      "name": "out of the office, down the wall, through the ground: the foundation is cracking",
+      "camera": [
+        { "t": 0, "z": 2.4, "x": 0.55, "y": 0.21 },
+        { "t": 0.75, "z": 1.6, "x": 0.55, "y": 0.3125, "ease": "expoOut" },
+        { "t": 0.95, "z": 1.6, "x": 0.55, "y": 0.32, "ease": "linear" },
+        { "t": 2.3, "z": 1.55, "x": 0.56, "y": 0.665, "ease": "inOutQuart" },
+        { "t": 4.75, "z": 1.72, "x": 0.565, "y": 0.68, "ease": "outSine" },
+        { "t": 5.0, "z": 6, "x": 0.57, "y": 0.72, "ease": "expoIn" }
+      ],
+      "captions": {
+        "align": "center",
+        "out": 4.72,
+        "scrim": {
+          "y0": 300,
+          "y1": 880,
+          "a": 0.6
+        },
+        "lines": [
+          { "text": "사람들이 회사의 미래를", "size": 88, "weight": 700, "at": 0.9, "step": 0.22, "y": 440 },
+          { "text": "걱정하지 않기", "size": 124, "at": 2.0, "step": 0.32, "y": 570, "anim": "slam" },
+          { "text": "시작한 것이다.", "size": 88, "weight": 700, "at": 3.0, "step": 0.22, "y": 702 }
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "from": 24,
+      "to": 29,
+      "name": "into the crack — it tears open in every direction; shockwave; the two futures part",
+      "camera": [
+        { "t": 0, "z": 2.6, "x": 0.45, "y": 0.7 },
+        { "t": 0.6, "z": 1.5, "x": 0.47, "y": 0.62, "ease": "expoOut" },
+        { "t": 2.0, "z": 1.6, "x": 0.46, "y": 0.64, "ease": "linear" },
+        { "t": 2.3, "z": 1.36, "x": 0.48, "y": 0.6, "ease": "expoOut" },
+        { "t": 4.75, "z": 1.3, "x": 0.5, "y": 0.58, "ease": "outSine" },
+        { "t": 5.0, "z": 1.02, "x": 0.5, "y": 0.5, "ease": "expoIn" }
+      ],
+      "captions": {
+        "align": "center",
+        "out": 4.78,
+        "scrim": {
+          "y0": 380,
+          "y1": 1160,
+          "a": 0.62
+        },
+        "lines": [
+          { "text": "자신의 미래와", "size": 104, "at": 0.55, "step": 0.25, "y": 700, "drift": { "dx": -92, "dy": -150, "t0": 1.2, "t1": 2.9 } },
+          { "text": "회사의 미래를", "size": 104, "at": 1.1, "step": 0.25, "y": 836, "drift": { "dx": 92, "dy": 150, "t0": 1.2, "t1": 2.9 } },
+          { "text": "{분리}한 것이다.", "size": 92, "emSize": 160, "emColor": "red", "at": 2.05, "y": 768, "anim": "slam" }
+        ]
+      }
+    },
+    {
+      "n": 9,
+      "from": 29,
+      "to": 33,
+      "name": "pull back from the underground to the whole building — QUIET QUITTING",
+      "camera": [
+        { "t": 0, "z": 2.4, "x": 0.5, "y": 0.77 },
+        { "t": 1.1, "z": 1.1, "x": 0.5, "y": 0.5, "ease": "expoOut" },
+        { "t": 4.0, "z": 1.05, "x": 0.5, "y": 0.5, "ease": "outSine" }
+      ],
+      "captions": {
+        "align": "center",
+        "out": 3.9,
+        "scrim": {
+          "y0": 860,
+          "y1": 1420,
+          "a": 0.62
+        },
+        "lines": [
+          { "text": "그게", "size": 92, "weight": 700, "at": 1.0, "y": 1000 },
+          { "text": "조용한 퇴사다.", "size": 136, "at": 1.4, "y": 1135, "anim": "slam" },
+          { "text": "QUIET QUITTING", "size": 62, "font": "en", "color": "gray", "at": 2.1, "y": 1272, "anim": "track", "track": 0.16 }
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "from": 33,
+      "to": 40,
+      "name": "zoom out, red flare, full stop, dark — the last line",
+      "camera": [
+        { "t": 0, "z": 2.0, "x": 0.56, "y": 0.66 },
+        { "t": 1.0, "z": 1.05, "x": 0.5, "y": 0.5, "ease": "expoOut" },
+        { "t": 7.0, "z": 1.05, "x": 0.5, "y": 0.5 }
+      ],
+      "captions": {
+        "align": "center",
+        "out": 6.62,
+        "lines": [
+          { "text": "조직의 침묵을", "size": 100, "weight": 700, "at": 1.3, "step": 0.28, "y": 742 },
+          { "text": "평화로", "size": 170, "weight": 900, "at": 2.0, "y": 902, "anim": "slam" },
+          { "text": "착각하지 마라.", "size": 138, "weight": 900, "color": "red", "at": 2.9, "y": 1082, "anim": "slam" }
+        ]
+      }
+    }
+  ]
+}
