@@ -25,7 +25,7 @@ if (mode === "preview" || mode === "all") {
   console.log(`✔ ${PREVIEW}`);
 }
 if (mode === "final" || mode === "all") {
-  npx(["remotion", "render", ENTRY, COMP, `${OUT}/.final.mp4`, ...common, "--crf=16", ...extra]);
+  npx(["remotion", "render", ENTRY, COMP, `${OUT}/.final.mp4`, ...common, "--crf=20", ...extra]);
   faststart(`${OUT}/.final.mp4`, FINAL);
   console.log(`✔ ${FINAL}`);
 }
