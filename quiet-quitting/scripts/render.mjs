@@ -1,8 +1,8 @@
 // Render the film.   node scripts/render.mjs [preview|final|no_bgm|all] [extra remotion args]
 //
 //   preview  output/quiet_quitting_preview.mp4   540×960, fast — look at this first
-//   final    output/quiet_quitting_final.mp4     1080×1920, 30 fps, H.264 yuv420p + AAC, faststart (music + effects)
-//   no_bgm   output/quiet_quitting_no_bgm.mp4    the same picture, effects track only (music switched off)
+//   final    output/quiet_quitting_final.mp4     1080×1920, 30 fps, H.264 yuv420p + AAC, faststart (narration + music + effects)
+//   no_bgm   output/quiet_quitting_no_bgm.mp4    the same picture, narration + effects (music switched off)
 //   all      preview, final, no_bgm
 //
 // no_bgm reuses the picture of the final render (copied, not re-encoded) and takes the sound from a render with the

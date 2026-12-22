@@ -1,5 +1,5 @@
 {
-  "_readme": "All times are seconds. scenes[].from/to = the cut points. camera keys: t = seconds from the scene start, z = zoom (1 = picture exactly fills the screen), x/y = the point of the picture in the middle of the screen (0–1), ox/oy = sideways shift of the near layers (orbit), bg/fg = blur of the far/near layers (px), rx = upward tilt (deg), ease = how the camera arrives at this key, cut = jump here. captions.lines: text ({…} = emphasised part), size px, at = seconds from the scene start, y = middle of the line on screen, anim = rise | slam | track | fade.",
+  "_readme": "All times are seconds. scenes[].from/to = the cut points. camera keys: t = seconds from the scene start, z = zoom (1 = picture exactly fills the screen), x/y = the point of the picture in the middle of the screen (0–1), ox/oy = sideways shift of the near layers (orbit), bg/fg = blur of the far/near layers (px), rx = upward tilt (deg), ease = how the camera arrives at this key, cut = jump here. captions.lines: text ({…} = emphasised part), size px, at = seconds from the scene start, y = middle of the line on screen, anim = rise | slam | track | fade. voice.units: the narration, unit by unit — at = the second of the film at which its first word (or, with anchor: k, its k-th word) is spoken; with a narration the captions follow the spoken words (src/config/voice.json, written by scripts/build_voice.py) and the at/step of the lines are only used without it.",
   "fps": 30,
   "width": 1080,
   "height": 1920,
@@ -15,14 +15,15 @@
   "audio": {
     "bgm": "audio/bgm.m4a",
     "sfx": "audio/sfx.m4a",
-    "bgmVolume": 1,
-    "sfxVolume": 1
+    "bgmVolume": 0.9,
+    "sfxVolume": 0.9,
+    "voice": "audio/voice.m4a"
   },
   "cues": {
     "portal": 2.55,
     "stop2": 5.0,
-    "faces4": [9.0, 9.6, 10.2],
-    "freeze4": 10.8,
+    "faces4": [9.0, 9.45, 9.9],
+    "freeze4": 10.3,
     "freeze6": 16.55,
     "silence": 16.9,
     "hit": 17.2,
@@ -33,11 +34,11 @@
     "cracks8": [24.5, 25.0, 25.5],
     "shock": 26.0,
     "riser": 26.6,
-    "title9": 31.1,
+    "title9": 31.2,
     "flare10": 33.25,
-    "end1": 34.3,
-    "end2": 35.0,
-    "last": 35.9
+    "end1": 34.0,
+    "end2": 35.36,
+    "last": 36.0
   },
   "scenes": [
     {
@@ -131,12 +132,12 @@
       "name": "three faces — three match cuts, each slower; then nothing moves",
       "camera": [
         { "t": 0, "z": 1.75, "x": 0.235, "y": 0.468 },
-        { "t": 0.6, "z": 1.86, "x": 0.25, "y": 0.468, "ease": "out" },
-        { "t": 0.6, "z": 1.75, "x": 0.52, "y": 0.448, "cut": true },
-        { "t": 1.2, "z": 1.81, "x": 0.528, "y": 0.448, "ease": "out" },
-        { "t": 1.2, "z": 1.75, "x": 0.765, "y": 0.449, "cut": true },
-        { "t": 1.8, "z": 1.775, "x": 0.767, "y": 0.449, "ease": "out" },
-        { "t": 1.8, "z": 1.02, "x": 0.51, "y": 0.5, "cut": true },
+        { "t": 0.45, "z": 1.86, "x": 0.25, "y": 0.468, "ease": "out" },
+        { "t": 0.45, "z": 1.75, "x": 0.52, "y": 0.448, "cut": true },
+        { "t": 0.9, "z": 1.81, "x": 0.528, "y": 0.448, "ease": "out" },
+        { "t": 0.9, "z": 1.75, "x": 0.765, "y": 0.449, "cut": true },
+        { "t": 1.3, "z": 1.775, "x": 0.767, "y": 0.449, "ease": "out" },
+        { "t": 1.3, "z": 1.02, "x": 0.51, "y": 0.5, "cut": true },
         { "t": 3.2, "z": 1.02, "x": 0.51, "y": 0.5 }
       ],
       "captions": {
@@ -145,13 +146,12 @@
         "scrim": {
           "y0": 880,
           "y1": 1400,
-          "a": 0.5,
-          "at": 1.8
+          "a": 0.5
         },
         "lines": [
           { "text": "잘못된 결정에도", "size": 92, "weight": 700, "at": 0.15, "step": 0.22, "y": 432, "align": "left", "x": 72 },
-          { "text": "아무도", "size": 170, "weight": 900, "at": 1.86, "y": 1055, "anim": "slam" },
-          { "text": "지적하지 않는다.", "size": 104, "at": 2.25, "step": 0.2, "y": 1222 }
+          { "text": "아무도", "size": 170, "weight": 900, "at": 1.3, "y": 1055, "anim": "slam" },
+          { "text": "지적하지 않는다.", "size": 104, "at": 1.78, "step": 0.2, "y": 1222 }
         ]
       }
     },
@@ -197,7 +197,7 @@
       ],
       "captions": {
         "align": "center",
-        "out": 2.82,
+        "out": 2.98,
         "lines": [
           { "text": "그런데", "size": 150, "weight": 900, "at": 0.15, "y": 1130, "anim": "slam", "then": { "at": 1.2, "y": 1020, "scale": 0.5, "color": "gray" } },
           { "text": "그게 아닐 수도", "size": 124, "at": 1.2, "y": 1190, "anim": "slam" },
@@ -282,7 +282,7 @@
         "lines": [
           { "text": "그게", "size": 92, "weight": 700, "at": 1.0, "y": 1000 },
           { "text": "조용한 퇴사다.", "size": 136, "at": 1.4, "y": 1135, "anim": "slam" },
-          { "text": "QUIET QUITTING", "size": 62, "font": "en", "color": "gray", "at": 2.1, "y": 1272, "anim": "track", "track": 0.16 }
+          { "text": "QUIET QUITTING", "size": 62, "font": "en", "color": "gray", "at": 2.2, "y": 1272, "anim": "track", "track": 0.16, "spoken": false }
         ]
       }
     },
@@ -300,11 +300,34 @@
         "align": "center",
         "out": 6.62,
         "lines": [
-          { "text": "조직의 침묵을", "size": 100, "weight": 700, "at": 1.3, "step": 0.28, "y": 742 },
-          { "text": "평화로", "size": 170, "weight": 900, "at": 2.0, "y": 902, "anim": "slam" },
-          { "text": "착각하지 마라.", "size": 138, "weight": 900, "color": "red", "at": 2.9, "y": 1082, "anim": "slam" }
+          { "text": "조직의 침묵을", "size": 100, "weight": 700, "at": 1.0, "step": 0.28, "y": 742 },
+          { "text": "평화로", "size": 170, "weight": 900, "at": 2.36, "y": 902, "anim": "slam" },
+          { "text": "착각하지 마라.", "size": 138, "weight": 900, "color": "red", "at": 3.0, "y": 1082, "anim": "slam" }
         ]
       }
     }
-  ]
+  ],
+  "voice": {
+    "take": "a",
+    "volume": 1,
+    "level": -18,
+    "gain": 1.0,
+    "duckBgm": 0.3,
+    "duckSfx": 0.4,
+    "attack": 0.12,
+    "release": 0.4,
+    "units": [
+      { "scene": 1, "words": 5, "at": 0.2 },
+      { "scene": 2, "words": 4, "at": 5.0, "anchor": 3 },
+      { "scene": 3, "words": 6, "at": 6.2 },
+      { "scene": 4, "words": 5, "at": 10.3, "anchor": 2 },
+      { "scene": 5, "words": 4, "at": 12.5 },
+      { "scene": 6, "words": 1, "at": 16.15 },
+      { "scene": 6, "words": 4, "at": 17.2 },
+      { "scene": 7, "words": 7, "at": 19.5 },
+      { "scene": 8, "words": 6, "at": 26.0, "anchor": 4 },
+      { "scene": 9, "words": 3, "at": 29.45 },
+      { "scene": 10, "words": 5, "at": 36.0, "anchor": 3 }
+    ]
+  }
 }

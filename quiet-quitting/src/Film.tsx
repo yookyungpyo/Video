@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
-import { END, START, TL, TOTAL, cue, cues, fr } from "./config";
+import { END, START, TL, TOTAL, cue, cues, fr, speaking } from "./config";
 import { Captions } from "./components/Captions";
 import { Flash, Grain, Pillar, Vignette } from "./effects/Screen";
 import { Scene01 } from "./scenes/Scene01";
@@ -13,16 +13,18 @@ import { Scene07 } from "./scenes/Scene07";
 import { Scene08 } from "./scenes/Scene08";
 import { Scene09 } from "./scenes/Scene09";
 import { Scene10 } from "./scenes/Scene10";
-import { BLACK, EASE, H, W, fontCss, hit, mix, ramp } from "./theme";
+import { BLACK, EASE, FPS, H, W, fontCss, hit, mix, ramp } from "./theme";
 
-export type FilmProps = { bgm?: boolean; sfx?: boolean; only?: string };
+export type FilmProps = { voice?: boolean; bgm?: boolean; sfx?: boolean; only?: string };
 const full: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: W, height: H };
 
 /** QUIET QUITTING — HIDDEN COLLAPSE.  Ten pictures, one camera that never rests until the truth is found — and then
  *  does not move at all.  Cuts, in order: portal zoom through a window · a pillar wiping past the lens · whip pan ·
  *  dissolve into warmth · match cut · pull-out · dive into the crack · pull-back · impact.
- *  props: bgm / sfx switch the two sound tracks; only: "type" draws the typography alone (safe-area check). */
-export const Film: React.FC<FilmProps> = ({ bgm = true, sfx = true, only = "" }) => {
+ *  Sound: three independent tracks — narration, music, effects; while the narrator speaks, music and effects make room.
+ *  props: voice / bgm / sfx switch the tracks; only: "type" draws the typography alone (safe-area check). */
+export const Film: React.FC<FilmProps> = ({ voice = true, bgm = true, sfx = true, only = "" }) => {
+  const duck = (to: number) => (frame: number) => (voice ? 1 - (1 - to) * speaking(frame / FPS) : 1);
   const f = useCurrentFrame();
   const typeOnly = only === "type";
   const on = (n: number, pre = 0, post = 0) => f >= START(n) - pre && f < END(n) + post;
@@ -67,8 +69,9 @@ export const Film: React.FC<FilmProps> = ({ bgm = true, sfx = true, only = "" })
       )}
       {TL.scenes.map((s) => <Captions key={s.n} n={s.n} f={f} scrim={!typeOnly} />)}
       {typeOnly ? null : <div style={{ ...full, background: "#000", opacity: ramp(f, TOTAL - 14, TOTAL - 1) }} />}
-      {bgm && !typeOnly ? <Audio src={staticFile(TL.audio.bgm)} volume={TL.audio.bgmVolume} /> : null}
-      {sfx && !typeOnly ? <Audio src={staticFile(TL.audio.sfx)} volume={TL.audio.sfxVolume} /> : null}
+      {voice && !typeOnly ? <Audio src={staticFile(TL.audio.voice)} volume={TL.voice.volume} /> : null}
+      {bgm && !typeOnly ? <Audio src={staticFile(TL.audio.bgm)} volume={(fr_) => TL.audio.bgmVolume * duck(TL.voice.duckBgm)(fr_)} /> : null}
+      {sfx && !typeOnly ? <Audio src={staticFile(TL.audio.sfx)} volume={(fr_) => TL.audio.sfxVolume * duck(TL.voice.duckSfx)(fr_)} /> : null}
     </AbsoluteFill>
   );
 };

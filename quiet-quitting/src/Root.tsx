@@ -5,5 +5,5 @@ import { Film } from "./Film";
 import { FPS, H, W } from "./theme";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="QuietQuitting" component={Film} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ bgm: true, sfx: true, only: "" }} />
+  <Composition id="QuietQuitting" component={Film} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ voice: true, bgm: true, sfx: true, only: "" }} />
 );

@@ -16,7 +16,7 @@ export const Scene10: React.FC<{ f: number }> = ({ f }) => {
   const seed: [number, number] = [0.58, 0.7];
   const r = t > flare + 0.55 ? 9999 : 240 + 2300 * ramp(t, flare, flare + 0.55, EASE.out);
   const bloom = 0.35 + 2.0 * hit(t, flare, 1.5) + (t > 1.2 ? 0.42 + 0.16 * Math.sin((t - 1.2) * 2.2) : 0) + 0.8 * hit(t, last, 1.2);
-  const dark = 0.66 * ramp(t, 1.15, 2.9, EASE.inOutSine);
+  const dark = 0.66 * ramp(t, 1.15, last, EASE.inOutSine);
   return (
     <Plate n={10} cam={v.cam} margin={14} mb={v.mb} ghost={v.ghost} base={layer(10, "dim", "jpg")} filter="contrast(1.05) saturate(1.06)"
       mid={dark > 0.003 ? <div style={{ position: "absolute", left: 0, top: 0, width: size.w, height: size.h, background: `rgba(8,8,10,${dark})` }} /> : null}>

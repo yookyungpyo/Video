@@ -11,7 +11,7 @@
 | 해상도 / 비율 | 1080 × 1920 (9:16) |
 | 프레임 | 30 fps, 1200 프레임 (40.0초) |
 | 포맷 | MP4 · H.264 · yuv420p · AAC 48 kHz · faststart |
-| 내레이션 | 없음 (키네틱 타이포그래피) |
+| 내레이션 | 있음 — ElevenLabs "Miller" (eleven_v4), 자막은 말하는 순간에 맞춰 등장 |
 | 기술 | Remotion 4 + React + TypeScript (효과는 전부 CSS / SVG, 프레임 기반이라 렌더 결과가 매번 같음) |
 
 ## 실행 방법
@@ -26,7 +26,7 @@ npm run studio          # 브라우저에서 미리 보며 수정 (Remotion Stud
 npm run preview         # output/quiet_quitting_preview.mp4  (540×960, 빠른 확인용)
 npm run render          # 프리뷰 + 최종 + BGM 없는 버전을 모두 렌더
 npm run render:final    # output/quiet_quitting_final.mp4    (1080×1920)
-npm run render:no-bgm   # output/quiet_quitting_no_bgm.mp4   (같은 화면, 효과음만)
+npm run render:no-bgm   # output/quiet_quitting_no_bgm.mp4   (같은 화면, 내레이션 + 효과음)
 npm run verify          # 해상도·프레임 수·코덱·faststart 검사 + 장면별 스틸 저장(output/stills)
 ```
 
@@ -41,12 +41,13 @@ assets/
   scenes/scene_01…10.png     분할한 원본 패널 (흰 구분선·테두리 제거, 약 322×462)
   scenes/hd/scene_NN.jpg     4배 업스케일한 패널 (영상에 쓰는 그림)
   scenes/layers/             2.5D 레이어: 전경 인물·식물 컷아웃, 배경 채움, 균열 발광 맵
-  audio/bgm.m4a, sfx.m4a     음악 / 효과음 (서로 독립된 트랙)
+  audio/voice.m4a, bgm.m4a, sfx.m4a   내레이션 / 음악 / 효과음 (서로 독립된 트랙)
   fonts/                     Pretendard Bold·ExtraBold·Black, Inter Black
   fx/grain.png               필름 그레인
 src/
   config/timeline.json       ★ 장면 시간·카메라·자막·효과 강도·음원 — 수정은 대부분 여기서
   config/layers.json         패널 크기 (make_layers.py가 기록)
+  config/voice.json          단어별 발화 시각·발화 구간 (build_voice.py가 기록)
   scenes/Scene01…10.tsx      장면별 독립 컴포넌트
   components/                Camera(키프레임·화면 밖 방지), Plate(2.5D 레이어), Captions(키네틱 타이포)
   effects/                   Screen(그레인·플래시·빛·기둥 와이프), Particles(파편·먼지·불티), Crack(균열·충격파)
@@ -58,6 +59,8 @@ scripts/
   upscale.py                 4배 업스케일(Real-ESRGAN) │ 스토리보드를 바꿀 때만 필요 (Python)
   make_layers.py             레이어·균열 맵 생성       │
   build_audio.py             BGM·효과음 합성          ┘
+  build_voice.py             내레이션 배치 (녹음을 문장 단위로 옮겨 놓고 voice.json 기록)
+audio/narration/             녹음 원본(take-a / take-b .mp3)과 단어 타임스탬프
 output/                      렌더 결과 (git에는 올리지 않음)
 ```
 
@@ -122,22 +125,34 @@ output/                      렌더 결과 (git에는 올리지 않음)
 
 카메라 움직임 자체의 크기(얼마나 멀리·빨리)는 각 장면 `camera` 키프레임의 값으로 조절합니다.
 
+## 내레이션
+
+- 녹음은 `audio/narration/take-a.mp3`(30.8초)이고, 속도를 바꾸거나 줄이지 않았습니다. 문장 사이의 실제 무음(0.4–0.6초)에서만
+  잘라 문장 단위로 옮겨 놓았습니다. 조용하게 읽힌 문장은 음량만 다른 문장과 같게 맞췄습니다.
+- 배치는 `timeline.json`의 `voice.units`: `at`은 그 문장의 첫 단어(또는 `anchor`번째 단어)가 말해지는 영상 시각입니다.
+  "없다."는 카메라 급정지(5.0초), "아무도"는 정지 화면(10.3초), "그게 아닐 수도"는 히트(17.2초), "분리"는 충격파(26.0초),
+  "착각하지 마라."는 마지막 로우 히트(36.0초)에 맞춰져 있습니다.
+- 배치를 바꾼 뒤 `python scripts/build_voice.py` → `assets/audio/voice.m4a`와 `src/config/voice.json`이 다시 만들어지고,
+  자막은 voice.json의 단어 시각을 따라 등장합니다(자막 줄의 `at`/`step`은 내레이션이 없을 때만 쓰임).
+- 말하는 동안 음악은 30%, 효과음은 40%로 내려갑니다(`voice.duckBgm` / `duckSfx`, 올라오는 시간 `attack`, 돌아가는 시간 `release`).
+- 다른 테이크(`take-b`)로 바꾸려면 `voice.take`를 `"b"`로. 내레이션 없이 렌더하려면 props `{"voice":false}`.
+
 ## 음원 교체 방법
 
-음악과 효과음은 독립된 두 트랙이고 Remotion이 렌더할 때 섞습니다.
+내레이션·음악·효과음은 독립된 세 트랙이고 Remotion이 렌더할 때 섞습니다.
 
 - **파일 교체**: `assets/audio/bgm.m4a`(음악), `assets/audio/sfx.m4a`(효과음)를 같은 이름으로 바꾸거나,
   `timeline.json`의 `audio.bgm` / `audio.sfx` 경로를 바꿉니다(40초, wav·mp3·m4a 가능).
-- **볼륨**: `audio.bgmVolume` / `audio.sfxVolume` (0–1)
+- **볼륨**: `audio.bgmVolume` / `audio.sfxVolume` / `voice.volume` (0–1)
 - **끄기**: 렌더할 때 props로 끕니다.
   `npx remotion render src/index.ts QuietQuitting out.mp4 --public-dir=assets --props='{"bgm":false}'`
-  (`sfx:false`도 가능, Studio에서는 오른쪽 Props 패널에서 체크 해제)
+  (`sfx:false`, `voice:false`도 가능, Studio에서는 오른쪽 Props 패널에서 체크 해제)
 - **다시 합성**: `python scripts/build_audio.py` (numpy 필요). 모든 소리는 이 스크립트가 직접 합성한 것으로
   외부 음원·샘플을 쓰지 않았습니다 — 저작권 문제가 없습니다.
 
 사운드 구성: 0–9초 일렉트로닉 펄스와 절제된 퍼커션 + 카메라 이동 후시 → 9–12초 리듬이 빠지고 저음 드론 →
 12–16초 따뜻한 패드 → 16.9–17.2초 완전 정적 → 17.2초 딥 베이스 히트 → 드론·럼블·균열·파편 → 26.6초부터 라이저 →
-29초 임팩트 → 35.9초 마지막 문구와 함께 로우 히트, 이후 잔향.
+29초 임팩트 → 36.0초 마지막 문구와 함께 로우 히트, 이후 잔향.
 
 ## 이미지 에셋을 다시 만들 때 (선택)
 
