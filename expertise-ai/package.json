@@ -1,0 +1,22 @@
+{
+  "name": "expertise-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reels — EXPERTISE × AI · LEVERAGE OR SLOP (9:16, 40 s, Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "preview": "node scripts/render.mjs preview",
+    "render": "node scripts/render.mjs final",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.441",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.441"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.3.0"
+  }
+}
