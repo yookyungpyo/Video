@@ -24,7 +24,7 @@ export const Scene05: React.FC<{ f: number }> = ({ f }) => {
       {/* every click: another result */}
       {CUE.clicks5.map((t, i) => {
         const p = ramp(f, t, t + 13, EASE.out), s = stack(i), land = pop(f, t + 13, 9, 260);
-        return f < t ? null : <Card key={i} x={mix(lid[0] - 40, s[0], p)} y={mix(lid[1] - 120, s[1], p * p) - Math.sin(p * Math.PI) * 560} w={210} kind={i % 3 === 1 ? "doc" : "ok"} s={(0.3 + 0.7 * Math.min(1, p * 2.5)) * (1 + 0.08 * (land > 0 && land < 1.2 ? 1.1 - land : 0))} r={mix(-260 + 90 * rnd(i), s[2], p)} />;
+        return f < t ? null : <Card key={i} x={mix(lid[0] - 40, s[0], p)} y={mix(lid[1] - 120, s[1], p * p) - Math.sin(p * Math.PI) * 90} w={210} kind={i % 3 === 1 ? "doc" : "ok"} s={(0.3 + 0.7 * Math.min(1, p * 2.5)) * (1 + 0.08 * (land > 0 && land < 1.2 ? 1.1 - land : 0))} r={mix(-260 + 90 * rnd(i), s[2], p)} />;
       })}
       {CUE.clicks5.map((t, i) => (f >= t && f < t + 5 ? <Sparkle key={i} x={lid[0] - 60 + 120 * rnd(i + 5)} y={lid[1] - 170 - 60 * rnd(i + 9)} size={70} s={1 - (f - t) / 5} r={f * 9} /> : null))}
       {/* the AI itself jumps out */}
