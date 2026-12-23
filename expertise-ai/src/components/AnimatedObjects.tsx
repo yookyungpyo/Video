@@ -192,3 +192,31 @@ export const Belt: React.FC<{ x0: number; y0: number; x1: number; y1: number; th
     </div>
   );
 };
+
+/** the laptop of the storyboard. view "front": the screen with a finished picture; "back": the lid from behind, with the AI on it */
+export const Laptop: React.FC<Place & { w?: number; view?: "front" | "back" }> = ({ w = 420, view = "front", ...p }) => {
+  const h = w * 0.78, sw = Math.max(8, w * 0.03);
+  return (
+    <At {...p} w={w} h={h} origin="50% 100%">
+      {view === "front" ? (
+        <>
+          <path d={`M ${w * 0.2} ${h * 0.04} H ${w * 0.9} Q ${w * 0.97} ${h * 0.05} ${w * 0.95} ${h * 0.14} L ${w * 0.84} ${h * 0.8} H ${w * 0.08} L ${w * 0.16} ${h * 0.12} Q ${w * 0.17} ${h * 0.05} ${w * 0.2} ${h * 0.04} Z`} fill={WHITE} stroke={INK} strokeWidth={sw * 1.6} strokeLinejoin="round" />
+          <path d={`M ${w * 0.25} ${h * 0.14} H ${w * 0.86} L ${w * 0.77} ${h * 0.7} H ${w * 0.17} Z`} fill={WHITE} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
+          <path d={`M ${w * 0.2} ${h * 0.68} L ${w * 0.4} ${h * 0.42} Q ${w * 0.44} ${h * 0.38} ${w * 0.48} ${h * 0.44} L ${w * 0.56} ${h * 0.56} L ${w * 0.64} ${h * 0.48} Q ${w * 0.68} ${h * 0.45} ${w * 0.71} ${h * 0.5} L ${w * 0.76} ${h * 0.68} Z`} fill={BLUE} />
+          <circle cx={w * 0.72} cy={h * 0.27} r={w * 0.055} fill={BLUE} />
+        </>
+      ) : (
+        <>
+          <path d={`M ${w * 0.3} ${h * 0.06} H ${w * 0.92} Q ${w * 0.98} ${h * 0.07} ${w * 0.96} ${h * 0.16} L ${w * 0.84} ${h * 0.8} H ${w * 0.14} L ${w * 0.25} ${h * 0.13} Q ${w * 0.26} ${h * 0.07} ${w * 0.3} ${h * 0.06} Z`} fill={INK} stroke={WHITE} strokeWidth={sw * 0.7} strokeLinejoin="round" />
+          <g transform={`translate(${w * 0.56} ${h * 0.46}) scale(${w / 620})`}>
+            <line x1={0} y1={-70} x2={0} y2={-108} stroke={WHITE} strokeWidth={14} strokeLinecap="round" /><circle cx={0} cy={-116} r={15} fill={WHITE} />
+            <rect x={-112} y={-22} width={224} height={58} rx={22} fill={WHITE} />
+            <rect x={-88} y={-70} width={176} height={150} rx={46} fill={WHITE} /><rect x={-66} y={-48} width={132} height={106} rx={32} fill={BLUE} />
+            <circle cx={-28} cy={6} r={14} fill={WHITE} /><circle cx={28} cy={6} r={14} fill={WHITE} />
+          </g>
+        </>
+      )}
+      <rect x={sw} y={h * 0.82} width={w - 2 * sw} height={h * 0.13} rx={h * 0.06} fill={WHITE} stroke={INK} strokeWidth={sw * 1.4} />
+    </At>
+  );
+};

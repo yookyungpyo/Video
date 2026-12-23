@@ -1,34 +1,56 @@
 import React from "react";
 import { BLUE, H, INK, W, WHITE } from "../config/designTokens";
 import { CUE } from "../config/timeline";
-import { Cutout } from "../components/Character";
+import { Dust } from "../components/AnimatedObjects";
+import { Figure, act, blinks, step, stride, sweating, swell, walk } from "../components/Character";
 import { Flash, Move } from "../components/Transitions";
-import { EASE, drop, hit, mix, ramp, shake, squash } from "../components/motion";
+import { EASE, drop, hit, mix, ramp, shake } from "../components/motion";
+import { approach } from "../kit/motion";
 
-/** 01 — THE HOOK.  The two rush in from both sides, back to back; a black bar slams down between them just before
- *  they collide, the camera punches in, and a black slab drops with the line. The bar then swallows the screen. */
+/** 01 — THE HOOK.  The two run at each other from both sides; a black bar slams down between them at the last
+ *  moment — they skid, stare, and turn their backs. When the word "danger" lands, both look back over the shoulder:
+ *  neither of them is smiling. The bar then swallows the screen. */
 export const Scene01: React.FC<{ f: number }> = ({ f }) => {
-  const inS = ramp(f, 0, 7, EASE.expoOut), inJ = ramp(f, 1, 8, EASE.expoOut);
-  const xs = mix(-520, 262, inS), xj = mix(W + 520, 806, inJ);
-  const vs = f < 8 ? xs - mix(-520, 262, ramp(f - 1, 0, 7, EASE.expoOut)) : 0, vj = f < 9 ? xj - mix(W + 520, 806, ramp(f - 1, 1, 8, EASE.expoOut)) : 0;
-  const [sqx, sqy] = squash(f, 7, 0.1), [jqx, jqy] = squash(f, 8, 0.1);
-  const recoil = hit(f, CUE.danger, 12), hop = hit(f, CUE.two, 8);
-  const breathe = 1 + 0.01 * Math.sin(f * 0.21);
+  const G = 1640, S = 0.8;
+  const xs = mix(-70, 300, approach(f, 0, 2.6)), xj = mix(W + 70, 782, approach(f, 0, 2.6));        // they arrive running and slide to a stop
+  const running = 1 - step(f - 6, 2.2);
   const bar = ramp(f, CUE.divider, CUE.divider + 3, EASE.expoOut), cover = ramp(f, CUE.cover, CUE.cover + 8, EASE.expoIn);
-  const sh = shake(f, 14 * hit(f, CUE.divider + 1, 7) + 12 * hit(f, CUE.danger, 9), 1);
+  const sh = shake(f, 12 * hit(f, CUE.divider + 1, 9) + 9 * hit(f, CUE.danger, 10), 1);
   const slabY = drop(f, 15, 900, 5);
+  const jolt = swell(f, CUE.danger, 3);
+  const senior = stride(act(f, "senior", [
+    { at: 0, lean: 16, expr: "focus", look: [0.5, 0] },
+    { at: 7, hl: 2.4, z: 0.7, lean: -17, footF: [150, 0], footB: [-96, 0], handF: [230, -560], handB: [-170, -430], expr: "shock", open: true, look: [0.9, 0], head: { tilt: -8 } },
+    { at: 15, hl: 4.5, lean: 0, footF: [50, 0], footB: [-58, 0], handF: "rest", handB: "rest", open: false, head: { tilt: 0 } },
+    { at: 22, hl: 2.6, facing: -1, expr: "stern", look: [0.3, 0.1] },
+    { at: 25, hl: 4.5, handF: [-76, -486], handB: [124, -452], bendF: -1 },
+    { at: CUE.danger + 1, hl: 2.6, z: 0.7, head: { turn: -1, tilt: 5 }, look: [0.8, 0.2], expr: "worried", lean: -4 },
+    { at: 73, hl: 3.5, head: { turn: 1, tilt: 0 }, look: [0.3, 0.1], expr: "stern", lean: 0 },
+  ]), running, walk(f * 0.13, 200, 90));
+  const junior = stride(act(f, "junior", [
+    { at: 0, facing: -1, lean: 16, expr: "focus", look: [0.5, 0] },
+    { at: 7, hl: 2.4, z: 0.7, lean: -17, footF: [150, 0], footB: [-96, 0], handF: [210, -600], handB: [-170, -430], expr: "shock", open: true, look: [0.9, 0], head: { tilt: -8 } },
+    { at: 15, hl: 4.5, lean: 0, footF: [50, 0], footB: [-58, 0], handF: "rest", handB: "rest", open: false, head: { tilt: 0 } },
+    { at: 25, hl: 2.6, facing: 1, expr: "worried", look: [0.2, 0.2] },
+    { at: 28, hl: 4.5, handF: [40, -470], bendF: -1 },
+    { at: CUE.danger + 3, hl: 2.6, z: 0.7, head: { turn: -1, tilt: 5 }, look: [0.8, 0.1], expr: "shock", lean: -4 },
+    { at: 74, hl: 3.5, head: { turn: 1, tilt: 0 }, look: [0.2, 0.2], expr: "worried", lean: 0 },
+  ]), running, walk(f * 0.13 + 0.4, 200, 90));
   return (
-    <Move zoom={1 + 0.09 * hit(f, CUE.divider + 1, 9) + 0.05 * hit(f, CUE.danger, 8)} at={[540, 1280]} dx={sh[0]} dy={sh[1]}>
+    <Move zoom={1 + 0.08 * swell(f, CUE.divider, 2.5) + 0.045 * swell(f, CUE.danger, 3)} at={[540, 1280]} dx={sh[0]} dy={sh[1]}>
       <div style={{ position: "absolute", left: -60, top: -60, width: 600, height: H + 120, background: BLUE }} />
       <div style={{ position: "absolute", left: 540, top: -60, width: 600, height: H + 120, background: WHITE }} />
-      <Cutout name="senior_stand" x={xs - 14 * recoil} y={1940 - 26 * hop} scale={0.72} sx={sqx} sy={sqy * breathe} rot={-2.5 * recoil} smear={vs} />
-      <Cutout name="junior_stand" x={xj + 14 * recoil} y={1946 - 30 * hit(f, CUE.two + 2, 8)} scale={0.72} sx={jqx} sy={jqy * (2 - breathe)} rot={2.5 * recoil} smear={vj} />
+      <div style={{ position: "absolute", left: -60, top: G - 4, width: W + 120, height: 400, background: INK }} />
+      <Dust x={xs + 60} y={G - 6} p={ramp(f, 7, 22)} size={40} tone="white" dir={1} />
+      <Dust x={xj - 60} y={G - 6} p={ramp(f, 7, 22)} size={40} tone="ink" dir={-1} />
+      <Figure {...senior} x={xs} y={G} s={S} t={f} dy={(senior.dy ?? 0) + 20 * jolt} blink={blinks(f, 1)} sweat={sweating(f, CUE.danger + 4, 22)} />
+      <Figure {...junior} x={xj} y={G} s={S} t={f} dy={(junior.dy ?? 0) + 24 * swell(f, CUE.danger + 2, 3)} blink={blinks(f, 2)} sweat={sweating(f, 31, 24)} />
       {/* the divider: slams down the middle, later swallows everything */}
       <div style={{ position: "absolute", left: 540 - mix(19, 640, cover), top: H / 2 - (H / 2 + 80) * bar, width: mix(38, 1280, cover), height: (H + 160) * bar, background: INK }} />
       {/* the slab the line stands on */}
       <div style={{ position: "absolute", left: -60, top: -700 + slabY, width: W + 120, height: 1500, background: INK }} />
-      <Flash a={f === CUE.divider + 1 ? 0.9 : f === CUE.divider + 2 ? 0.4 : 0} />
-      <Flash a={f === CUE.danger ? 0.85 : f === CUE.danger + 1 ? 0.5 : f === CUE.danger + 2 ? 0.2 : 0} tone="blue" />
+      <Flash a={f === CUE.divider + 1 ? 0.55 : f === CUE.divider + 2 ? 0.25 : 0} />
+      <Flash a={f === CUE.danger ? 0.5 : f === CUE.danger + 1 ? 0.25 : 0} tone="blue" />
     </Move>
   );
 };

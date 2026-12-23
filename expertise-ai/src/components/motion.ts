@@ -24,8 +24,9 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** a repeatable random number 0–1 for an integer */
 export const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-/** controlled camera shake: [dx, dy] for an amplitude in px */
-export const shake = (f: number, amp: number, seed = 0): [number, number] => (amp < 0.2 ? [0, 0] : [(rnd(f * 3 + seed) - 0.5) * 2 * amp, (rnd(f * 3 + seed + 1) - 0.5) * 2 * amp]);
+/** controlled camera shake: [dx, dy] for an amplitude in px — two slow sines, so the frame swings and comes back
+ *  instead of jumping to a new place on every frame */
+export const shake = (f: number, amp: number, seed = 0): [number, number] => (amp < 0.2 ? [0, 0] : [Math.sin(f * 1.45 + seed * 1.7) * amp, Math.cos(f * 1.9 + seed * 2.3) * amp * 0.7]);
 /** squash & stretch on landing: [sx, sy] — wide and low at the impact, then a springy return */
 export const squash = (f: number, at: number, amount = 0.14): [number, number] => {
   if (f < at) return [1, 1];

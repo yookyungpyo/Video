@@ -45,7 +45,7 @@ export const MainComposition: React.FC<FilmProps> = ({ music = true, sfx = true,
           {on(7) ? <Scene07 f={f} /> : null}
           {on(8) ? <Scene08 f={f} /> : null}
           {on(9, 9) ? <BlindReveal p={ramp(f, CUE.clear8, SCENES[9].from, EASE.inOut)}><Scene09 f={f} /></BlindReveal> : null}
-          {on(10, 13) ? <CircleReveal x={540} y={870} r={f >= SCENES[10].from ? 9999 : mix(0, 2300, ramp(f, CUE.expand9, SCENES[10].from, EASE.in))}><Scene10 f={f} /></CircleReveal> : null}
+          {on(10, 13) ? <CircleReveal x={540} y={1050} r={f >= SCENES[10].from ? 9999 : mix(0, 2300, ramp(f, CUE.expand9, SCENES[10].from, EASE.in))}><Scene10 f={f} /></CircleReveal> : null}
         </>
       )}
       {/* scene 10, black part: the frame flips to white on the beat — the captions flip with it */}
