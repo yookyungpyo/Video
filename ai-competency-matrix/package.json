@@ -1,0 +1,22 @@
+{
+  "name": "ai-competency-matrix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reels — AI 시대의 역량 매트릭스 (9:16, 30 s, line-art + data-viz motion graphic, Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "preview": "node scripts/render.mjs preview",
+    "render": "node scripts/render.mjs final",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.441",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.441"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.3.0"
+  }
+}
