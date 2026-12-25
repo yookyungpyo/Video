@@ -17,8 +17,9 @@ export const Scene09: React.FC<SceneProps> = ({ f }) => {
   return (
     <g>
       <defs><radialGradient id="glow" gradientUnits="userSpaceOnUse" cx={540} cy={1010} r={540}><stop offset="0" stopColor={WHITE} stopOpacity="0.22" /><stop offset="1" stopColor={WHITE} stopOpacity="0" /></radialGradient></defs>
-      <g transform={`rotate(${f * 0.3} 540 1010)`}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M 540 1010 L 1080 968 L 1080 1052 Z" fill="url(#glow)" transform={`rotate(${i * 30} 540 1010)`} />)}</g>
-      {Array.from({ length: 16 }, (_, i) => { const u = frac((f - 690) / (46 + rnd(i) * 40) + rnd(i, 2)); return <circle key={i} cx={90 + rnd(i, 4) * 900 + Math.sin(f * 0.1 + i) * 8} cy={BASE - u * 640} r={3.5 + rnd(i, 6) * 4} fill={WHITE} opacity={0.75 * Math.sin(Math.PI * u) * seg(f, 700, 712)} />; })}
+      <g transform={`rotate(${f * 2} 540 1010)`}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M 540 1010 L 1080 968 L 1080 1052 Z" fill="url(#glow)" transform={`rotate(${i * 30} 540 1010)`} />)}</g>
+      {/* sparks rise in six lanes, four to a lane and evenly spaced: the picture repeats every 15 frames (see timeline "cuts") */}
+      {Array.from({ length: 24 }, (_, i) => { const lane = i % 6, u = frac((f - 690) / 60 + Math.floor(i / 6) / 4 + rnd(lane, 2)); return <circle key={i} cx={110 + lane * 172 + (rnd(lane, 4) - 0.5) * 90} cy={BASE - u * 640} r={3.5 + rnd(lane, 6) * 4} fill={WHITE} opacity={0.75 * Math.sin(Math.PI * u) * seg(f, 700, 712)} />; })}
       {BARS.map(([x, h], i) => { const g = step(f, c.bars[i], 3.6, 0.6), hh = Math.max(0, h * g); return <rect key={i} x={x - 33} y={BASE - hh} width={66} height={hh + 20} rx={9} fill={WHITE} opacity={0.94} />; })}
       {ad > 0 ? (
         <g fill="none" stroke={WHITE} strokeWidth={15} strokeLinecap="round" strokeLinejoin="round">
@@ -26,7 +27,7 @@ export const Scene09: React.FC<SceneProps> = ({ f }) => {
           {ad > 0.97 ? <path d="M 928 668 L 992 646 L 986 714" opacity={clamp((ad - 0.97) * 40)} /> : null}
         </g>
       ) : null}
-      <Robot x={872} y={1178 + Math.sin(f * 0.24) * 7 - 14 * Math.abs(Math.sin((Math.PI * (f - 697.5)) / 15))} s={1.3} rot={4 * Math.sin(f * 0.2)} sw={LINE} mood="happy" armL={62 + 16 * Math.sin(f * 0.6)} armR={62 + 16 * Math.sin(f * 0.6 + 1.4)} />
+      <Robot x={872} y={1178 - 18 * Math.abs(Math.sin((Math.PI * (f - 697.5)) / 15))} s={1.3} rot={3 * Math.sin((f * Math.PI * 2) / 15)} sw={LINE} mood="happy" armL={62 + 16 * Math.sin((f * Math.PI * 4) / 15)} armR={62 + 16 * Math.sin((f * Math.PI * 4) / 15 + 1.4)} />
       <Place x={60} y={BASE - 176 * s + hop} s={s}><Ink panel="p09" groups={["man"]} sw={sw} /></Place>
     </g>
   );

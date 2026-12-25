@@ -21,7 +21,7 @@ const cellsAt = (f: number, k: number): Record<Key, Cell> => {
     const q = QUAD[key], lit = step(f, LIT[key], 2.6, 0.6);
     const c: Cell = { disc: 1, color: tint(pale(q.color, 0.68), q.color, lit), face: 1, label: 0, bump: swell(f, LIT[key], 3) };
     if (f < 90) {
-      c.disc = step(f, c1.tokens[i], 2.6, 0.55); c.face = seg(f, c1.tokens[i] + 1, c1.tokens[i] + 10); c.bump = 0.5 * swell(f, c1.impact, 2.5);
+      c.disc = step(f, c1.tokens[i], 2.6, 0.55); c.face = seg(f, c1.tokens[i] + 1, c1.tokens[i] + 10); c.bump = 0.5 * swell(f, c1.impact, 2.5) + SCAN.reduce((n, sk, j) => n + (sk === key ? 0.7 * swell(f, c1.scan[j] + 4, 3) : 0), 0);   // the field the marker rests on answers
     } else if (f < c10.shrink[0]) {
       const j = HITS.indexOf(key), big = smooth((k - 0.5) * 2);
       if (j >= 0) { c.label = step(f, c7.hits[j], 2.4); c.cross = step(f, c7.hits[j] + 2, 2.4, 0.5) * big; c.bump = (c.bump ?? 0) + swell(f, c7.hits[j], 2.5) * big; }
@@ -60,7 +60,7 @@ export const Film: React.FC<{ music?: boolean; sfx?: boolean; only?: string }> =
   let mark: { x: number; y: number; o: number } | undefined;
   if (f < 90) {
     const n = c1.scan.filter((at) => f >= at).length;
-    if (n > 0) { const a = cellOf(p, SCAN[Math.max(0, n - 1)]), z = cellOf(p, SCAN[Math.max(0, n - 2)]), t = n > 1 ? outCubic(seg(f, c1.scan[n - 1], c1.scan[n - 1] + 2.5)) : 1; mark = { x: z[0] + (a[0] - z[0]) * t, y: z[1] + (a[1] - z[1]) * t - 0.012 * p.S, o: 1 }; }
+    if (n > 0) { const a = cellOf(p, SCAN[Math.max(0, n - 1)]), z = cellOf(p, SCAN[Math.max(0, n - 2)]), t = n > 1 ? inOut(seg(f, c1.scan[n - 1], c1.scan[n - 1] + 4.5)) : 1; mark = { x: z[0] + (a[0] - z[0]) * t, y: z[1] + (a[1] - z[1]) * t - 0.012 * p.S, o: 1 }; }
   } else if (fo.o > 0) { const a = cellOf(p, fo.a), z = cellOf(p, fo.b); mark = { x: a[0] + (z[0] - a[0]) * fo.t, y: a[1] + (z[1] - a[1]) * fo.t, o: fo.o * (1 - smooth(p.k * 3)) }; }
   const jolt = f >= T.s05.glitch[0] && f < T.s05.glitch[1] ? 1 : 0;
   const scene = (i: number) => { const S = SCENE_LIST[i]; return S && f >= WIN[i][0] && f < WIN[i][1] ? <S key={i} f={f} /> : null; };
