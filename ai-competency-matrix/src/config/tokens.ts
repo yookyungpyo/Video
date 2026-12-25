@@ -12,11 +12,21 @@ export const LINE = 6;
 export const BASE = 1338;
 export const T = timeline;
 export const SCENES = timeline.scenes as [number, number][];
-/** The film's own clock. All cues (timeline.json) are written on it; it starts at −lead, because scene 1 was given 2 s
- *  more (the two axes are introduced one by one, and the marker rests on every field), and it skips three stretches where
- *  the picture stands still or loops (the stop in scene 6, half a second of the cheer in scene 9, the hold of the last
- *  sentence), so the film is still 900 frames long. */
-export const inner = (frame: number) => { let f = frame - timeline.lead; for (const [at, n] of timeline.cuts) if (f >= at) f += n; return f; };
+/** The film's own clock. All cues (timeline.json) are written on it. It starts at −lead (scene 1 introduces the two axes
+ *  before anything else), and it runs slower through the stretches listed in `warp` — [from, to, frames on screen] — which
+ *  are the parts of each scene where a caption has to be read. Entrances, hits and transitions keep their speed.
+ *  The clock ends at 900; the film is `total` frames long. */
+export const END = timeline.scenes[timeline.scenes.length - 1][1];
+export const inner = (frame: number) => {
+  let f0 = -timeline.lead, o0 = 0;
+  for (const [a, b, n] of timeline.warp) {
+    const oa = o0 + (a - f0);
+    if (frame < oa) return f0 + (frame - o0);
+    if (frame < oa + n) return a + ((frame - oa) / n) * (b - a);
+    f0 = b; o0 = oa + n;
+  }
+  return f0 + (frame - o0);
+};
 export const KR = "Pretendard, sans-serif";
 export const fontCss = `
 @font-face { font-family: "Pretendard"; font-weight: 800; src: url(${staticFile("assets/fonts/Pretendard-ExtraBold.woff2")}) format("woff2"); }

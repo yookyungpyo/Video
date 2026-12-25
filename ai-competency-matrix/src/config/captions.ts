@@ -1,4 +1,4 @@
-import { BLUE, GREY, INK, ORANGE, RED, T, TOTAL, WHITE } from "./tokens";
+import { BLUE, END, GREY, INK, ORANGE, RED, T, WHITE } from "./tokens";
 
 /** Captions. `[…]` marks the word that carries the contrast (blue = "good at it").
  *  y is the baseline. Left-set over the character scenes, centred over the matrix scenes. */
@@ -15,7 +15,7 @@ const two = (i: number, a: string, b: string, at2: number): Cap => ({
 export const CAPTIONS: Cap[] = [
   { from: S[0][0], to: 79, align: "center", underline: { at: S[0][0] + 22, y: 690, w: 500 },
     lines: [{ text: "AI 시대,", at: S[0][0] - 30, size: 88, y: 440 }, { text: "당신은", at: S[0][0] + 3, size: 88, y: 546 }, { text: "[어디]에 있는가?", at: S[0][0] + 9, size: 92, y: 656 }] },
-  two(1, "업무는 [잘하는데]", "AI를 못한다.", T.s02.bubble[0] + 2),
+  two(1, "업무는 [잘하는데]", "AI를 못한다.", T.s02.bubble[0] - 6),
   { from: S[2][0], to: S[2][1], align: "left",
     lines: [{ text: "NO LEVERAGE", at: S[2][0] + 3, size: 100, y: 470, tag: { color: ORANGE, ink: INK, on: T.s03.activate } }, { text: "자신의 역량을 증폭시키지 못한다.", at: 206, size: 50, y: 578 }] },
   two(3, "업무는 못하는데", "AI를 [잘한다.]", T.s04.up + 2),
@@ -28,6 +28,6 @@ export const CAPTIONS: Cap[] = [
   two(7, "업무도 [잘하고]", "AI도 [잘한다.]", T.s08.join[0] + 8),
   { from: T.s09.wave[0] + 10, to: S[8][1], align: "left", white: true,
     lines: [{ text: "AI LEVERAGE", at: T.s09.wave[0] + 10, size: 100, y: 470, tag: { color: WHITE, ink: BLUE, on: T.s09.wave[0] + 10 } }, { text: "자신의 역량을 증폭시킨다.", at: 716, size: 50, y: 578 }] },
-  { from: T.s10.lines[0] - 2, to: TOTAL, align: "center", keep: true, underline: { at: 826, y: 734, w: 600 },
+  { from: T.s10.lines[0] - 2, to: END + 1, align: "center", keep: true, underline: { at: 826, y: 734, w: 600 },
     lines: [{ text: "AI 시대,", at: T.s10.lines[0], size: 88, y: 440 }, { text: "결국", at: T.s10.lines[1], size: 88, y: 550 }, { text: "둘 다 잘해야 한다.", at: T.s10.lines[2], size: 90, y: 674, tag: { color: BLUE, ink: WHITE, on: T.s10.lines[2] } }] },
 ];

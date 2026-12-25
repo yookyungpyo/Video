@@ -1,10 +1,10 @@
-// Check the rendered films: size, 30 fps, 900 frames, H.264 yuv420p + AAC 48 kHz, faststart — and save one frame from
+// Check the rendered films: size, 30 fps, 1200 frames, H.264 yuv420p + AAC 48 kHz, faststart — and save one frame from
 // the middle of every scene to output/stills/.   node scripts/verify.mjs
 import { execFileSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readSync } from "node:fs";
 
-const FRAMES = 900, FPS = 30;
-const SCENES = [[0, 150], [150, 240], [240, 330], [330, 420], [420, 510], [510, 585], [585, 645], [645, 735], [735, 810], [810, 900]];   // in frames of the finished film
+const FRAMES = 1200, FPS = 30;
+const SCENES = [[0, 165], [165, 285], [285, 405], [405, 510], [510, 630], [630, 735], [735, 840], [840, 945], [945, 1065], [1065, 1200]];   // in frames of the finished film
 const run = (args) => execFileSync("npx", args, { encoding: "utf8", shell: process.platform === "win32" });
 function faststart(file) {
   const fd = openSync(file, "r"), head = Buffer.alloc(1 << 20);
@@ -26,7 +26,7 @@ for (const [file, w, h] of [["output/ai-competency-matrix-final.mp4", 1080, 1920
     ["pixel format yuv420p", v.pix_fmt === "yuv420p", v.pix_fmt],
     ["faststart (moov first)", faststart(file), faststart(file) ? "moov before mdat" : "moov after mdat"],
     ["audio AAC 48 kHz", !!a && a.codec_name === "aac" && a.sample_rate === "48000", a ? `${a.codec_name} ${a.sample_rate} Hz ${a.channels}ch` : "none"],
-    ["duration 30 s", Math.abs(Number(probe.format.duration) - FRAMES / FPS) < 0.08, `${Number(probe.format.duration).toFixed(3)} s`],
+    ["duration 40 s", Math.abs(Number(probe.format.duration) - FRAMES / FPS) < 0.08, `${Number(probe.format.duration).toFixed(3)} s`],
   ];
   console.log(file);
   for (const [name, pass, got] of checks) { console.log(`  ${pass ? "✔" : "✘"} ${name.padEnd(24)} ${got}`); ok &&= pass; }

@@ -14,12 +14,17 @@ T = json.loads((ROOT / "src/config/timeline.json").read_text())
 SR, FPS, N = 48000, T["fps"], int(48000 * T["total"] / T["fps"])
 rng = np.random.default_rng(7)
 def t_of(frame):
-    """a cue on the film's own clock (timeline.json) -> seconds in the finished film: the clock starts at -lead and skips
-    the cuts (see `inner` in src/config/tokens.ts)"""
-    out = frame + T["lead"]
-    for at, n in T["cuts"]:
-        if frame >= at: out -= min(n, frame - at)
-    return out / FPS
+    """a cue on the film's own clock (timeline.json) -> seconds in the finished film (the inverse of `inner` in
+    src/config/tokens.ts: the clock starts at -lead and runs slower through the stretches in `warp`)"""
+    f0, o0 = -T["lead"], 0.0
+    for a, b, n in T["warp"]:
+        oa = o0 + (a - f0)
+        if frame < a: return (o0 + (frame - f0)) / FPS
+        if frame < b: return (oa + (frame - a) / (b - a) * n) / FPS
+        f0, o0 = b, oa + n
+    return (o0 + (frame - f0)) / FPS
+
+
 BEAT = 0.5                                                             # 120 BPM: one beat is 15 frames
 
 
@@ -172,47 +177,51 @@ def music():
     m = np.zeros((2, N))
     S = [a for a, _ in T["scenes"]]
     stop, back = T["s05"]["glitch"][0], T["s06"]["pan"][1]
+    nb = lambda i: int(round((F(T["scenes"][i][1]) - F(T["scenes"][i][0])) / BEAT))      # beats in a scene
     # 01 · almost nothing, then a rise into the hit that lands with the question
     put(m, F(T["s01"]["impact"]) - 0.75, riser(0.75), 0.16)
     put(m, F(T["s01"]["impact"]), boom(1.0), 0.75)
     for k in range(4): put(m, F(T["s01"]["impact"]) + 0.25 * (k + 1), shaker(), 0.12 + 0.03 * k)
     # 02 · the pulse starts: work getting done
-    for b in range(6):
+    for b in range(nb(1)):
         t = F(S[1]) + b * BEAT
         if b % 2 == 0: put(m, t, kick(), 0.6); put(m, t, pluck(A2 / 2, 0.4, 0.5, 0.16), 0.5)
         else: put(m, t, rim(), 0.2)
         for h in range(2):
             put(m, t + h * BEAT / 2, shaker(), 0.07); put(m, t + h * BEAT / 2, pluck([A3, C4, E4, C4][(2 * b + h) % 4], 0.22, 0.45), 0.14, 0.3 if h else -0.3)
     # 03 · heavy and low: the boulder
-    put(m, F(S[2]), pad([A2 / 2, E3 / 2, A2], 3.0, 0.4, 0.8), 0.36)
-    for b in range(6):
+    put(m, F(S[2]), pad([A2 / 2, E3 / 2, A2], nb(2) * BEAT, 0.4, 0.8), 0.36)
+    for b in range(nb(2)):
         t = F(S[2]) + b * BEAT
         if b % 2 == 0: put(m, t, kick(46, 30, 0.45, 0.14), 0.7)
-        if b in (3, 5): put(m, t, rim(1100, 0.03), 0.12)
+        if b % 2 and b >= 3: put(m, t, rim(1100, 0.03), 0.12)
     # 04 · quick and bright: the agent
     scale = [A3, C4, D4, E4, G4, A4, C5, D4 * 2, E5, G5]
-    for b in range(6):
+    for b in range(nb(3)):
         t = F(S[3]) + b * BEAT
         put(m, t, kick(), 0.55); put(m, t + BEAT / 2, shaker(), 0.1)
         if b % 2: put(m, t, rim(), 0.2)
-    n0 = F(T["s04"]["wake"])
+    n0 = F(S[3]) + BEAT * np.ceil((F(T["s04"]["wake"]) - F(S[3])) / BEAT * 4) / 4       # on the grid, from the moment the agent wakes
     k = 0
     while n0 + k * BEAT / 4 < F(stop):
         t = n0 + k * BEAT / 4
         up = min(len(scale) - 1, (k % 8) + (k // 16))                    # the line keeps climbing
-        put(m, t, pluck(scale[up], 0.16, 0.6, 0.05), 0.13 + 0.002 * k, 0.5 * np.sin(k)); k += 1
+        put(m, t, pluck(scale[up], 0.16, 0.6, 0.05), min(0.2, 0.13 + 0.002 * k), 0.5 * np.sin(k)); k += 1
     # 05 · still the same pulse, faster on top — until it is cut
-    for b in range(3):
-        t = F(S[4]) + b * BEAT
-        put(m, t, kick(), 0.6); put(m, t + BEAT / 4, shaker(), 0.1); put(m, t + BEAT / 2, shaker(), 0.12); put(m, t + 3 * BEAT / 4, shaker(), 0.1)
+    t = F(S[4])
+    while t < F(stop) - 0.05:
+        put(m, t, kick(), 0.6); put(m, t + BEAT / 4, shaker(), 0.1); put(m, t + BEAT / 2, shaker(), 0.12); put(m, t + 3 * BEAT / 4, shaker(), 0.1); t += BEAT
     # 06 · what is left slows down and stops
-    put(m, F(back), pad([A2 / 2, C3 / 2 * 2, E3], 2.6, 0.5, 1.2), 0.22)
-    for t, g in ((0.0, 0.5), (0.62, 0.42), (1.34, 0.32), (2.2, 0.2)): put(m, F(S[5]) + 0.3 + t, kick(44, 22, 0.5, 0.16), g)
+    put(m, F(back), pad([A2 / 2, C3 / 2 * 2, E3], F(S[6]) - F(back) - 0.1, 0.5, 1.2), 0.22)
+    t, gap, g = F(S[5]) + 0.3, 0.6, 0.5
+    while t < F(T["s06"]["stop"][1]):
+        put(m, t, kick(44, 22, 0.5, 0.16), g); t += gap; gap *= 1.22; g *= 0.82
     # 07 · a clock: something is missing
-    for k in range(8): put(m, F(S[6]) + k * BEAT / 2, rim(2100 if k % 2 else 1500, 0.012), 0.1 + 0.022 * k)
+    n7 = 2 * nb(6)
+    for k in range(n7): put(m, F(S[6]) + k * BEAT / 2, rim(2100 if k % 2 else 1500, 0.012), 0.1 + 0.16 * k / n7)
     put(m, F(S[7]) - 0.6, riser(0.6, 400, 5000), 0.1)
     # 08 · the build-up: two things approach each other
-    for b in range(6):
+    for b in range(nb(7)):
         t = F(S[7]) + b * BEAT
         put(m, t, kick(), 0.5)
         for h in range(2): put(m, t + h * BEAT / 2, pluck([C4, E4, G4, C5][(2 * b + h) % 4], 0.2, 0.5), 0.13)
@@ -241,16 +250,16 @@ def music():
     rise = [C4, E4, G4, C5, E5, G5, C5 * 2, E5 * 2, G5 * 2]
     k = 0; t = w + BEAT
     while t < F(S[9]) - 0.05:
-        put(m, t, pluck(rise[min(len(rise) - 1, k // 3)], 0.16, 0.6, 0.05), 0.12 + 0.004 * k, 0.5 * np.sin(k * 1.7)); k += 1; t += BEAT / 4
+        put(m, t, pluck(rise[min(len(rise) - 1, k // 4)], 0.16, 0.6, 0.05), min(0.26, 0.12 + 0.004 * k), 0.5 * np.sin(k * 1.7)); k += 1; t += BEAT / 4
     # 10 · it folds back into one field; the sentence lands with one hit, and a chord rings out
     f0 = F(S[9])
     put(m, f0, swipe(0.6, False), 0.22)
     for k in range(3): put(m, f0 + k * BEAT / 2, shaker(), 0.08)
     hit = F(T["s10"]["impact"])
     put(m, hit - 0.5, riser(0.5, 500, 9000), 0.22)
-    put(m, hit, boom(1.5), 1.0)
-    put(m, hit, pad([C3 / 2, C3, G3, C4, E4], 1.85, 0.02, 1.3), 0.36)
-    for i, fq in enumerate((C4, G4, C5, E5)): put(m, hit + 0.03 * i, pluck(fq, 1.4, 0.5, 0.5), 0.16, (i - 1.5) * 0.3)
+    put(m, hit, boom(1.8), 1.0)
+    put(m, hit, pad([C3 / 2, C3, G3, C4, E4], min(3.4, N / SR - hit - 0.05), 0.02, 1.6), 0.36)
+    for i, fq in enumerate((C4, G4, C5, E5)): put(m, hit + 0.03 * i, pluck(fq, 1.8, 0.5, 0.7), 0.16, (i - 1.5) * 0.3)
     m = reverb(m, 0.3)
     # the cut: from the glitch on there is no music until the next scene
     g = np.ones(N); a, z = int(F(stop) * SR), int(F(back) * SR); r = int(0.01 * SR)
@@ -311,7 +320,7 @@ def sfx():
     # 06 · whip left; everything runs down
     put(s, F(c6["pan"][0]), swipe(0.5, True), 0.45)
     n = int((F(c6["drain"][1]) - F(c6["drain"][0])) * SR); tt = np.arange(n) / SR
-    put(s, F(c6["drain"][0]), np.sin(2 * np.pi * np.cumsum(520 * (0.25 ** (tt / tt[-1]))) / SR) * np.sin(np.pi * tt / tt[-1]) ** 0.7, 0.11, -0.4)
+    put(s, F(c6["drain"][0]), np.sin(2 * np.pi * np.cumsum(520 * (0.25 ** (tt / tt[-1]))) / SR) * np.clip(np.sin(np.pi * tt / tt[-1]), 0, None) ** 0.7, 0.11, -0.4)
     for k, fq in enumerate((520, 390, 260, 174)): put(s, F(c6["stop"][0] + 4) + k * 0.16, blip(fq, fq * 0.8, 0.14, 0.08), 0.22 - 0.03 * k, 0.4)    # power down
     put(s, F(c6["tag"]), click(1300), 0.25)
     # 07 · the matrix again: three marks, one question

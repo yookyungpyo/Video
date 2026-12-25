@@ -1,7 +1,7 @@
 // Render the film.   node scripts/render.mjs [preview|final|all] [extra remotion args]
 //
 //   preview  output/ai-competency-matrix-preview.mp4   540×960, fast — look at this first
-//   final    output/ai-competency-matrix-final.mp4     1080×1920, 30 fps, 900 frames, H.264 yuv420p + AAC 48 kHz, faststart
+//   final    output/ai-competency-matrix-final.mp4     1080×1920, 30 fps, 1200 frames, H.264 yuv420p + AAC 48 kHz, faststart
 //
 // The faststart pass also writes the full Rec.709 colour tags (primaries, transfer, matrix) without re-encoding.
 // Extra args go to `remotion render`, e.g.  node scripts/render.mjs final --concurrency=4
