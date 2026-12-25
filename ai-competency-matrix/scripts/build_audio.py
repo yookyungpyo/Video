@@ -13,7 +13,13 @@ ROOT = Path(__file__).resolve().parent.parent
 T = json.loads((ROOT / "src/config/timeline.json").read_text())
 SR, FPS, N = 48000, T["fps"], int(48000 * T["total"] / T["fps"])
 rng = np.random.default_rng(7)
-t_of = lambda frame: frame / FPS
+def t_of(frame):
+    """a cue on the film's own clock (timeline.json) -> seconds in the finished film: the clock starts at -lead and skips
+    the cuts (see `inner` in src/config/tokens.ts)"""
+    out = frame + T["lead"]
+    for at, n in T["cuts"]:
+        if frame >= at: out -= min(n, frame - at)
+    return out / FPS
 BEAT = 0.5                                                             # 120 BPM: one beat is 15 frames
 
 
@@ -159,7 +165,7 @@ def record_stop(dur=0.32):
 
 
 A2, C3, E3, G3, A3, C4, D4, E4, G4, A4, C5, E5, G5 = 110, 130.8, 164.8, 196, 220, 261.6, 293.7, 329.6, 392, 440, 523.3, 659.3, 784
-F = lambda frame: frame / FPS
+F = t_of
 
 
 def music():
@@ -242,9 +248,9 @@ def music():
     for k in range(3): put(m, f0 + k * BEAT / 2, shaker(), 0.08)
     hit = F(T["s10"]["impact"])
     put(m, hit - 0.5, riser(0.5, 500, 9000), 0.22)
-    put(m, hit, boom(1.8), 1.0)
-    put(m, hit, pad([C3 / 2, C3, G3, C4, E4], 2.4, 0.02, 1.6), 0.36)
-    for i, fq in enumerate((C4, G4, C5, E5)): put(m, hit + 0.03 * i, pluck(fq, 1.6, 0.5, 0.6), 0.16, (i - 1.5) * 0.3)
+    put(m, hit, boom(1.5), 1.0)
+    put(m, hit, pad([C3 / 2, C3, G3, C4, E4], 1.85, 0.02, 1.3), 0.36)
+    for i, fq in enumerate((C4, G4, C5, E5)): put(m, hit + 0.03 * i, pluck(fq, 1.4, 0.5, 0.5), 0.16, (i - 1.5) * 0.3)
     m = reverb(m, 0.3)
     # the cut: from the glitch on there is no music until the next scene
     g = np.ones(N); a, z = int(F(stop) * SR), int(F(back) * SR); r = int(0.01 * SR)
@@ -260,6 +266,13 @@ def sfx():
     for i, f in enumerate(c1["tokens"]): put(s, F(f), click([1900, 2250, 2550, 3000][i]), 0.4, (-0.4, 0.4)[i % 2]); put(s, F(f), pop(520 + 60 * i), 0.3)
     for i, f in enumerate(c1["scan"]): put(s, F(f), click(3400), 0.16)
     put(s, F(c1["zoom"][0]), swipe(0.6, True), 0.5)
+    # the two axes are introduced one after the other: tag pops, a point runs from "low" to "high", the tag docks
+    for key, pan, base in (("nudgeY", -0.35, 520), ("nudgeX", 0.35, 620)):
+        a0, a1 = F(c1[key][0]), F(c1[key][1]); d = a1 - a0
+        put(s, a0, pop(base), 0.42, pan); put(s, a0 + 0.02, click(2400), 0.22, pan)
+        put(s, a0 + 0.12 * d, blip(base * 0.6, base * 2.4, 0.5 * d, 0.5), 0.2, pan)
+        put(s, a0 + 0.62 * d, click(3100), 0.4, pan); put(s, a0 + 0.62 * d, blip(base * 2.4, base * 2.4, 0.12, 0.06), 0.16, pan)
+        put(s, a0 + 0.72 * d, swipe(0.22, False), 0.14, pan)
     # 02 · checks and paper; the agent stays off
     for i, f in enumerate(c2["checks"]):
         put(s, F(f), click(2300 + 150 * i), 0.42); put(s, F(f + 9), thud(0.5), 0.28, 0.4); put(s, F(f + 2), blip(500 + 90 * i, 640 + 90 * i, 0.08), 0.12, -0.3)
@@ -355,7 +368,7 @@ def main():
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(out / f"{name}.wav"), "-c:a", "aac", "-b:a", "256k", str(out / f"{name}.m4a")], check=True)
     print(f"mix: {i1:.1f} LUFS integrated, true peak {p1:.1f} dBFS")
     for n in range(10):
-        a, z = [int(v / FPS * SR) for v in T["scenes"][n]]; seg = total[:, a:z]
+        a, z = [int(t_of(v) * SR) for v in T["scenes"][n]]; seg = total[:, a:z]
         print(f"  scene {n + 1:02d}: rms {20 * np.log10(np.sqrt((seg ** 2).mean()) + 1e-9):6.1f} dBFS, peak {20 * np.log10(np.abs(seg).max() + 1e-9):6.1f}")
     (out / "mix.wav").unlink()
 

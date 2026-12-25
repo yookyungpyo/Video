@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readSync } from "node:fs";
 
 const FRAMES = 900, FPS = 30;
-const SCENES = [[0, 90], [90, 180], [180, 270], [270, 360], [360, 450], [450, 540], [540, 600], [600, 690], [690, 780], [780, 900]];
+const SCENES = [[0, 135], [135, 225], [225, 315], [315, 405], [405, 495], [495, 570], [570, 630], [630, 720], [720, 810], [810, 900]];   // in frames of the finished film
 const run = (args) => execFileSync("npx", args, { encoding: "utf8", shell: process.platform === "win32" });
 function faststart(file) {
   const fd = openSync(file, "r"), head = Buffer.alloc(1 << 20);

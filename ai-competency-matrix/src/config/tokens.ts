@@ -12,6 +12,10 @@ export const LINE = 6;
 export const BASE = 1338;
 export const T = timeline;
 export const SCENES = timeline.scenes as [number, number][];
+/** The film's own clock. All cues (timeline.json) are written on it; it starts at −lead, because scene 1 was given 1.5 s
+ *  more so that the two axes can be read, and it skips two stretches where the picture stands still (the stop in scene 6,
+ *  the hold of the last sentence), so the film is still 900 frames long. */
+export const inner = (frame: number) => { let f = frame - timeline.lead; for (const [at, n] of timeline.cuts) if (f >= at) f += n; return f; };
 export const KR = "Pretendard, sans-serif";
 export const fontCss = `
 @font-face { font-family: "Pretendard"; font-weight: 800; src: url(${staticFile("assets/fonts/Pretendard-ExtraBold.woff2")}) format("woff2"); }

@@ -5,11 +5,11 @@ import { Cell, Matrix } from "./components/Matrix";
 import { Captions } from "./components/Type";
 import { inCubic, inOut, outCubic, seg, smooth, step, swell } from "./components/motion";
 import { LIT, blue, cellOf, focus, gauges, hudShow, pose } from "./config/state";
-import { BASE, BLUE, H, INK, KEYS, Key, MUTE, ORANGE, QUAD, T, W, WHITE, fontCss, pale, tint } from "./config/tokens";
+import { BASE, BLUE, H, INK, KEYS, Key, MUTE, ORANGE, QUAD, T, W, WHITE, fontCss, inner, pale, tint } from "./config/tokens";
 import { SCENE_LIST } from "./scenes";
 
 /** when each scene's drawing is on screen (scene 8 stays until the blue has passed over it, scene 9 until it has folded away) */
-const WIN = [[0, 90], [90, 180], [180, 270], [270, 360], [360, 450], [450, 540], [540, 600], [600, T.s09.wave[1]], [T.s09.wave[0], T.s10.shrink[1]], [780, 900]];
+const WIN = [[T.scenes[0][0], 90], [90, 180], [180, 270], [270, 360], [360, 450], [450, 540], [540, 600], [600, T.s09.wave[1]], [T.s09.wave[0], T.s10.shrink[1]], [780, 900]];
 const HITS: Key[] = ["tl", "br", "bl"];             // the order the story visited them
 const SCAN: Key[] = ["tl", "tr", "br", "bl", "tl"];
 
@@ -41,14 +41,16 @@ const cellsAt = (f: number, k: number): Record<Key, Cell> => {
 
 /** only: "type" → the captions alone, white on black (for scripts/check_safe.py) · "art" → the drawings alone */
 export const Film: React.FC<{ music?: boolean; sfx?: boolean; only?: string }> = ({ music = true, sfx = true, only = "" }) => {
-  const f = useCurrentFrame();
+  const f = inner(useCurrentFrame());
   const p = pose(f), g = gauges(f), b = blue(f), fo = focus(f), c1 = T.s01, c10 = T.s10;
   const cells = cellsAt(f, p.k);
   // scene 1: the lines grow out of the middle; the last frames take them back there, so the film loops
   const back = inCubic(seg(f, c10.retract[0] + 4, c10.retract[1]));
   const cross = f < 90 ? outCubic(seg(f, c1.cross[0], c1.cross[1])) : 1 - back;
   const axes = f < 90 ? inOut(seg(f, c1.axes[0], c1.axes[1])) : 1 - back;
-  const labels = (f < 90 ? smooth(seg(f, 14, 26)) : 1 - seg(f, c10.retract[0], c10.retract[0] + 6)) * smooth((p.k - 0.6) / 0.4);
+  const labels = (f < 90 ? 1 : 1 - seg(f, c10.retract[0], c10.retract[0] + 6)) * smooth((p.k - 0.6) / 0.4);
+  // scene 1: each axis is introduced on its own — first the work, then the AI — before anyone is placed in the matrix
+  const nudge: [number, number] = f < 90 ? [seg(f, c1.nudgeY[0], c1.nudgeY[1]), seg(f, c1.nudgeX[0], c1.nudgeX[1])] : [1, 1];
   // scene 1 → 2: the camera dives into the first field
   const dive = 1 + 5.5 * inCubic(seg(f, c1.zoom[0], c1.zoom[1])), [dx, dy] = cellOf(p, "tl");
   const wash = f < c1.zoom[1] ? seg(f, c1.zoom[1] - 10, c1.zoom[1]) : 1 - smooth(seg(f, c1.zoom[1], c1.zoom[1] + 6));
@@ -82,7 +84,7 @@ export const Film: React.FC<{ music?: boolean; sfx?: boolean; only?: string }> =
           {showMatrix > 0 ? (
             <g clipPath="url(#field)" opacity={showMatrix}>
               <g transform={`translate(${dx} ${dy}) scale(${f < 90 ? dive : born}) translate(${-dx} ${-dy})`} style={f < 90 ? undefined : { transformOrigin: `${p.cx}px ${p.cy}px` }}>
-                <Matrix cx={p.cx} cy={p.cy} S={p.S} big={p.k} cross={cross} axes={axes} labels={labels} cells={cells} mark={mark} f={f} />
+                <Matrix cx={p.cx} cy={p.cy} S={p.S} big={p.k} cross={cross} axes={axes} labels={labels} nudge={nudge} cells={cells} mark={mark} f={f} />
               </g>
             </g>
           ) : null}

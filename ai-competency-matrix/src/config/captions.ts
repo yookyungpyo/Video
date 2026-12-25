@@ -13,8 +13,8 @@ const two = (i: number, a: string, b: string, at2: number): Cap => ({
 });
 
 export const CAPTIONS: Cap[] = [
-  { from: 0, to: 84, align: "center", underline: { at: 26, y: 690, w: 500 },
-    lines: [{ text: "AI 시대,", at: -30, size: 88, y: 440 }, { text: "당신은", at: 3, size: 88, y: 546 }, { text: "[어디]에 있는가?", at: 9, size: 92, y: 656 }] },
+  { from: S[0][0], to: 79, align: "center", underline: { at: S[0][0] + 22, y: 690, w: 500 },
+    lines: [{ text: "AI 시대,", at: S[0][0] - 30, size: 88, y: 440 }, { text: "당신은", at: S[0][0] + 3, size: 88, y: 546 }, { text: "[어디]에 있는가?", at: S[0][0] + 9, size: 92, y: 656 }] },
   two(1, "업무는 [잘하는데]", "AI를 못한다.", T.s02.bubble[0] + 2),
   { from: S[2][0], to: S[2][1], align: "left",
     lines: [{ text: "NO LEVERAGE", at: S[2][0] + 3, size: 100, y: 470, tag: { color: ORANGE, ink: INK, on: T.s03.activate } }, { text: "자신의 역량을 증폭시키지 못한다.", at: 206, size: 50, y: 578 }] },
