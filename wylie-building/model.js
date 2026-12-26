@@ -1,6 +1,7 @@
 // 와일리 빌딩 3D 모형의 본체. 웹 페이지(building.js)와 릴스(../wylie-reel)가 함께 쓴다.
 // 단위는 미터, y가 위, +z가 학동로(북쪽), -x가 강남구청역(동쪽).
 // opt.route: 강남구청역 2번 출구부터 이어지는 실제 거리(약 105m)와 걸어가는 사람을 더한다.
+// opt.open: 1층 현관문과 4층 정면 창 한 칸을 열고, 4층에 두 손을 내민 사람을 세운다 (종이비행기 영상용).
 // opt.crowd: 자리마다 앉은 사람을 더하고, 서 있는 사람을 움직일 수 있게 따로 만든다.
 function createWylie(THREE, gl, opt = {}) {
 // ---------------------------------------------------------------- 외관 설정
@@ -16,11 +17,11 @@ const LOOK = {
 const W = 21.6, D = 16.4;               // 기준층 폭, 깊이 (연면적에서 역산)
 const X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2;
 const CX = 6.8;                         // 이 선부터 오른쪽이 계단·엘리베이터 코어
-const TZ = 3.2;                         // 6층은 여기까지 물러나고 앞은 테라스
+const TZ = 3.2;                         // 맨 위 7층은 여기까지 물러나고 앞은 테라스
 const SL = .35;                         // 슬래브 두께
-const ORDER = ['B2', 'B1', '1', '2', '3', '4', '5', '6', 'R'];
-const Y = { B2: -6.9, B1: -3.5, 1: 0, 2: 4.5, 3: 8.1, 4: 11.7, 5: 15.3, 6: 18.9, R: 22.5 };
-const H = { B2: 3.4, B1: 3.5, 1: 4.5, 2: 3.6, 3: 3.6, 4: 3.6, 5: 3.6, 6: 3.6 };
+const ORDER = ['B2', 'B1', '1', '2', '3', '4', '5', '6', '7', 'R'];
+const Y = { B2: -6.9, B1: -3.5, 1: 0, 2: 4.5, 3: 8.1, 4: 11.7, 5: 15.3, 6: 18.9, 7: 22.5, R: 26.1 };
+const H = { B2: 3.4, B1: 3.5, 1: 4.5, 2: 3.6, 3: 3.6, 4: 3.6, 5: 3.6, 6: 3.6, 7: 3.6 };
 
 gl.outputEncoding = THREE.sRGBEncoding;
 gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -135,14 +136,14 @@ const earth = new THREE.Group(), block = new THREE.Group(); scene.add(earth, blo
 function solid(g, axis, p, a, b, y, h, m = M.stone, t = .4) {
   axis === 'x' ? box(g, m, (a + b) / 2, y, p, b - a, h, t) : box(g, m, p, y, (a + b) / 2, t, h, b - a);
 }
-function windows(g, axis, p, a, b, y, h, { n, sill = 0, head = .35, pier = LOOK.pier, m = M.stone }) {
+function windows(g, axis, p, a, b, y, h, { n, sill = 0, head = .35, pier = LOOK.pier, m = M.stone, open = -1 }) { // open: 유리를 뺄 칸 번호
   const top = y + h - SL;
   solid(g, axis, p, a, b, y - SL, SL + sill, m);
   solid(g, axis, p, a, b, top - head, head, m);
-  solid(g, axis, p, a, b, y + sill, h - SL - head - sill, M.glass, .05);
   const s = (b - a) / n;
+  for (const [c, d] of open < 0 ? [[a, b]] : [[a, a + open * s], [a + (open + 1) * s, b]]) solid(g, axis, p, c, d, y + sill, h - SL - head - sill, M.glass, .05);
   for (let i = 0; i <= n; i++) { const c = a + i * s; solid(g, axis, p, c - pier / 2, c + pier / 2, y - SL + .002, h - .004, m, .62); }
-  for (let i = 0; i < n; i++) { const c = a + (i + .5) * s; solid(g, axis, p, c - .03, c + .03, y + sill, h - SL - head - sill, M.frame, .12); }
+  for (let i = 0; i < n; i++) if (i !== open) { const c = a + (i + .5) * s; solid(g, axis, p, c - .03, c + .03, y + sill, h - SL - head - sill, M.frame, .12); }
   solid(g, axis, p, a, b, y + sill, .07, M.frame, .14); solid(g, axis, p, a, b, top - head - .07, .07, M.frame, .14);
 }
 
@@ -155,6 +156,8 @@ function person(g0, x0, y0, z0, r0, top = M.purple) {
   if (opt.crowd) { g = new THREE.Group(); g0.add(g); g.position.set(x, y, z); g.rotation.y = r; crew.push({ g, x, y, z, r }); x = y = z = r = 0; }
   const o = at(g, x, y, z, r), s = rnd(.94, 1.05); o('cyl', M.denim, -.1, 0, 0, .17, .82 * s, .19); o('cyl', M.denim, .1, 0, 0, .17, .82 * s, .19); o('box', M.white, -.1, 0, .05, .15, .08, .28); o('box', M.white, .1, 0, .05, .15, .08, .28); o('sph', top, 0, 1.1 * s, 0, .5, .74, .34); o('cyl', top, -.27, .78 * s, .03, .13, .56, .13, 0, 0, -.1); o('cyl', top, .27, .78 * s, .03, .13, .56, .13, 0, 0, .1); o('sph', M.skin, 0, 1.6 * s, .02, .25, .29, .26); o('sph', M.black, 0, 1.66 * s, -.03, .29, .27, .28);
 }
+// 두 손을 앞으로 내밀어 받는 사람. 손바닥은 바닥에서 약 1.45m
+function catcher(g, x, y, z, r, top = M.yellow) { const o = at(g, x, y, z, r); for (const a of [-.1, .1]) { o('cyl', M.denim, a, 0, 0, .17, .82, .19); o('box', M.white, a, 0, .05, .15, .08, .28); } o('sph', top, 0, 1.1, 0, .5, .74, .34); for (const a of [-1, 1]) { o('cyl', top, a * .24, 1.24, .06, .13, .46, .13, 0, 1.25, a * .22); o('sph', M.skin, a * .15, 1.42, .54, .14, .08, .18); } o('sph', M.skin, 0, 1.62, .03, .25, .29, .26, 0, -.15); o('sph', M.black, 0, 1.68, -.03, .29, .27, .28); }
 function sit(g, x, y, z, r, top = M.purple) { const o = at(g, x, y, z, r), s = .97; o('box', M.denim, -.1, .44, .2, .16, .16, .5); o('box', M.denim, .1, .44, .2, .16, .16, .5); o('cyl', M.denim, -.1, 0, .42, .15, .48, .15); o('cyl', M.denim, .1, 0, .42, .15, .48, .15); o('sph', top, 0, .86 * s, 0, .5, .74, .34); o('cyl', top, -.25, .66, .14, .13, .46, .13, 0, .7, 0); o('cyl', top, .25, .66, .14, .13, .46, .13, 0, .7, 0); o('sph', M.skin, 0, 1.36 * s, .03, .25, .29, .26); o('sph', M.black, 0, 1.42 * s, -.02, .29, .27, .28); }
 // 자리마다 정해진 순서로 사람을 앉힌다 (rnd를 쓰지 않아 다른 배치는 그대로)
 let seat = 0; const seated = (g, x, y, z, r, wy) => { const i = seat++; if (opt.crowd && [0, 2, 3, 5, 7, 8].includes(i % 10)) sit(g, x, y, z, r, wy ? [M.purple, M.purple, M.white, M.purple, M.yellow][i % 5] : [M.white, M.steel, M.denim, M.violet][i % 4]); };
@@ -216,10 +219,13 @@ for (const k of ['B2', 'B1']) {
   solid(g, 'x', Z0, X0 - .2, X1, -SL, H[1], M.stone); solid(g, 'z', X0, Z0, -2.6, -SL, H[1], M.stone);
   windows(g, 'z', X0, -2.6, Z1 - 1.2, y, H[1], { n: 4, head: .5 });
   // 정면은 1.2m 물러난 통유리
-  const zf = Z1 - 1.2; solid(g, 'x', zf, X0, CX, 0, c - .3, M.glass, .06); solid(g, 'x', zf, X0, CX, c - .3, .3, M.frame, .2); solid(g, 'x', zf, X0, CX, 0, .08, M.frame, .14);
-  for (let i = 0; i <= 8; i++) box(g, M.frame, X0 + i * 2.2, 0, zf, .08, c, .16);
+  const zf = Z1 - 1.2; for (const [a, b] of opt.open ? [[X0, 3.4], [5.4, CX]] : [[X0, CX]]) solid(g, 'x', zf, a, b, 0, c - .3, M.glass, .06); solid(g, 'x', zf, X0, CX, c - .3, .3, M.frame, .2); solid(g, 'x', zf, X0, CX, 0, .08, M.frame, .14);
+  for (let i = 0; i <= 8; i++) if (!opt.open || i !== 7) box(g, M.frame, X0 + i * 2.2, 0, zf, .08, c, .16);
   for (const x of [-10.5, -4.2, 2.1]) box(g, M.stone, x, 0, Z1 - .15, .75, c + .001, .75);
-  box(g, M.black, 4.4, 0, zf, 2, 2.6, .1); box(g, M.glass, 4.4, .06, zf + .06, 1.8, 2.45, .05); for (const x of [4.25, 4.55]) box(g, M.steel, x, .8, zf + .14, .04, .9, .04);
+  if (opt.open) { // 안쪽으로 활짝 열린 유리문
+    for (const x of [3.36, 5.44]) { box(g, M.frame, x, 0, zf, .1, 2.7, .16); box(g, M.clear, x, .05, zf - .52, .05, 2.5, .95); box(g, M.frame, x, 0, zf - 1, .07, 2.6, .07); }
+    box(g, M.frame, 4.4, 2.62, zf, 2.1, .1, .16); solid(g, 'x', zf, 3.4, 5.4, 2.72, c - 3.02, M.glass, .06);
+  } else { box(g, M.black, 4.4, 0, zf, 2, 2.6, .1); box(g, M.glass, 4.4, .06, zf + .06, 1.8, 2.45, .05); for (const x of [4.25, 4.55]) box(g, M.steel, x, .8, zf + .14, .04, .9, .04); }
   box(g, M.frame, 4.4, 2.95, Z1 + .5, 3.4, .16, 2.8); box(g, M.purple, 4.4, 2.96, Z1 + 1.92, 3.4, .14, .05); // 캐노피
   solid(g, 'x', Z0 + .35, X0 + .2, CX - .1, 0, c, M.brick, .2); // 안쪽 벽돌 벽
   for (const [a, b] of [[-10.3, -5.2], [-2.8, 2.6]]) for (let i = 0; i < 4; i++) { const w = b - a, d = 3.4 - i * .85; box(g, M.wood, (a + b) / 2, i * .45, Z0 + .5 + d / 2, w, .45, d); if (i) for (const t of [.28, .72]) box(g, M.white, a + w * t, (i + 1) * .45, Z0 + .75 + d - .5, .42, .28, .3); }
@@ -235,6 +241,7 @@ for (const k of ['B2', 'B1']) {
   box(g, M.white, -9.9, 0, .1, .8, 1.05, 4.4); for (let i = 0; i < 4; i++) { cyl(g, M.ash, -8.95, .7, -1.5 + i * 1.05, .38, .07, .38); cyl(g, M.black, -8.95, 0, -1.5 + i * 1.05, .06, .7, .06); }
   box(g, M.walnut, -5.7, .7, 1.4, 1.05, .09, 5.4); for (const z of [-.7, 3.5]) box(g, M.black, -5.7, 0, z, .8, .7, .1);
   for (let i = 0; i < 5; i++) { chair(g, -6.55, 0, -.6 + i, Math.PI / 2, M.ash); chair(g, -4.85, 0, -.6 + i, -Math.PI / 2, M.ash); }
+  if (opt.open) [[-6.55, .4, 1, M.purple], [-6.55, 2.4, 1, M.white], [-4.85, -.6, -1, M.denim], [-4.85, 1.4, -1, M.yellow], [-4.85, 2.4, -1, M.violet]].forEach(([x, z, d, m]) => sit(g, x, .02, z, d * Math.PI / 2, m)); // 긴 테이블에서 이야기하는 사람들
   box(g, M.white, -.6, 0, -1.7, 3.9, .3, .95); box(g, M.orange, -.6, .3, -1.7, 3.9, .18, .95); box(g, M.orange, -.6, .48, -2.1, 3.9, .42, .16);
   box(g, M.white, -2.1, 0, -.2, .95, .3, 2.1); box(g, M.orange, -2.1, .3, -.2, .95, .18, 2.1); box(g, M.orange, -2.5, .48, -.2, .16, .42, 2.1);
   cyl(g, M.walnut, -.2, .36, -.1, .95, .05, .95); cyl(g, M.black, -.2, 0, -.1, .08, .36, .08);
@@ -246,11 +253,11 @@ for (const k of ['B2', 'B1']) {
 for (let i = 0; i < 5; i++) { box(F[2], M.black, -9 + i * 3.6, Y[2] - SL - .5, 0, .06, .05, 13); for (let j = 0; j < 4; j++) cyl(F[2], M.warm, -9 + i * 3.6, Y[2] - SL - .72, -5 + j * 3.4, .14, .22, .14); }
 for (const x of [-6, 1.5]) put('cyl', F[2], M.steel, x, Y[2] - SL - .35, -6.5, .35, 13, .35, 0, Math.PI / 2);
 
-// ---------------------------------------------------------------- 2~5층
-for (const k of ['2', '3', '4', '5']) {
-  const g = F[k], y = Y[k], h = H[k], c = h - SL, wy = k > 3;
+// ---------------------------------------------------------------- 2~6층
+for (const k of ['2', '3', '4', '5', '6']) {
+  const g = F[k], y = Y[k], h = H[k], c = h - SL, wy = k === '4' || k === '5';
   slab(k, Z1, wy ? M.tile : M.carpet); core(k);
-  windows(g, 'x', Z1, X0, CX, y, h, { n: LOOK.frontBays });
+  windows(g, 'x', Z1, X0, CX, y, h, { n: LOOK.frontBays, open: opt.open && k === '4' ? 3 : -1 });
   windows(g, 'z', X0, Z0, Z1, y, h, { n: LOOK.sideBays, sill: .8, pier: .5 });
   windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3 });
   for (const x of [-7.6, -1, 4.9]) for (const z of [-4, 4.6]) box(g, wy ? M.white : M.concrete, x, y, z, .6, c, .6);
@@ -265,6 +272,7 @@ for (const k of ['2', '3', '4', '5']) {
       island(g, -6.4, y, -1, 3, M.screen); island(g, -6.4, y, 2.2, 3, M.screen); island(g, -6.4, y, 5.6, 3, M.screen);
       island(g, 1.9, y, 1.2, 3, M.screen); island(g, 1.9, y, 5.6, 3, M.screen); island(g, 2.4, y, -5.6, 3, M.screen);
       person(g, -3.2, y, .8, 1); person(g, 5.3, y, 3, -1.5, M.white); person(g, -.6, y, -2.4, .3);
+      if (opt.open) catcher(g, -2.3, y, -2.7, -.3);
     } else {
       island(g, -1.4, y, -5.6, 3, M.screen); island(g, 3.6, y, -5.6, 2, M.screen);
       island(g, -6.4, y, -.8, 3, M.screen); island(g, -6.4, y, 2.4, 3, M.screen); island(g, .6, y, -1.6, 3, M.screen);
@@ -279,11 +287,11 @@ for (const k of ['2', '3', '4', '5']) {
   }
 }
 
-// ---------------------------------------------------------------- 6층과 테라스
+// ---------------------------------------------------------------- 7층과 테라스
 {
-  const g = F[6], y = Y[6], h = H[6], c = h - SL;
+  const g = F[7], y = Y[7], h = H[7], c = h - SL;
   box(g, M.slab, 0, y - SL, 0, W - .3, SL - .02, D - .3); box(g, M.carpet, (X0 + CX) / 2, y - .02, (Z0 + TZ) / 2, CX - X0 - .3, .025, TZ - Z0 - .2); box(g, M.tile, (CX + X1) / 2, y - .02, 0, X1 - CX - .3, .024, D - .3);
-  core('6'); ceilingLights('6');
+  core('7'); ceilingLights('7');
   windows(g, 'x', TZ, X0, CX, y, h, { n: LOOK.frontBays, pier: .16, m: M.frame });
   windows(g, 'z', X0, Z0, TZ, y, h, { n: 4, sill: .8, pier: .5 }); windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3 });
   box(g, M.deck, (X0 + CX) / 2, y - .02, (TZ + Z1) / 2, CX - X0 - .3, .06, Z1 - TZ - .2);
@@ -491,7 +499,7 @@ const hemi = new THREE.HemisphereLight('#ffffff', '#b9a4e6', .75); scene.add(hem
 const sun = new THREE.DirectionalLight('#fff1dc', 2.6); sun.position.set(-38, 52, 46); sun.target.position.set(0, 4, 2); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 40, bottom: -34, near: 10, far: 150 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
-const glow = [['1', -2, 3.2, 2.5, '#ffb566', 260], ['4', -3, 2.4, 3.5, '#dcc4ff', 330], ['5', -2, 2.4, 3.5, '#dcc4ff', 330], ['6', -2, 2.4, -1, '#ffe3bd', 150], ['2', -2, 2.4, 3, '#ffe3bd', 150], ['3', -2, 2.4, 3, '#ffe3bd', 150], ['R', -2, 3.2, 0, '#ffb14a', 90], ['1', 3, 5.6, 17, '#ffc98a', 120], ...(opt.route ? [['1', -99, 4.6, 13, '#ffd9a0', 130], ['1', -58, 4.6, 14, '#ffd9a0', 130]] : [])].map(([k, x, y, z, c, p]) => { const l = new THREE.PointLight(c, 0, 20, 1.8); l.position.set(x, Y[k] + y, z); F[k].add(l); return [l, p, k]; });
+const glow = [['1', -2, 3.2, 2.5, '#ffb566', 260], ['4', -3, 2.4, 3.5, '#dcc4ff', 330], ['5', -2, 2.4, 3.5, '#dcc4ff', 330], ['7', -2, 2.4, -1, '#ffe3bd', 150], ['6', -2, 2.4, 3, '#ffe3bd', 150], ['2', -2, 2.4, 3, '#ffe3bd', 150], ['3', -2, 2.4, 3, '#ffe3bd', 150], ['R', -2, 3.2, 0, '#ffb14a', 90], ['1', 3, 5.6, 17, '#ffc98a', 120], ...(opt.route ? [['1', -99, 4.6, 13, '#ffd9a0', 130], ['1', -58, 4.6, 14, '#ffd9a0', 130]] : [])].map(([k, x, y, z, c, p]) => { const l = new THREE.PointLight(c, 0, 20, 1.8); l.position.set(x, Y[k] + y, z); F[k].add(l); return [l, p, k]; });
 gl.physicallyCorrectLights = true;
 
 const A = new THREE.Color(), B2 = new THREE.Color(), mix = (a, b, t, out) => out.copy(A.set(a)).lerp(B2.set(b), t);

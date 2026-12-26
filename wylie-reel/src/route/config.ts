@@ -50,8 +50,8 @@ export const CAMERA: RouteCam[] = [
   { f: 380, follow: 1, az: -1.45, el: 0.105, d: 20.5, x: 0.8, y: 1.7, z: 12.5, shift: 282, ease: "linear" },
   { f: 436, follow: 1, az: -1.38, el: 0.11, d: 22, x: 1.4, y: 1.8, z: 12.2, shift: 274, ease: "linear" },
   // 6. 물러나 건물 전체
-  { f: 506, follow: 0, az: -0.44, el: 0.125, d: 110, x: 0.6, y: 13.4, z: 0, shift: 62 },
-  { f: 599, follow: 0, az: -0.27, el: 0.115, d: 102, x: 0.6, y: 13.4, z: 0, shift: 62, ease: "out" },
+  { f: 506, follow: 0, az: -0.44, el: 0.125, d: 121, x: 0.6, y: 15.2, z: 0, shift: 62 },
+  { f: 599, follow: 0, az: -0.27, el: 0.115, d: 112, x: 0.6, y: 15.2, z: 0, shift: 62, ease: "out" },
 ];
 export const FOV = 40;
 /** 빠르게 넘어가는 구간에 겹쳐 그리는 횟수(움직임 번짐). 1이면 끔 */
@@ -59,7 +59,7 @@ export const BLUR = { samples: 6, shutter: 0.55, minSpeed: 0.3 };
 
 /** 낮(0) → 밤(1), 그리고 층마다 불이 켜지는 프레임. 4층과 5층은 말하는 순간에 켜진다 */
 export const NIGHT: [number, number] = [440, 492];
-export const DIM: Record<string, number> = { "1": 0.8, "2": 0.16, "3": 0.16, "6": 0.16, R: 0.45 };
+export const DIM: Record<string, number> = { "1": 0.8, "2": 0.16, "3": 0.16, "6": 0.16, "7": 0.16, R: 0.45 };
 export const FLOORS_ON: Record<string, number> = { "4": 468, "5": 489 };
 export const SIGN_ON = 505;
 
