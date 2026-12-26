@@ -43,9 +43,9 @@ fx = Track(DUR)
 fx.put(street(20) * env(20, .3, 1.8), 0, .085)
 # 1. 지도 위로 노란 길이 그려진다
 t = t_(2.0); k = np.clip(t / 2, 0, 1); f0 = 300 + 620 * k ** 1.3
-fx.put(sine(1, np.cumsum(f0) / SR) * env(2.0, .15, .25) * (.55 + .45 * np.sign(sine(13, t))), 6, .045)
-fx.put(slide(2.0), 6, .1)
-fx.put(snap(1.1), 1, .22, -.4); fx.put(snap(1.35), 58, .34, .35); fx.put(ding(1174.7, .7), 59, .05, .3)
+fx.put(sine(1, np.cumsum(f0) / SR) * env(2.0, .15, .25) * (.55 + .45 * np.sign(sine(13, t))), 6, .02)
+fx.put(slide(2.0), 6, .05)
+fx.put(snap(1.1), 0, .08, -.4); fx.put(snap(1.35), 58, .34, .35); fx.put(ding(1174.7, .7), 59, .05, .3)
 # 2~5. 발소리, 빠르게 넘어가기, 번호
 for i, q in enumerate(steps()):
     ramp = any(a + 4 < q < b - 3 for a, b in RAMPS)

@@ -77,4 +77,5 @@ npm run render     # output/wylie-reel.mp4 로 저장
 
 - 출구, 정류장, 골목의 위치는 OpenStreetMap에서 잰 값입니다. 주변 건물의 높이와 모양, 번호 간판은 연출입니다.
 - 1층은 와일리가 아니라서 유리를 흐리게 해 안이 보이지 않습니다.
+- 소리만 바꿀 때는 `python3 scripts/route_soundtrack.py`와 `python3 scripts/route_remux.py`를 차례로 실행하면 3D 장면을 다시 그리지 않고 `output/wylie-route-final.mp4`가 나옵니다.
 - 음성: 일레븐랩스 TaeHyeon, `public/audio/route_narr_raw.mp3`(원본) → `route_narr.mp3`(음량 정리)
