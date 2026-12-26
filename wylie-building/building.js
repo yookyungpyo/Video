@@ -70,7 +70,7 @@ function guide() {
   const s = STEPS.filter(x => m >= x[0]).pop(); say(s[1], s[2]);
   // 뒤에서 따라가다가, 길을 건널 즈음 뒤로 물러나 건물 전체를 보여 준다
   const e = ease(clamp01((m - 66) / (route.len - 68))), i = ease(clamp01(m / 9)), mix = (a, b) => a + (b - a) * e;
-  Object.assign(to, { x: mix(p.x + 5.5 * i, -1), y: mix(2.9, 10.6), z: mix(p.z - .4, 5), az: mix(-1.52 + .5 * (1 - i), -.62) + daz, el: Math.min(1.3, Math.max(.04, mix(.17, .16) + del)), d: mix(15.5, 66), fov: mix(46, 38) });
+  Object.assign(to, { x: mix(p.x + 5.5 * i, -1), y: mix(2.9, 10.6), z: mix(p.z + .3, 5), az: mix(-1.52 + .5 * (1 - i), -.62) + daz, el: Math.min(1.3, Math.max(.04, mix(.17, .16) + del)), d: mix(15.5, 66), fov: mix(46, 38) });
 }
 const setGoing = v => { going = v; $('go').textContent = v ? '멈춤' : m >= route.len ? '다시 걷기' : '걷기'; };
 function enter(k) {

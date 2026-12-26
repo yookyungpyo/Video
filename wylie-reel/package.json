@@ -2,11 +2,13 @@
   "name": "wylie-reel",
   "version": "1.0.0",
   "private": true,
-  "description": "25s 9:16 Reels: 와일리 빌딩, 뚜껑을 열어봤습니다 (Remotion + Three.js)",
+  "description": "와일리 릴스 2편: 뚜껑을 열어봤습니다(25초), 2번 출구에서 걸어서 2분(20초) (Remotion + Three.js)",
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=angle",
     "render:cpu": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=swangle",
+    "render:route": "remotion render src/index.ts WylieRoute output/wylie-route.mp4 --gl=angle",
+    "render:route:cpu": "remotion render src/index.ts WylieRoute output/wylie-route.mp4 --gl=swangle",
     "still": "remotion still src/index.ts WylieReel output/still.png --gl=angle",
     "typecheck": "tsc --noEmit"
   },

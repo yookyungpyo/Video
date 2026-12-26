@@ -341,12 +341,12 @@ function exit(g, px, pz, no) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 768; const x = cv.getContext('2d');
   x.fillStyle = '#17131f'; x.fillRect(0, 0, 512, 768); x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillStyle = '#747f00'; x.beginPath(); x.arc(150, 190, 95, 0, 7); x.fill(); x.fillStyle = '#fabe00'; x.beginPath(); x.roundRect ? x.roundRect(270, 130, 200, 120, 60) : x.rect(270, 130, 200, 120); x.fill();
-  x.font = '700 120px sans-serif'; x.fillStyle = '#fff'; x.fillText('7', 150, 198); x.font = '700 44px sans-serif'; x.fillStyle = '#17131f'; x.fillText('수인분당', 370, 194);
-  x.fillStyle = '#fff'; x.font = '700 104px sans-serif'; x.fillText('강남구청', 256, no ? 560 : 430); x.font = '400 40px sans-serif'; x.fillText('Gangnam-gu Office', 256, no ? 660 : 540, 460);
-  if (no) { x.fillStyle = '#ffc629'; x.fillRect(166, 290, 180, 180); x.fillStyle = '#17131f'; x.font = '700 150px sans-serif'; x.fillText(no, 256, 390); }
+  x.font = `700 120px ${opt.font || 'sans-serif'}`; x.fillStyle = '#fff'; x.fillText('7', 150, 198); x.font = `700 44px ${opt.font || 'sans-serif'}`; x.fillStyle = '#17131f'; x.fillText('수인분당', 370, 194);
+  x.fillStyle = '#fff'; x.font = `700 104px ${opt.font || 'sans-serif'}`; x.fillText('강남구청', 256, no ? 560 : 430); x.font = `400 40px ${opt.font || 'sans-serif'}`; x.fillText('Gangnam-gu Office', 256, no ? 660 : 540, 460);
+  if (no) { x.fillStyle = '#ffc629'; x.fillRect(166, 290, 180, 180); x.fillStyle = '#17131f'; x.font = `700 150px ${opt.font || 'sans-serif'}`; x.fillText(no, 256, 390); }
   const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8;
   const pm = new THREE.MeshStandardMaterial({ map: tx, emissive: '#fff', emissiveMap: tx, emissiveIntensity: .25, roughness: .5 }); M.metro = pm;
-  const dark = M.black, p = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.55, .26), [dark, dark, dark, dark, pm, pm]); p.position.set(px + 4.3, 3.3, pz + 1.5); p.castShadow = p.userData.cast = true; g.add(p); cyl(g, M.steel, px + 4.3, 0, pz + 1.5, .16, 2.1, .16);
+  const dark = M.black, p = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.55, .26), [dark, dark, dark, dark, pm, pm]); p.position.set(px + 4.3, 3.3, pz + 1.5); if (no) p.rotation.y = Math.PI / 2; /* 보도를 따라 걷는 사람 쪽을 본다 */ p.castShadow = p.userData.cast = true; g.add(p); cyl(g, M.steel, px + 4.3, 0, pz + 1.5, .16, 2.1, .16);
 }
 // ---------------------------------------------------------------- 역에서 오는 길 (opt.route)
 // 위치는 OpenStreetMap에서 잰 값: 와일리 정면을 0으로 두고 역 쪽이 -x. 건물 높이와 생김새는 단순하게 줄였다.
@@ -393,7 +393,7 @@ function street(g, plate) {
     const m = M['no' + no] = new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: .25, roughness: .5 });
     const b = new THREE.Mesh(new THREE.BoxGeometry(.2, w * .75, w), [m, m, M.frame, M.frame, M.frame, M.frame]); b.position.set(x, y, z + w / 2 + .1); b.castShadow = b.userData.cast = true; g.add(b);
   };
-  number('342', 'SK허브블루', -92, 5.4, 10.3, '#2a55c4'); number('338', '강남파라곤', -46, 5.4, 9.3, '#2a55c4'); number('336', '와일리', -11.2, 5.2, 8.4, '#7d23f4');
+  number('342', 'SK허브블루', -84.4, 5, 10.3, '#2a55c4', 2.4); number('338', '강남파라곤', -46, 5, 9.3, '#2a55c4', 2.8); number('336', '와일리', -11.2, 5, 8.4, '#7d23f4', 2.8);
 
   exit(g, -104.7, 14.7, '2');
   // 따릉이 대여소
@@ -405,13 +405,13 @@ function street(g, plate) {
   // 두 건물 사이 쉼터
   for (const x of [-79.5, -75.5, -71.5]) { box(g, M.stone, x, 0, 3, 2.6, .5, 2.6); tree(g, x, 3, .72); }
   // 가로수, 가로등, 신호등
-  for (let x = -49.8; x > -157; x -= 8.4) if (Math.abs(x + 103.5) > 7 && Math.abs(x + 56) > 6.5 && Math.abs(x + 82) > 6.5 && Math.abs(x + 141) > 4.5) tree(g, x, 16.3, rnd(.88, 1.02));
+  for (let x = -49.8; x > -157; x -= 8.4) if (Math.abs(x + 103.5) > 12.5 && Math.abs(x + 56) > 11 && Math.abs(x + 82) > 7.5 && Math.abs(x + 141) > 4.5) tree(g, x, 16.3, rnd(.88, 1.02));
   for (let x = -52; x > -157; x -= 11) if (Math.abs(x + 141) > 5) tree(g, x, NZ + 2.2, rnd(.85, 1));
   for (const x of [-190, -194.5]) tree(g, x, 12, .9);
   const post = (x, z, s) => { cyl(g, M.black, x, 0, z, .13, 6.4, .13); box(g, M.black, x, 6.4, z + s * .8, .12, .1, 1.8); box(g, M.lamp, x, 6.3, z + s * 1.4, .3, .09, .8); };
-  for (const x of [-26, -64, -94, -125, -154]) post(x, 17.3, 1); for (const x of [-20, -75, -110]) post(x, NZ + .8, -1);
+  for (const x of [-26, -64, -120, -134, -154]) post(x, 17.3, 1); for (const x of [-20, -75, -110]) post(x, NZ + .8, -1);
   for (const [x, z] of [[-137.8, 17.4], [-158.8, 11.6], [-137.8, NZ + .6]]) { cyl(g, M.black, x, 0, z, .12, 3.2, .12); box(g, M.black, x, 2.5, z, .34, .8, .26); box(g, M.tail, x - .18, 2.95, z, .03, .2, .16); box(g, M.go, x - .18, 2.6, z, .03, .2, .16); }
-  for (const [x, z, a, t] of [[-118, 12.2, 1.6, M.white], [-116.9, 12.5, 1.6, M.denim], [-89, 11.6, -1.5, M.steel], [-66, 13, -1.6, M.purple], [-57.2, 15.4, .2, M.violet], [-54.6, 15.3, -.2, M.black], [-37, 11.8, -1.5, M.white], [-143, 16, 0, M.orange], [-149, 12, 1.4, M.black], [-98, NZ + 3, 1.5, M.white]]) person(g, x, 0, z, a, t);
+  for (const [x, z, a, t] of [[-118, 12.2, 1.6, M.white], [-116.9, 12.5, 1.6, M.denim], [-89, 11.6, -1.5, M.steel], [-66, 14.6, -1.6, M.steel], [-57.2, 15.4, .2, M.violet], [-54.6, 15.3, -.2, M.black], [-37, 11.8, -1.5, M.white], [-143, 16, 0, M.orange], [-149, 12, 1.4, M.black], [-98, NZ + 3, 1.5, M.white]]) person(g, x, 0, z, a, t);
 
   // 걷는 길: 출구 입구 → 와일리 현관
   const curve = new THREE.CatmullRomCurve3([[-101.4, 14.7], [-98.6, 14.6], [-94, 12.9], [-80, 12.6], [-56, 12.6], [-28, 12.6], [-12, 12.9], [0, 12.9], [3.8, 11.6], [4.4, 9.2]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'); curve.arcLengthDivisions = 600;
@@ -426,8 +426,8 @@ function street(g, plate) {
   for (const l of legs) { cyl(l, M.denim, 0, -.84, 0, .17, .84, .19); box(l, M.white, 0, -.84, .05, .15, .09, .28); }
   for (const l of arms) cyl(l, M.purple, 0, -.56, 0, .13, .56, .13);
   const p = new THREE.Vector3(), tan = new THREE.Vector3();
-  // m: 출구에서 걸어온 거리(m). 사람과 길 안내선을 그 자리에 맞춘다
-  const walkTo = m => { const u = Math.min(1, Math.max(0, m / len)), sw = u > 0 && u < 1 ? Math.sin(m * 4.4) : 0; curve.getPointAt(u, p); curve.getTangentAt(u, tan);
+  // m: 출구에서 걸어온 거리(m), step: 걸음 박자(라디안). 사람과 길 안내선을 그 자리에 맞춘다
+  const walkTo = (m, step = m * 4.4) => { const u = Math.min(1, Math.max(0, m / len)), sw = u > 0 && u < 1 ? Math.sin(step) : 0; curve.getPointAt(u, p); curve.getTangentAt(u, tan);
     W.position.set(p.x, (p.x > G0 && p.x < G1 ? -.06 : 0) + Math.abs(sw) * .03, p.z); W.rotation.y = Math.atan2(tan.x, tan.z); legs[0].rotation.x = sw * .55; legs[1].rotation.x = -sw * .55; arms[0].rotation.x = -sw * .5; arms[1].rotation.x = sw * .5;
     trail.count = Math.min(n, Math.ceil(u * n) + 14); return p; };
   Object.assign(route, { len, walkTo, trail, wide, walker: W, xs: { exit: -104.7, bike: -82, bus: -56, side: -21 } }); walkTo(0);
