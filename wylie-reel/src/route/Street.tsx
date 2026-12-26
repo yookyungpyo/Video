@@ -80,7 +80,7 @@ export const Street: React.FC<{ sky: string }> = ({ sky }) => {
 
   useLayoutEffect(() => {
     if (!stage.current) {
-      const s = createStage(document.createElement("canvas"), width, height, FOV, { route: true, font: `"${TYPE.fontFamily}"` });
+      const s = createStage(document.createElement("canvas"), width, height, FOV, { route: true, follow: true, font: `"${TYPE.fontFamily}"` });
       const mix = document.createElement("canvas"); mix.width = width; mix.height = height;
       stage.current = { ...s, mix, trail: s.w.route.wide.count };
     }

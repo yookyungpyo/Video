@@ -76,7 +76,7 @@ npm run render     # output/wylie-reel.mp4 로 저장
 | 밤이 되는 시간, 층과 로고가 켜지는 시간 | `NIGHT`, `FLOORS_ON`, `SIGN_ON` |
 | 출구, 정류장, 주변 건물, 번호 간판 | `../wylie-building/model.js`의 `street()` |
 
-- 출구, 정류장, 골목의 위치는 OpenStreetMap에서 잰 값입니다. 주변 건물의 높이와 모양, 번호 간판은 연출입니다.
+- 출구, 정류장, 골목의 위치는 OpenStreetMap에서 잰 값입니다. 건물 1층의 가게와 순서는 아래 "거리의 1층"을 따릅니다. 번호 간판은 연출입니다.
 - 3D 모형은 7층 건물, 1층 소통공간 라운지로 바로잡았지만 1편과 2편 영상은 아직 새로 뽑지 않았습니다. 2편의 1층 유리는 `src/route/Street.tsx`에서 흐리게 해 둔 상태입니다.
 - 소리만 바꿀 때는 `python3 scripts/route_soundtrack.py`와 `python3 scripts/route_remux.py`를 차례로 실행하면 3D 장면을 다시 그리지 않고 `output/wylie-route-final.mp4`가 나옵니다.
 - 음성: 일레븐랩스 TaeHyeon, `public/audio/route_narr_raw.mp3`(원본) → `route_narr.mp3`(음량 정리)
@@ -112,3 +112,12 @@ npm run finish:intro   # 소리를 만들어 입힌다 (Python, numpy, ffmpeg �
 | 해 지고 밝아지는 시간, 하늘색, 실내 밝기 | `NIGHT`, `DUSK`, `DAWN`, `SKY`, `SKY_DAWN`, `LEVELS` |
 
 장면 시간을 바꾸면 `scripts/intro_soundtrack.py`의 같은 프레임 숫자도 맞춰야 소리가 맞습니다.
+
+# 거리의 1층
+
+학동로 342(SK허브블루), 338(강남파라곤), 336(와일리)의 1층은 카카오맵 로드뷰(2026년 7월 촬영)를 눈으로 보고 가게 순서, 간판 색, 문과 창의 모양을 맞춘 것입니다. 위치와 건물 폭은 OpenStreetMap 값입니다. 가게가 바뀌면 `../wylie-building/model.js`의 `SHOPS_342`와 `street()`에서 고칩니다.
+
+- 간판은 글자만 새로 그렸습니다. 로드뷰 사진이나 상표 그림 파일은 쓰지 않았습니다.
+- 뺀 것: 간판에 적힌 개인 이름과 전화번호, 와일리 1층 오른쪽의 LUSH 간판, 세워 둔 차, 길 건너편 건물.
+- 실제와 다른 것: 인트로 마지막 장면에서 와일리 서쪽 건물은 제목을 가리지 않게 2층까지만 세웠습니다. 2번 출구의 안내 기둥은 자막에 가리지 않게 몇 m 옮겼습니다. 와일리 1층 블라인드는 라운지가 보이게 반쯤 올렸습니다. 와일리 2~7층 외벽은 아직 실제 유리 외벽과 다릅니다.
+- 릴스 2편은 카메라가 사람 뒤를 낮게 따라가므로 `follow` 옵션으로 2번 출구와 흰 쉘터를 단순하게 둡니다.
