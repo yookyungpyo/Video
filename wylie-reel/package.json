@@ -2,13 +2,16 @@
   "name": "wylie-reel",
   "version": "1.0.0",
   "private": true,
-  "description": "와일리 릴스 2편: 뚜껑을 열어봤습니다(25초), 2번 출구에서 걸어서 2분(20초) (Remotion + Three.js)",
+  "description": "와일리 릴스 2편과 2027 사업계획발표 인트로(36초) (Remotion + Three.js)",
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=angle",
     "render:cpu": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=swangle",
     "render:route": "remotion render src/index.ts WylieRoute output/wylie-route.mp4 --gl=angle",
     "render:route:cpu": "remotion render src/index.ts WylieRoute output/wylie-route.mp4 --gl=swangle",
+    "render:intro": "remotion render src/index.ts WylieIntro output/wylie-intro-silent.mp4 --muted --gl=angle",
+    "render:intro:cpu": "remotion render src/index.ts WylieIntro output/wylie-intro-silent.mp4 --muted --gl=swangle",
+    "finish:intro": "python3 scripts/intro_soundtrack.py && python3 scripts/intro_mux.py",
     "still": "remotion still src/index.ts WylieReel output/still.png --gl=angle",
     "typecheck": "tsc --noEmit"
   },

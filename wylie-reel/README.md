@@ -1,11 +1,12 @@
-# 와일리 릴스 2편
+# 와일리 릴스 2편과 2027 사업계획발표 인트로
 
 | 편 | 길이 | 저장 | 수정하는 파일 |
 |---|---|---|---|
 | 1. 와일리 빌딩, 뚜껑을 열어봤습니다 | 25초 | `npm run render` | `src/config.ts` |
 | 2. 2번 출구에서 걸어서 2분 | 20초 | `npm run render:route` | `src/route/config.ts` |
+| 인트로. 생각 하나를 접어 날렸습니다 (가로 16:9) | 36초 | `npm run render:intro` 다음 `npm run finish:intro` | `src/intro/config.ts` |
 
-두 편은 색, 글꼴, 자막 모양(`src/shared.tsx`)과 3D 무대(`src/stage.ts`), 소리 재료(`scripts/synth.py`)를 함께 씁니다.
+세 편은 색, 글꼴, 자막 모양(`src/shared.tsx`)과 3D 무대(`src/stage.ts`), 소리 재료(`scripts/synth.py`)를 함께 씁니다.
 
 # 1편. 뚜껑을 열어봤습니다
 
@@ -76,6 +77,38 @@ npm run render     # output/wylie-reel.mp4 로 저장
 | 출구, 정류장, 주변 건물, 번호 간판 | `../wylie-building/model.js`의 `street()` |
 
 - 출구, 정류장, 골목의 위치는 OpenStreetMap에서 잰 값입니다. 주변 건물의 높이와 모양, 번호 간판은 연출입니다.
-- 1층은 와일리가 아니라서 유리를 흐리게 해 안이 보이지 않습니다.
+- 3D 모형은 7층 건물, 1층 소통공간 라운지로 바로잡았지만 1편과 2편 영상은 아직 새로 뽑지 않았습니다. 2편의 1층 유리는 `src/route/Street.tsx`에서 흐리게 해 둔 상태입니다.
 - 소리만 바꿀 때는 `python3 scripts/route_soundtrack.py`와 `python3 scripts/route_remux.py`를 차례로 실행하면 3D 장면을 다시 그리지 않고 `output/wylie-route-final.mp4`가 나옵니다.
 - 음성: 일레븐랩스 TaeHyeon, `public/audio/route_narr_raw.mp3`(원본) → `route_narr.mp3`(음량 정리)
+
+# 인트로. 생각 하나를 접어 날렸습니다
+
+2027년 사업계획발표를 여는 영상입니다. 2번 출구에서 날린 종이비행기가 1층 소통공간 라운지를 돌고 4층 일하는 공간에 내려앉은 뒤, 새벽 하늘로 다시 날아갑니다.
+1920×1080, 30fps, 1080프레임. 내레이션 없이 음악과 효과음만 있습니다.
+
+| 시간 | 화면 | 자막 |
+|---|---|---|
+| 0–5초 | 2번 출구 앞에서 종이비행기를 날린다 | 생각 하나를 접어 날렸습니다. |
+| 5–12초 | 해 질 녘 거리를 지나 열린 현관으로 들어간다 | |
+| 12–18초 | 1층 라운지를 한 바퀴 돈다 | 1층에서, 이야기가 되고 |
+| 18–21초 | 유리문으로 나와 건물을 끼고 4층으로 오른다 | |
+| 21–27초 | 책상 사이를 지나 직원의 손에 내려앉는다 | 4층에서, 일이 됩니다. |
+| 27–31초 | 날이 밝고, 창밖으로 다시 날린다 | 그리고 다시, 날립니다. |
+| 31–36초 | 새벽 하늘로 날아오르고 제목이 뜬다 | 2027 와일리 사업계획 |
+
+```powershell
+npm run render:intro   # 그림만 저장 (그래픽카드가 없으면 render:intro:cpu)
+npm run finish:intro   # 소리를 만들어 입힌다 (Python, numpy, ffmpeg 필요)
+```
+
+`output/wylie-intro-2027.mp4`(발표용)와 `output/wylie-intro-2027-last.png`(마지막 화면, 첫 슬라이드 배경용)가 나옵니다. 소리만 바꿀 때는 `finish:intro`만 다시 실행하면 됩니다.
+
+| 바꾸고 싶은 것 | `src/intro/config.ts`의 위치 |
+|---|---|
+| 마지막 제목 (글자 없이 끝내려면 `enabled: false`) | `TITLE` |
+| 자막 문구, 시간, 위치와 크기 | `LINES`, `LINE_BOX` |
+| 비행 경로와 속도 | `PATH_START`, `PATH_FLIGHT`, `PATH_THROW`, `PATH_DAWN` |
+| 카메라 | `CAM_START`, `CAM_FLIGHT`, `CAM_DAWN` |
+| 해 지고 밝아지는 시간, 하늘색, 실내 밝기 | `NIGHT`, `DUSK`, `DAWN`, `SKY`, `SKY_DAWN`, `LEVELS` |
+
+장면 시간을 바꾸면 `scripts/intro_soundtrack.py`의 같은 프레임 숫자도 맞춰야 소리가 맞습니다.
