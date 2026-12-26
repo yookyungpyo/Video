@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>와일리 빌딩 3D</title>
-<meta name="claude:search" content="학동로 336 메이트리 빌딩(와일리 4·5층)을 실제 미터 단위로 만든 인터랙티브 3D 건물 모형. 드래그로 돌려 보고, 엘리베이터 버튼으로 층을 열어 내부를 보고, 낮과 밤을 바꾼다. 연보라 배경 위에 거리와 가로수, 지하철 출입구가 있는 축소 모형 디오라마. 3D 건물 뷰어, 건축 모형, 단면 모형.">
+<meta name="claude:search" content="학동로 336 메이트리 빌딩(와일리 4·5층)을 실제 미터 단위로 만든 인터랙티브 3D 건물 모형. 드래그로 돌려 보고, 엘리베이터 버튼으로 층을 열어 내부를 보고, 낮과 밤을 바꾼다. 강남구청역 2번 출구에서 건물까지 110m를 걸어가는 길 안내 모드. 연보라 배경 위에 거리와 가로수가 있는 축소 모형 디오라마. 3D 건물 뷰어, 건축 모형, 단면 모형.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
@@ -17,7 +17,7 @@ body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.6 "IBM Plex San
 #view:active{cursor:grabbing}
 header{position:absolute;left:clamp(16px,4vw,48px);top:clamp(16px,3.5vw,40px);pointer-events:none}
 h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
-header p{margin:10px 0 0;font-size:16px;transition:opacity .3s}.open header p{opacity:0}.under h1{color:#fff}
+header p{margin:10px 0 0;font-size:16px;transition:opacity .3s}.open header p{opacity:0}header{transition:opacity .3s}.walking header{opacity:0}.under h1{color:#fff}
 button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--key);min-height:44px}
 button:focus-visible,#view:focus-visible{outline:3px solid var(--p);outline-offset:2px}
 #lift{position:absolute;right:clamp(12px,3vw,40px);top:clamp(16px,3vw,36px);display:grid;grid-template-columns:44px 44px;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
@@ -30,10 +30,17 @@ button:focus-visible,#view:focus-visible{outline:3px solid var(--p);outline-offs
 #cap{margin:0 0 14px;min-height:74px}
 #cap b{display:block;font-size:22px;line-height:1.25}
 #cap span{display:block;margin-top:4px;font-size:15px;line-height:1.5}
+#start{display:block;width:100%;margin:0 0 8px;border:0;border-radius:22px;background:var(--p);color:#fff;font-size:16px;font-weight:700}
+:root.night #start{color:#1a0c3a}
+#walk{display:none}#walk label{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#walk input{display:block;width:100%;height:32px;margin:0 0 8px;accent-color:var(--p);cursor:pointer}
+#walk div{display:flex;gap:8px}#walk button{flex:1 1 0;padding:0 8px;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap}
+#go{background:var(--p);border-color:var(--p);color:#fff}:root.night #go{color:#1a0c3a}
+.walking #walk{display:block}.walking #bar,.walking #start,.walking #lift{display:none}
 #bar{display:flex;gap:8px}
 #bar button{padding:0 14px;flex:1 0 auto;border-radius:22px;font-size:15px;font-weight:600}
 #bar .sq{flex:none;width:44px;padding:0;font-size:20px;line-height:1}
-.tag{position:absolute;left:0;top:0;padding:3px 10px;border-radius:6px;background:var(--ink);color:var(--sky);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.tag{position:absolute;left:0;top:0;opacity:0;padding:3px 10px;border-radius:6px;background:var(--ink);color:var(--sky);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .3s}
 #wait{position:absolute;inset:auto 0 45%;text-align:center;margin:0;padding:0 24px}
 section{background:#7d23f4;color:#fff;padding:clamp(36px,5vw,72px) clamp(16px,4vw,48px)}
 section>div{max-width:1240px;margin:auto}
@@ -42,17 +49,18 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24p
 dt{font-size:15px}dd{margin:0;font-size:clamp(28px,3.6vw,42px);font-weight:700;line-height:1.15;white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 56px;margin-top:40px}
 h3{margin:0 0 8px;font-size:19px}ul{margin:0;padding-left:1.1em}li{margin:6px 0}
-@media(max-width:600px){header{transition:opacity .3s}.open header{opacity:0}#stage{min-height:660px}#lift{top:auto;right:12px;left:12px;bottom:176px;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px}#lift button,#lift .wide{grid-column:auto;width:100%;border-radius:22px;font-size:15px}#desk{width:auto;left:12px;bottom:12px;height:156px;padding:12px 14px}#cap{min-height:72px;margin-bottom:12px}#cap b{font-size:19px}#cap span{margin:0}}
+@media(max-width:600px){header{transition:opacity .3s}.open header{opacity:0}#stage{min-height:700px}#lift{top:auto;right:12px;left:12px;bottom:228px;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px}#lift button,#lift .wide{grid-column:auto;width:100%;border-radius:22px;font-size:15px}#desk{width:auto;left:12px;bottom:12px;height:208px;padding:12px 14px}#cap{min-height:72px;margin-bottom:12px}#cap b{font-size:19px}#cap span{margin:0}}
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="view" tabindex="0" role="img" aria-label="학동로 336 메이트리 빌딩 3D 모형. 좌우 화살표로 돌리고 위아래 화살표로 높이를 바꿉니다."></canvas>
   <header><h1>와일리 빌딩</h1><p>서울 강남구 학동로 336, 메이트리 빌딩 4·5층</p></header>
-  <div class="tag" id="t0">와일리 4·5층</div>
-  <div class="tag" id="t1">강남구청역</div>
   <nav id="lift" aria-label="층 선택"></nav>
   <div id="desk"><p id="cap" aria-live="polite"><b></b><span></span></p>
+  <button id="start" type="button">강남구청역에서 걸어오기</button>
+  <div id="walk"><label for="way" id="left">108m 남음</label><input id="way" type="range" min="0" max="100" step="0.1" value="0">
+    <div><button id="go" type="button">걷기</button><button id="map" type="button">길 전체</button><button id="home" type="button">건물 보기</button></div></div>
   <div id="bar">
     <button id="time" type="button">밤으로</button>
     <button id="spin" type="button" aria-pressed="true">회전 멈춤</button>
@@ -67,20 +75,22 @@ h3{margin:0 0 8px;font-size:19px}ul{margin:0;padding-left:1.1em}li{margin:6px 0}
     <div><dt>준공</dt><dd>2003년</dd></div>
     <div><dt>대지</dt><dd>244평</dd></div>
     <div><dt>연면적</dt><dd>871평</dd></div>
-    <div><dt>강남구청역 사거리에서</dt><dd>약 100m</dd></div>
+    <div><dt>강남구청역 2번 출구에서</dt><dd>약 110m</dd></div>
   </dl>
   <div class="two">
     <div><h3>자료로 맞춘 부분</h3><ul>
       <li>층수, 대지, 연면적, 준공 연도 (디스코의 메이트리 빌딩 항목)</li>
-      <li>학동로 남쪽에 있는 위치와 차로 방향 (OpenStreetMap), 역 사거리와의 거리 (도로명주소 번호로 계산)</li>
+      <li>2번 출구, 따릉이 대여소, 버스정류장, 학동로50길, 선릉로 사거리의 위치와 거리 (OpenStreetMap에서 재고 5m 안팎 오차)</li>
+      <li>길에서 만나는 건물 번호 342, 338과 이름 (병원·매장 주소)</li>
       <li>옥상의 적갈색 데크, 초록 방수 바닥, 흰 난간벽 (와일리 홈페이지 사진)</li>
       <li>라운지의 계단식 우드 좌석, 긴 테이블, 주황 소파, 노란 의자 (와일리 홈페이지 사진)</li>
     </ul></div>
     <div><h3>사진이 없어 추정한 부분</h3><ul>
       <li>외벽 재료와 창문 배열, 간판 위치</li>
       <li>건물 폭 21.6m, 깊이 16.4m, 층고 (연면적에서 역산)</li>
-      <li>4·5층 자리 배치, 라운지가 이 건물 1층이라는 점, 지하 주차장</li>
-      <li>주변 건물은 단순한 덩어리이고, 지하철 출입구는 실제보다 가깝게 당겨 놓았습니다</li>
+      <li>와일리 건물이 학동로50길 바로 건너 모퉁이라는 점 (번호 순서와 지번으로 판단)</li>
+      <li>4·5층 자리 배치, 지하 주차장, 라운지의 실제 층</li>
+      <li>주변 건물의 높이와 생김새, 출구 계단의 방향, 가로수 자리</li>
     </ul></div>
   </div>
 </div></section>
