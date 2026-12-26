@@ -1,0 +1,7 @@
+node_modules/
+.remotion/
+__pycache__/
+output/*
+!output/.gitkeep
+public/audio/*.wav
+build/
