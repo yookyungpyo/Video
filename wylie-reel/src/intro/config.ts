@@ -6,8 +6,8 @@
 // ─────────────────────────────────────────────────────────────
 export const INTRO = { id: "WylieIntro", width: 1920, height: 1080, fps: 30, durationInFrames: 1080 };
 
-/** 마지막 제목. 정식 발표 제목이 정해지면 여기만 바꿉니다. enabled: false 면 글자 없는 화면으로 끝납니다 */
-export const TITLE = { enabled: true, year: "2027", name: "와일리 사업계획", from: 962, left: 968, top: 206, yearSize: 312, nameSize: 98 };
+/** 마지막 제목. 바꾸려면 여기만 고칩니다. enabled: false 면 글자 없는 화면으로 끝납니다 */
+export const TITLE = { enabled: true, year: "2027", name: "컨버전스", from: 962, left: 968, top: 138, yearSize: 290, nameSize: 186 };
 
 /** 자막: **강조** = 노란 형광펜, \n = 줄바꿈. 앞사람 머리에 가리지 않게 화면 위쪽에 둡니다 */
 export type Line = { text: string; from: number; to: number; dark?: boolean };

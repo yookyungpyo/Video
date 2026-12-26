@@ -39,7 +39,7 @@ const Title: React.FC = () => {
       <div style={{ display: "flex", fontSize: TITLE.yearSize, lineHeight: 1, letterSpacing: "-0.03em" }}>
         {TITLE.year.split("").map((c, i) => <span key={i} style={rise(TITLE.from + i * 3, 24)}>{c}</span>)}
       </div>
-      <div style={{ fontSize: TITLE.nameSize, lineHeight: 1.2, letterSpacing: "-0.03em", marginTop: 20, marginLeft: 8, ...rise(TITLE.from + 20, 22) }}>{TITLE.name}</div>
+      <div style={{ fontSize: TITLE.nameSize, lineHeight: 1.2, letterSpacing: "-0.03em", marginTop: 4, marginLeft: 8, ...rise(TITLE.from + 20, 22) }}>{TITLE.name}</div>
     </div>
   );
 };
