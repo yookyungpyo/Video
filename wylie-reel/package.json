@@ -1,0 +1,27 @@
+{
+  "name": "wylie-reel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "25s 9:16 Reels: 와일리 빌딩, 뚜껑을 열어봤습니다 (Remotion + Three.js)",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=angle",
+    "render:cpu": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=swangle",
+    "still": "remotion still src/index.ts WylieReel output/still.png --gl=angle",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-kr": "5.2.9",
+    "@remotion/cli": "4.0.441",
+    "@remotion/layout-utils": "4.0.441",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.441",
+    "three": "0.147.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/three": "0.147.1",
+    "typescript": "5.6.3"
+  }
+}
