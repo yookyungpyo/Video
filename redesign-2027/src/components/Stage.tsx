@@ -73,6 +73,45 @@ export const slideOut = (f: number, at: number, D: [number, number], dur = 50) =
 export const slideIn = (f: number, at: number, D: [number, number], dur = 50) => { const e = inOut(seg0(f, at - dur / 2, at + dur / 2)); return `translate(${(-D[0] * (1 - e)).toFixed(2)} ${(-D[1] * (1 - e)).toFixed(2)})`; };
 export const about = (x: number, y: number, s: number) => `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(5)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`;
 
+/** A cut by one travelling line: a straight edge crosses the frame in the direction `ang` (degrees, 0 = to the right,
+ *  90 = down). Ahead of the edge the old picture still stands, behind it the new one is already there. */
+export type WipeState = { e: number; s: number; n: [number, number] };
+export const wipeAt = (f: number, at: number, dur: number, ang: number): WipeState => {
+  const n: [number, number] = [Math.cos((ang * Math.PI) / 180), Math.sin((ang * Math.PI) / 180)];
+  const c = [0, W * n[0], H * n[1], W * n[0] + H * n[1]];
+  const e = inOut(seg0(f, at - dur / 2, at + dur / 2));
+  return { e, s: mix(Math.min(...c) - 12, Math.max(...c) + 12, e), n };
+};
+const FAR = 5000;
+/** the clip for one side of the edge: "old" = ahead of it, "new" = behind it */
+export const WipeClip: React.FC<{ id: string; w: WipeState; side: "old" | "new" }> = ({ id, w, side }) => {
+  const [nx, ny] = w.n, k = side === "old" ? 1 : -1;
+  const px = nx * w.s, py = ny * w.s, tx = -ny * FAR, ty = nx * FAR;
+  const pts = [[px + tx, py + ty], [px - tx, py - ty], [px - tx + nx * k * 2 * FAR, py - ty + ny * k * 2 * FAR], [px + tx + nx * k * 2 * FAR, py + ty + ny * k * 2 * FAR]];
+  return <defs><clipPath id={id}><polygon points={pts.map((q) => q.map((v) => v.toFixed(1)).join(",")).join(" ")} /></clipPath></defs>;
+};
+/** the edge itself: the one line of the film, crossing the frame */
+export const WipeLine: React.FC<{ w: WipeState; sw?: number }> = ({ w, sw = 5.5 }) => {
+  if (w.e <= 0 || w.e >= 1) return null;
+  const [nx, ny] = w.n, px = nx * w.s, py = ny * w.s;
+  return <line x1={px - ny * FAR} y1={py + nx * FAR} x2={px + ny * FAR} y2={py - nx * FAR} stroke={INK} strokeWidth={sw} strokeLinecap="round" />;
+};
+/** the picture closes to one level line (e 0 → 1): two blinds come together at the screen height y — nothing is squeezed */
+export const Shutter: React.FC<{ id: string; y: number; e: number }> = ({ id, y, e }) => (
+  <defs><clipPath id={id}><rect x={-50} y={mix(-50, y, e)} width={W + 100} height={Math.max(0, mix(H + 50, y, e) - mix(-50, y, e))} /></clipPath></defs>
+);
+/** … and the edges of the two blinds are lines themselves: they meet and are the one line, which then draws in to x0 … x1 */
+export const ShutterLines: React.FC<{ y: number; e: number; rest: number; x0?: number; x1?: number; sw?: number }> = ({ y, e, rest, x0 = 250, x1 = W - 250, sw = 5.5 }) => {
+  if (e <= 0) return null;
+  const a = mix(-20, x0, inOut(rest)), b = mix(W + 20, x1, inOut(rest));
+  return (
+    <g stroke={INK} strokeWidth={sw} strokeLinecap="round">
+      <line x1={a} x2={b} y1={mix(-50, y, e)} y2={mix(-50, y, e)} />
+      {e < 1 ? <line x1={a} x2={b} y1={mix(H + 50, y, e)} y2={mix(H + 50, y, e)} /> : null}
+    </g>
+  );
+};
+
 /* ───────────── line morphing ───────────── */
 const lenOf = (p: number[][]) => { let n = 0; for (let i = 1; i < p.length; i++) n += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return n; };
 export const resample = (p: number[][], K: number): number[][] => {

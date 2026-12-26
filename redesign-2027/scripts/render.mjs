@@ -1,7 +1,7 @@
 // Render the film.   node scripts/render.mjs [preview|final] [extra remotion args]
 //
 //   preview  output/preview.mp4                          960×540, fast — look at this first
-//   final    output/2027_REDESIGN_Brand_Film_v1.0.mp4    1920×1080, 60 fps, 3900 frames (65 s), H.264 yuv420p + AAC 48 kHz, faststart
+//   final    output/2027_REDESIGN_Brand_Film_v1.1.mp4    1920×1080, 60 fps, 3900 frames (65 s), H.264 yuv420p + AAC 48 kHz, faststart
 //
 // Without sound:  --props='{"music":false}'
 import { execFileSync } from "node:child_process";
@@ -23,6 +23,6 @@ if (mode === "preview") {
   console.log(`✔ ${OUT}/preview.mp4`);
 } else {
   npx(["remotion", "render", ENTRY, COMP, `${OUT}/.final.mp4`, ...common, "--crf=18", ...extra]);
-  faststart(`${OUT}/.final.mp4`, `${OUT}/2027_REDESIGN_Brand_Film_v1.0.mp4`);
-  console.log(`✔ ${OUT}/2027_REDESIGN_Brand_Film_v1.0.mp4\n\ncheck the result with: npm run verify`);
+  faststart(`${OUT}/.final.mp4`, `${OUT}/2027_REDESIGN_Brand_Film_v1.1.mp4`);
+  console.log(`✔ ${OUT}/2027_REDESIGN_Brand_Film_v1.1.mp4\n\ncheck the result with: npm run verify`);
 }

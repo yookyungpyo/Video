@@ -1,8 +1,9 @@
 import React from "react";
 import { Pose, solve } from "../art/rig";
 import { Art } from "../components/Art";
-import { Cam, Grow, Line, about, camAt, panelY } from "../components/Stage";
-import { inOut, mix, outCubic, seg, smooth, swell } from "../components/motion";
+import { Cam, Shutter, ShutterLines, WipeClip, camAt } from "../components/Stage";
+import { inOut, mix, seg, smooth, swell } from "../components/motion";
+import { cut56 } from "./cuts";
 import { H, INK, KR, W } from "../config/tokens";
 
 /** SCENE 06 · 00:25–00:31 · thank you. A hand comes to rest on a shoulder, one after the other they nod.
@@ -14,7 +15,8 @@ const grey = (k: number) => { const v = Math.round(mix(0x11, 0xcd, k)); return `
 
 export const S06: React.FC<{ f: number }> = ({ f }) => {
   const t = f - T0;
-  if (f < 1488 || f > 1870) return null;
+  const w = cut56(f);
+  if (w.e <= 0 || f > 1876) return null;
   const cam = camAt(f, [[1500, 960, 540, 1.0], [1830, 990, 522, 1.08], [1870, 990, 522, 1.08]], 0.7);     // a slow move closer, nothing else
   const hand = inOut(seg(t, 50, 92));
   const pose: Pose = {
@@ -25,29 +27,27 @@ export const S06: React.FC<{ f: number }> = ({ f }) => {
     "C.head": { r: -1.5 * smooth(seg(t, 100, 140)) * (1 - smooth(seg(t, 280, 322))) - 4 * swell(t, 204, 14) }, "C.torso": { sy: 1 + 0.005 * Math.sin(t / 29 + 2) },
   };
   const M = solve("p06", pose);
-  const d = seg(f, 1494, 1550);
   const soft = smooth(seg(t, 112, 170)) * (1 - smooth(seg(t, 312, 332)));
   const color = grey(soft);
   const say = seg(t, 118, 206), unsay = seg(t, 312, 334);
-  const flat = seg(f, 1834, 1868);
-  const from = panelY(LINE_Y, cam, OY, S);
+  const flat = inOut(seg(f, 1832, 1864));                // the picture closes to the one line
   const place = `translate(${OX} ${OY}) scale(${S})`;
   const x0 = 960 - 620, x1 = 960 + 620;
   return (
     <g>
-      <g transform={about(W / 2, H / 2, mix(0.8, 1, outCubic(seg(f, 1488, 1544))))}>
-        <Cam c={cam}>
-          <g transform={place}>
-            {flat <= 0 ? (
-              <>
-                <Art panel="p06" layers={["bg", "C", "B", "A"]} M={M} d={d} color={color} />
-                <Art panel="p06" layers={["rays"]} d={seg(t, 94, 112)} erase={seg(t, 150, 168)} fill={false} />
-              </>
-            ) : ["bg", "C", "B", "A"].map((l) => <Grow key={l} panel="p06" layer={l} t={1 - flat} from={from} />)}
-          </g>
-        </Cam>
+      {w.e < 1 ? <WipeClip id="c56n" w={w} side="new" /> : null}
+      {flat > 0 ? <Shutter id="sh6" y={LINE_Y} e={flat} /> : null}
+      <g clipPath={w.e < 1 ? "url(#c56n)" : undefined}>
+        <g clipPath={flat > 0 ? "url(#sh6)" : undefined}>
+          <Cam c={cam}>
+            <g transform={place}>
+              <Art panel="p06" layers={["bg", "C", "B", "A"]} M={M} color={color} />
+              <Art panel="p06" layers={["rays"]} d={seg(t, 94, 112)} erase={seg(t, 150, 168)} fill={false} />
+            </g>
+          </Cam>
+        </g>
       </g>
-      {flat > 0 ? <Line pts={[[250, LINE_Y], [W - 250, LINE_Y]]} d={seg(f, 1840, 1866)} sw={5.5} /> : null}
+      <ShutterLines y={LINE_Y} e={flat} rest={seg(f, 1864, 1876)} />
       {say > 0 && unsay < 1 ? (
         <g>
           <defs>

@@ -2,8 +2,9 @@ import React from "react";
 import { Pose, solve } from "../art/rig";
 import { Art } from "../components/Art";
 import { Word, outlines, widthOf } from "../components/Glyphs";
-import { Cam, Grow, Line, about, camAt, panelY, resample } from "../components/Stage";
-import { inCubic, inOut, mix, seg, smooth, swell } from "../components/motion";
+import { Cam, Grow, Line, WipeClip, WipeLine, about, camAt, panelY, resample } from "../components/Stage";
+import { inOut, mix, seg, smooth, swell } from "../components/motion";
+import { cut78 } from "./cuts";
 import { INK } from "../config/tokens";
 import { LINE_Y } from "./S06";
 
@@ -43,7 +44,8 @@ const turn = (() => {
 
 export const S07: React.FC<{ f: number }> = ({ f }) => {
   const t = f - T0;
-  if (f < 1864 || f > 2240) return null;
+  const w = cut78(f);
+  if (f < 1877 || w.e >= 1) return null;
   const cam = camAt(f, [[1860, 960, 540, 1.0], [1975, 960, 540, 1.0], [2190, 905, 440, 1.34], [2240, 905, 440, 1.34]], 0.6);    // forward, towards the fork
   const grow = seg(f, 1878, 1944);
   const pose: Pose = {
@@ -52,7 +54,6 @@ export const S07: React.FC<{ f: number }> = ({ f }) => {
     "R.head": { r: 5 * smooth(seg(t, 150, 195)) - 9 * smooth(seg(t, 232, 284)) + 4 * smooth(seg(t, 300, 340)) }, "R.torso": { sy: 1 + 0.005 * Math.sin(t / 29 + 2) },
   };
   const M = solve("p07", pose);
-  const out = seg(f, 2196, 2238);                        // through between them, on to the next view
   const place = `translate(${OX} ${OY}) scale(${S})`;
   const from = panelY(LINE_Y, cam, OY, S);
   // the year
@@ -63,10 +64,11 @@ export const S07: React.FC<{ f: number }> = ({ f }) => {
   const pop = 1 + 0.045 * swell(t, 238, 5);
   return (
     <g>
-      <g transform={about(905, 440, 1 + 1.3 * inCubic(out))}>
+      {w.e > 0 ? <WipeClip id="c78o" w={w} side="old" /> : null}
+      <g clipPath={w.e > 0 ? "url(#c78o)" : undefined}>
         <Cam c={cam}>
           <g transform={place}>
-            {grow < 1 ? <Grow panel="p07" layer="bg" t={grow} from={from} spread={0.6} /> : <Art panel="p07" layers={["bg"]} erase={out} />}
+            {grow < 1 ? <Grow panel="p07" layer="bg" t={grow} from={from} spread={0.6} /> : <Art panel="p07" layers={["bg"]} />}
           </g>
           {write > 0 && typeOut < 1 ? (
             <g transform={about(CX, BASE - 44, pop)}>
@@ -79,9 +81,10 @@ export const S07: React.FC<{ f: number }> = ({ f }) => {
             </g>
           ) : null}
         </Cam>
-        <Cam c={cam} depth={1.5}><g transform={place}><Art panel="p07" layers={["L", "R", "M"]} M={M} d={seg(f, 1904, 1966)} erase={out} order="bottom" /></g></Cam>
+        <Cam c={cam} depth={1.5}><g transform={place}><Art panel="p07" layers={["L", "R", "M"]} M={M} d={seg(f, 1904, 1966)} order="bottom" /></g></Cam>
       </g>
       {f < 1920 ? <Line pts={[[250, LINE_Y], [1670, LINE_Y]]} erase={seg(f, 1884, 1916)} sw={5.5} /> : null}
+      <WipeLine w={w} />
     </g>
   );
 };

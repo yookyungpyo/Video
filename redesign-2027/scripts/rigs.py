@@ -43,7 +43,8 @@ RIGS["p01"] = {
 # ── p03 · pulling a colleague up the rock (scene 03). T on top, W climbing, M pushing from below.
 #    The clasped hands are one drawn shape; it is its own layer so that each arm can carry a copy of it until they meet.
 RIGS["p03"] = {
-    "cuts": [((213, 142), (222, 144.5)), ((222, 149), (228, 155)), ((228, 131), (234, 137)), ((236, 139), (241, 145))],
+    "cuts": [((213, 142), (222, 144.5)), ((222, 149), (228, 155)), ((228, 131), (234, 137)), ((236, 139), (241, 145)),
+             ((131.5, 264), (138, 271))],   # the lower man's hand ends here; below it the same line is her leg
     "layers": [
         {"name": "bg"},
         {"name": "rays", "prio": 9, "poly": R(194, 30, 236, 80)},

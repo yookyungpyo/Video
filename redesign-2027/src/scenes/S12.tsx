@@ -2,7 +2,10 @@ import React from "react";
 import { ART, layerOf } from "../art/rig";
 import { Art } from "../components/Art";
 import { outlines, widthOf } from "../components/Glyphs";
-import { Place } from "../components/Stage";
+import { Line, Place, WipeClip } from "../components/Stage";
+import { Anchor, Cursor } from "../components/UI";
+import { CAP } from "../components/Glyphs";
+import { cut1112 } from "./cuts";
 import { clamp, inOut, mix, outCubic, rnd, seg, smooth, swell } from "../components/motion";
 import { H, INK, LINE, W } from "../config/tokens";
 
@@ -42,7 +45,10 @@ const build = () => {
     }
   // (1) the lines of the picture (road, horizon, sun), cut into as many pieces — the sun's lines go to the year
   const A = ART.p12;
-  const lines = (layer: string): P[] => layerOf("p12", layer).strokes.filter((s) => s.len > 3).map((s) => { const q: P = []; for (let i = 0; i < s.p.length; i += 2) q.push([OX + s.p[i] * S, OY + s.p[i + 1] * S]); return q; });
+  // behind the three walkers the drawing has no road line; when they have gone on, it must be there
+  const BEHIND: P = [[216.7, 225.5], [204, 228.7], [191, 231.5], [178, 233.9], [165.1, 235.6]];
+  const lines = (layer: string): P[] => [...layerOf("p12", layer).strokes.filter((s) => s.len > 3).map((s) => { const q: P = []; for (let i = 0; i < s.p.length; i += 2) q.push([s.p[i], s.p[i + 1]]); return q; }), ...(layer === "bg" ? [BEHIND] : [])]
+    .map((q) => q.map((v) => [OX + v[0] * S, OY + v[1] * S]));
   const share = (src: P[], n: number): P[] => {
     const tot = src.reduce((m, p) => m + lengthOf(p), 0), out: P[] = [];
     const counts = src.map((p) => Math.max(1, Math.round((lengthOf(p) / tot) * n)));
@@ -75,9 +81,11 @@ const dWord = (text: string, x: number, y: number, size: number, track: number) 
 
 export const S12: React.FC<{ f: number }> = ({ f }) => {
   const t = f - T0;
-  if (t < -16) return null;
-  const arrive = seg(t, -14, 44);                        // the last picture is drawn as the camera falls back from the walkers
+  const w = cut1112(f);
+  if (w.e <= 0) return null;
+  const arrive = 1;                                      // the last picture stands behind the cut line
   const pieces = (cache ??= build());
+  const far = inOut(seg(t, 30, 100));                    // the three walk on, up the road, until they are a point on the horizon
   const walkOff = seg(t, 46, 96);                        // the people and the land go into the white
   const apart = seg(t, 96, 168);                         // the lines come apart and fall into rank
   const form = seg(t, 160, 240);                         // … and become the outline of the word
@@ -87,16 +95,15 @@ export const S12: React.FC<{ f: number }> = ({ f }) => {
   const px = OX + 285 * S, py = OY + 176 * S;
   const bob = 0.5 * Math.sin((f / 33) * Math.PI);
   const punch = 1 + 0.035 * swell(t, 240, 2.2) * Math.exp(-Math.max(0, hit) / 9) + 0.022 * smooth(seg(t, 244, 420));   // the hit, then a very slow move closer while it stands
+  // the selection: the pointer drags a frame over the word while its lines arrive, the handles set — and it is placed
+  const wx0 = (W - widthOf("REDESIGN", SIZE, TRACK)) / 2, PAD = 34;
+  const xa = wx0 - PAD, xb = W - wx0 + PAD, ya = BASE - CAP * SIZE - PAD, yb = BASE + PAD;
+  const come = smooth(seg(t, 172, 194)), drag = inOut(seg(t, 194, 228)), gone = smooth(seg(t, 240, 250));
+  const cx = mix(mix(xa - 240, xa, come), xb, drag) + 150 * gone, cy = mix(mix(ya - 170, ya, come), yb, drag) + 110 * gone;
+  const sel = 1 - gone;
   return (
-    <g>
-      {t < 100 ? (
-        <g transform={`translate(${px} ${py}) scale(${cam}) translate(${-px} ${-py})`}>
-          <Place x={OX} y={OY} s={S}>
-            <Art panel="p12" layers={["bush"]} d={arrive} erase={walkOff} order="left" fill={false} />
-            <g transform={`translate(${(-walkOff * 3).toFixed(2)} ${(bob + walkOff * 2).toFixed(2)})`}><Art panel="p12" layers={["figs"]} d={seg(t, 6, 44)} erase={seg(t, 46, 96)} /></g>
-          </Place>
-        </g>
-      ) : null}
+    <g clipPath={w.e < 1 ? "url(#c1112n)" : undefined}>
+      {w.e < 1 ? <WipeClip id="c1112n" w={w} side="new" /> : null}
       {fill < 1 ? (
         <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round" opacity={1 - fill * fill}>
           {pieces.map((q) => {
@@ -115,6 +122,21 @@ export const S12: React.FC<{ f: number }> = ({ f }) => {
             if (on <= 0) return null;
             return <path key={q.i} d={d} strokeWidth={mix(LINE * S, q.year ? 3 : 4.5, b)} pathLength={on < 1 ? 1 : undefined} strokeDasharray={on < 1 ? `${on} 2` : undefined} />;
           })}
+        </g>
+      ) : null}
+      {t < 100 ? (
+        <g transform={`translate(${px} ${py}) scale(${cam}) translate(${-px} ${-py})`}>
+          <Place x={OX} y={OY} s={S}>
+            <Art panel="p12" layers={["bush"]} erase={walkOff} order="left" spread={0.07} fill={false} />
+            {far < 1 ? <g transform={`translate(285 176) scale(${(1 - 0.985 * far).toFixed(4)}) translate(-285 ${(-176 + bob * (1 - far)).toFixed(2)})`}><Art panel="p12" layers={["figs"]} /></g> : null}
+          </Place>
+        </g>
+      ) : null}
+      {t > 170 && gone < 1 ? (
+        <g opacity={sel}>
+          {drag > 0 ? <Line pts={[[xa, ya], [cx, ya], [cx, cy], [xa, cy], [xa, ya]]} sw={3} /> : null}
+          {[[xa, ya], [(xa + xb) / 2, ya], [xb, ya], [xb, (ya + yb) / 2], [xb, yb], [(xa + xb) / 2, yb], [xa, yb], [xa, (ya + yb) / 2]].map((q, i) => <Anchor key={i} x={q[0]} y={q[1]} a={18} k={smooth(seg(t, 226 + i, 234 + i))} />)}
+          <Cursor x={cx} y={cy} s={3.2} k={smooth(seg(t, 172, 182)) * (1 - 0.12 * swell(t, 238, 3))} />
         </g>
       ) : null}
       {hit >= 0 ? (

@@ -4,7 +4,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 
-const FILE = "output/2027_REDESIGN_Brand_Film_v1.0.mp4", FPS = 60, TOTAL = 3900;
+const FILE = "output/2027_REDESIGN_Brand_Film_v1.1.mp4", FPS = 60, TOTAL = 3900;
 const SCENES = [[0, 300], [300, 600], [600, 900], [900, 1200], [1200, 1500], [1500, 1860], [1860, 2220], [2220, 2520], [2520, 2820], [2820, 3120], [3120, 3480], [3480, 3900]];
 // the frame of each scene that shows what it is about
 const SHOW = [250, 520, 760, 1085, 1440, 1740, 2110, 2330, 2742, 3060, 3360, 3800];

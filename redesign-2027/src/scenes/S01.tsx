@@ -3,7 +3,8 @@ import { Pose, solve } from "../art/rig";
 import { Art } from "../components/Art";
 import { Word } from "../components/Glyphs";
 import { Cam, Grow, Line, Mirror, Place, camAt, slideOut } from "../components/Stage";
-import { clamp, inOut, outCubic, seg, smooth } from "../components/motion";
+import { clamp, inOut, mix, outCubic, seg, smooth } from "../components/motion";
+import { Anchor, Cursor } from "../components/UI";
 import { W } from "../config/tokens";
 
 /** SCENE 01 · 00:00–00:05 · one line is drawn, lifts into the landscape, and the three set out. */
@@ -40,10 +41,15 @@ export const S01: React.FC<{ f: number }> = ({ f }) => {
   const rays = smooth(seg(f, 176, 200));
   const typeD = seg(f, 150, 214), typeFill = smooth(seg(f, 204, 232));
   const y0 = OY + HORIZON * S;
+  // the line is set the way this team sets every line: with the pointer, anchor point by anchor point
+  const head = mix(-20, W + 20, line), leave = smooth(seg(f, 56, 80));
+  const tool = smooth(seg(f, 4, 12)) * (1 - smooth(seg(f, 62, 80)));
   return (
     <g transform={slideOut(f, 300, [-1920, 300])}>
       <Cam c={cam}>
       <Line pts={[[-20, y0], [W + 20, y0]]} d={line} erase={lineOff} sw={S * 1.8} />
+      {[330, 960, 1590].map((x, i) => <Anchor key={i} x={x} y={y0} k={smooth(seg(head, x, x + 70)) * (1 - smooth(seg(f, 62 + i * 3, 76 + i * 3)))} />)}
+      <Cursor x={Math.min(head, 1650) + 70 * leave} y={y0 + 50 * leave} k={tool} />
       <g transform={`translate(${(track * S).toFixed(2)} 0) translate(${W / 2} ${y0}) scale(${zoom}) translate(${-W / 2} ${-y0})`}>
         <Place x={OX} y={OY} s={S}>
           <Grow panel="p01" layer="bg" t={grow} from={HORIZON} />
