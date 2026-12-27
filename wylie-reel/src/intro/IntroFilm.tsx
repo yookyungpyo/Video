@@ -2,20 +2,20 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
-import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, REWIND, SFX, TITLE } from "./config";
+import { BRAND, ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, REWIND, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
 const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
-/** **강조**한 말에 노란 형광펜을 긋는다. 글자색은 형광펜이 지나간 데까지만 바뀐다. mark: 그어진 정도(0~1) */
+/** **강조**한 말에 로고 색 형광펜을 긋는다. 글자색은 형광펜이 지나간 데까지만 바뀐다. mark: 그어진 정도(0~1) */
 const Marked: React.FC<{ text: string; mark: number; color: string }> = ({ text, mark, color }) => (
   <>
     {text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p, j) => p.startsWith("**") ? (
       <span key={j} style={{ position: "relative", display: "inline-block", padding: "0 0.09em", marginLeft: "-0.04em", color }}>
         <span style={{ display: "inline-block", clipPath: `inset(-1em -1em -1em ${mark > 0 ? `calc(${mark * 100}% - 0.05em)` : "-1em"})`, opacity: mark < 1 ? 1 : 0 }}>{p.slice(2, -2)}</span>
-        <span style={{ position: "absolute", inset: 0, padding: "inherit", color: COLORS.markText, textShadow: "none", clipPath: `inset(0 ${(1 - mark) * 100}% 0 0)` }}>
-          <span style={{ position: "absolute", inset: "0.12em 0 0.08em", background: COLORS.mark, borderRadius: "0.1em" }} />
+        <span style={{ position: "absolute", inset: 0, padding: "inherit", color: BRAND.on, textShadow: "none", clipPath: `inset(0 ${(1 - mark) * 100}% 0 0)` }}>
+          <span style={{ position: "absolute", inset: "0.12em 0 0.08em", background: BRAND.logo, borderRadius: "0.1em" }} />
           <span style={{ position: "relative" }}>{p.slice(2, -2)}</span>
         </span>
       </span>
@@ -33,7 +33,7 @@ const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
   return (
     <div style={{ position: "absolute", left: LINE_BOX.left, ...(l.low ? { top: INTRO.height - LINE_BOX.bottom - LINE_BOX.size * (0.62 * 1.2 + 2 * LINE_BOX.lineHeight) } : { top: LINE_BOX.top }), whiteSpace: "nowrap", fontSize: LINE_BOX.size, lineHeight: LINE_BOX.lineHeight, fontWeight: TYPE.weight, letterSpacing: "-0.03em", color,
       textShadow: l.dark ? "none" : GLOW, opacity: k * out, transform: `translateY(${(1 - k) * 18}px)` }}>
-      {l.year && <div style={{ fontSize: LINE_BOX.size * 0.62, lineHeight: 1.2, letterSpacing: "0.01em", color: COLORS.mark, margin: "0 0 4px 4px" }}>{l.year}</div>}
+      {l.year && <div style={{ fontSize: LINE_BOX.size * 0.62, lineHeight: 1.2, letterSpacing: "0.01em", color: BRAND.year, margin: "0 0 4px 4px" }}>{l.year}</div>}
       {l.text.split("\n").map((ln, i) => (
         <div key={i} style={{ minHeight: "1.3em" }}>
           <Marked text={ln} mark={mark} color={color} />
@@ -72,7 +72,7 @@ const Years: React.FC = () => {
   const f = useCurrentFrame(), { stops, street } = REWIND, from = stops[0][0] + 2, road: [number, number][] = [[street.from, 2023], [street.from + 4, 2018], [street.from + 9, 2009], [street.to - 6, 2006]];
   if (f < from || f > street.to + 14) return null;
   const y = f < street.from ? stops.filter(([at]) => f >= at).pop()![2] : Math.round(interpolate(f, road.map((k) => k[0]), road.map((k) => k[1]), clamp)); // 사진에서는 그 사진의 연도, 거리에서는 차례로
-  return <div style={{ position: "absolute", left: LINE_BOX.left, top: LINE_BOX.top - 8, display: "flex", fontSize: 168, lineHeight: 1, fontWeight: TYPE.weight, letterSpacing: "-0.02em", color: COLORS.mark, textShadow: GLOW, opacity: interpolate(f, [from, from + 4, street.to, street.to + 14], [0, 1, 1, 0], clamp) }}>{String(y).split("").map((c, i) => <span key={i} style={{ width: "0.6em", textAlign: "center" }}>{c}</span>)}</div>;
+  return <div style={{ position: "absolute", left: LINE_BOX.left, top: LINE_BOX.top - 8, display: "flex", fontSize: 168, lineHeight: 1, fontWeight: TYPE.weight, letterSpacing: "-0.02em", color: BRAND.year, textShadow: GLOW, opacity: interpolate(f, [from, from + 4, street.to, street.to + 14], [0, 1, 1, 0], clamp) }}>{String(y).split("").map((c, i) => <span key={i} style={{ width: "0.6em", textAlign: "center" }}>{c}</span>)}</div>;
 };
 
 /** 흰 자막이 떠 있는 동안 그 뒤를 살짝 눌러 뒷자리에서도 읽히게 한다 */
