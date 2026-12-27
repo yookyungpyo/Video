@@ -153,14 +153,14 @@ export const CAM_RISE: Chase[] = [
 ];
 
 /** 시간대 [프레임, 시간대]. 사이는 부드럽게 바뀐다 */
-const DAY: Hour = { sun: [-0.5, 0.74, 0.42], beam: "#fff0d9", power: 7.2, zenith: [0.09, 0.25, 0.62], middle: [0.21, 0.45, 0.86], horizon: [0.66, 0.8, 0.95], warm: [0.78, 0.85, 0.93], lit: [1.75, 1.7, 1.62], shade: [0.6, 0.67, 0.79], haze: [0.76, 0.84, 0.92], world: 1, lamp: 0, exposure: 1 };
-const SUNRISE: Hour = { sun: [0.45, 0.17, 0.87], beam: "#ffc58a", power: 14, zenith: [0.09, 0.17, 0.4], middle: [0.28, 0.4, 0.64], horizon: [0.82, 0.68, 0.58], warm: [1.2, 0.8, 0.5], lit: [1.6, 1.2, 0.95], shade: [0.48, 0.47, 0.58], haze: [0.8, 0.68, 0.6], world: 0.6, lamp: 0.2, exposure: 1.1 };
-const MORNING: Hour = { sun: [0.62, 0.42, 0.66], beam: "#ffdcb0", power: 6.6, zenith: [0.08, 0.22, 0.57], middle: [0.21, 0.44, 0.84], horizon: [0.68, 0.82, 1.0], warm: [1.1, 0.86, 0.62], lit: [1.8, 1.62, 1.45], shade: [0.64, 0.7, 0.82], haze: [0.8, 0.83, 0.9], world: 0.95, lamp: 0, exposure: 1 };
+export const DAY: Hour = { sun: [-0.5, 0.74, 0.42], beam: "#fff0d9", power: 7.2, zenith: [0.09, 0.25, 0.62], middle: [0.21, 0.45, 0.86], horizon: [0.66, 0.8, 0.95], warm: [0.78, 0.85, 0.93], lit: [1.75, 1.7, 1.62], shade: [0.6, 0.67, 0.79], haze: [0.76, 0.84, 0.92], world: 1, lamp: 0, exposure: 1 };
+export const SUNRISE: Hour = { sun: [0.45, 0.17, 0.87], beam: "#ffc58a", power: 14, zenith: [0.09, 0.17, 0.4], middle: [0.28, 0.4, 0.64], horizon: [0.82, 0.68, 0.58], warm: [1.2, 0.8, 0.5], lit: [1.6, 1.2, 0.95], shade: [0.48, 0.47, 0.58], haze: [0.8, 0.68, 0.6], world: 0.6, lamp: 0.2, exposure: 1.1 };
+export const MORNING: Hour = { sun: [0.62, 0.42, 0.66], beam: "#ffdcb0", power: 6.6, zenith: [0.08, 0.22, 0.57], middle: [0.21, 0.44, 0.84], horizon: [0.68, 0.82, 1.0], warm: [1.1, 0.86, 0.62], lit: [1.8, 1.62, 1.45], shade: [0.64, 0.7, 0.82], haze: [0.8, 0.83, 0.9], world: 0.95, lamp: 0, exposure: 1 };
 /** 구름 사이로 햇빛이 옆에서 비쳐 든다. 구겨진 자국이 도드라진다 */
 const BREAK: Hour = { ...SUNRISE, sun: [0.6, 0.27, 0.76], power: 8.5, exposure: 1.05 };
 /** 비 오는 오후와 저녁 */
-const STORM: Hour = { sun: [-0.4, 0.8, 0.4], beam: "#c9d2dc", power: 0.35, zenith: [0.1, 0.112, 0.132], middle: [0.17, 0.186, 0.21], horizon: [0.3, 0.32, 0.345], warm: [0.33, 0.34, 0.355], lit: [0.4, 0.42, 0.45], shade: [0.1, 0.11, 0.135], haze: [0.25, 0.27, 0.3], world: 0.34, lamp: 0.75, exposure: 1.5 };
-const GLOOM: Hour = { ...STORM, power: 0.1, zenith: [0.035, 0.041, 0.056], middle: [0.062, 0.071, 0.092], horizon: [0.12, 0.13, 0.155], warm: [0.14, 0.14, 0.16], lit: [0.15, 0.16, 0.185], shade: [0.035, 0.04, 0.055], haze: [0.1, 0.11, 0.135], world: 0.15, lamp: 1.2, exposure: 1.75 };
+export const STORM: Hour = { sun: [-0.4, 0.8, 0.4], beam: "#c9d2dc", power: 0.35, zenith: [0.1, 0.112, 0.132], middle: [0.17, 0.186, 0.21], horizon: [0.3, 0.32, 0.345], warm: [0.33, 0.34, 0.355], lit: [0.4, 0.42, 0.45], shade: [0.1, 0.11, 0.135], haze: [0.25, 0.27, 0.3], world: 0.34, lamp: 0.75, exposure: 1.5 };
+export const GLOOM: Hour = { ...STORM, power: 0.1, zenith: [0.035, 0.041, 0.056], middle: [0.062, 0.071, 0.092], horizon: [0.12, 0.13, 0.155], warm: [0.14, 0.14, 0.16], lit: [0.15, 0.16, 0.185], shade: [0.035, 0.04, 0.055], haze: [0.1, 0.11, 0.135], world: 0.15, lamp: 1.2, exposure: 1.75 };
 /** 장면마다 [프레임, 시간대]. 사이는 부드럽게 바뀐다 */
 const ROAD: [number, Hour][] = [[0, { ...DAY, exposure: 0.62 }], [120, { ...DAY, exposure: 0.74 }], [240, { ...DAY, exposure: 0.9 }], [300, DAY], [676, DAY], [800, STORM], [890, STORM], [1040, GLOOM], [1160, { ...GLOOM, exposure: 1.5 }]];
 export const HOURS: Record<Shot, [number, Hour][]> = { start: ROAD, street: ROAD, rise: [[2270, { ...STORM, exposure: 1.2 }], [2322, { ...STORM, power: 1.6, exposure: 1.25 }], [2362, BREAK], [2450, MORNING]], dawn: [[2336, SUNRISE], [2400, MORNING]] };

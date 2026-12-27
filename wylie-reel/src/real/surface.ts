@@ -31,21 +31,21 @@ export const PIT = [-112.88, -102.42, 13.32, 16.08];
 /** 실내 그늘: 건물 안에는 하늘빛이 창 쪽에서만 들어온다. box (x0, x1, z0, z1), top 높이 */
 export const ROOM = { box: new THREE.Vector4(-10.7, 10.7, -8.1, 7.0), top: 26 };
 
-export type Look = { scale?: number; grain?: number; blot?: number; peb?: number; fiber?: number; bump?: number; rough?: number; dirt?: number; joint?: number[]; depth?: number; tint?: number; grid?: number[]; local?: boolean; lane?: boolean; hole?: boolean; through?: number; seed?: number };
+export type Look = { scale?: number; grain?: number; blot?: number; peb?: number; fiber?: number; bump?: number; rough?: number; dirt?: number; joint?: number[]; depth?: number; tint?: number; grid?: number[]; local?: boolean; lane?: boolean; hole?: boolean; through?: number; seed?: number; /** 무늬의 자리를 도형의 aQ(벽을 따라간 거리, 높이)에서 읽는다. 비스듬한 벽에도 창과 벽돌이 반듯하게 놓인다 */ flat?: boolean };
 const f = (n: number) => n.toFixed(4);
 
 /** 재료 m에 알갱이, 얼룩, 줄눈, 울퉁불퉁함을 입힌다 */
 export const surface = (m: THREE.MeshStandardMaterial, o: Look) => {
-  const { scale = 0.7, grain = 0.12, blot = 0.16, peb = 0, fiber = 0, bump = 0.002, rough = 0.12, dirt = 0, joint, depth = 0.004, tint = 0, grid, local = false, lane, hole } = o;
+  const { scale = 0.7, grain = 0.12, blot = 0.16, peb = 0, fiber = 0, bump = 0.002, rough = 0.12, dirt = 0, joint, depth = 0.004, tint = 0, grid, local = false, lane, hole, flat } = o;
   m.onBeforeCompile = (s) => {
     s.uniforms.tDetail = { value: detailMap() }; s.uniforms.uRoom = { value: ROOM.box }; s.uniforms.uFill = FILL; s.uniforms.uLamps = LAMPS;
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vQ;varying vec3 vM;varying vec3 vW;")
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vQ;varying vec3 vM;varying vec3 vW;${flat ? "attribute vec3 aQ;" : ""}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
       vec4 q4=vec4(position,1.);vec3 n4=normal;
       #ifdef USE_INSTANCING
       q4=instanceMatrix*q4;n4=mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz)));
       #endif
-      vW=(modelMatrix*q4).xyz;${local ? "vQ=q4.xyz;" : "vQ=vW;"}vM=normalize(n4);`);
+      vW=(modelMatrix*q4).xyz;${flat ? "vQ=aQ;" : local ? "vQ=q4.xyz;" : "vQ=vW;"}vM=normalize(n4);`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
       varying vec3 vQ;varying vec3 vM;varying vec3 vW;uniform sampler2D tDetail;uniform vec4 uRoom;uniform vec3 uFill;uniform float uLamps;float hBump=0.,rAdd=0.,isPane=0.,isLit=0.;
       float room(vec3 w){vec2 i=smoothstep(vec2(0.),vec2(.35),min(w.xz-uRoom.xz,uRoom.yw-w.xz));float d=max(0.,uRoom.w-w.z);return (w.y<${f(ROOM.top)}&&w.y>-.02)?i.x*i.y*(.62+.2*smoothstep(1.,9.,d)):(w.y<-.02&&w.x>${f(PIT[0] - 0.3)}&&w.x<${f(PIT[1] + 0.1)}&&w.z>${f(PIT[2] - 0.3)}&&w.z<${f(PIT[3] + 0.3)})?1.-exp(w.y*.62):0.;}

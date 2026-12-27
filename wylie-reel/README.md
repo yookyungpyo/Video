@@ -1,10 +1,11 @@
-# 와일리 릴스 2편과 2027 사업계획발표 인트로
+# 와일리 릴스 2편과 2027 사업계획발표 인트로, 그리고 실제 동네 틀
 
 | 편 | 길이 | 저장 | 수정하는 파일 |
 |---|---|---|---|
 | 1. 와일리 빌딩, 뚜껑을 열어봤습니다 | 25초 | `npm run render` | `src/config.ts` |
 | 2. 2번 출구에서 걸어서 2분 | 20초 | `npm run render:route` | `src/route/config.ts` |
 | 인트로. 여기까지, 20년 (가로 16:9) | 92.5초 | `npm run render:intro` 다음 `npm run finish:intro` | `src/intro/config.ts` |
+| 다른 동네로 만들기 | 정하는 대로 | 아래 "다른 동네로 만들기" | `src/place/data/` |
 
 세 편은 색, 글꼴, 자막 모양(`src/shared.tsx`)과 3D 무대(`src/stage.ts`), 소리 재료(`scripts/synth.py`)를 함께 씁니다.
 
@@ -83,7 +84,7 @@ npm run render     # output/wylie-reel.mp4 로 저장
 
 # 인트로. 여기까지, 20년
 
-와일리 컨버전스본부의 2027년 사업계획발표를 여는 영상입니다. 강남구청역에서 와일리까지 오는 길이 와일리의 20년이고, 날씨가 그 시절의 어려움을 보여 줍니다. 비행기는 노란색 한 대뿐입니다.
+와일리 컨버전스본부의 2027년 사업계획발표를 여는 영상입니다. 강남구청역에서 와일리까지 오는 길이 와일리의 20년이고, 날씨가 그 시절의 어려움을 보여 줍니다. 비행기는 와일리 로고 색 한 대뿐입니다.
 1920×1080, 30fps, 2775프레임. 내레이션 없이 음악과 효과음만 있습니다.
 
 **완성했습니다.** `output/wylie-intro-2027.mp4`(소리 포함)와 발표 첫 장에 쓸 마지막 화면 `output/wylie-intro-2027-last.png`입니다. 직원 얼굴이 나와서 `output/`은 저장소에 올리지 않습니다.
@@ -145,3 +146,28 @@ npm run finish:intro   # 소리를 만들어 입힌다 (Python, numpy, ffmpeg �
 - 실제와 다른 것: 인트로 마지막 장면에서 와일리 서쪽 건물은 제목을 가리지 않게 2층까지만 세웠습니다. 2번 출구의 안내 기둥은 자막에 가리지 않게 몇 m 옮겼습니다. 와일리 1층 블라인드는 라운지가 보이게 반쯤 올렸습니다.
 - 와일리 외벽도 같은 로드뷰에 맞췄습니다: 2층 띠 유리, 3~6층 푸른 유리벽과 굵은 가로살, 7층 작은 창 띠, 유리벽 옆의 실외기 발코니, 오른쪽 끝 세로 유리와 가로 날개. 색과 칸 수는 `model.js` 맨 위 `LOOK`에서 바꿉니다. 옥탑의 wylie 로고, 옥상 모임, 유리 안쪽의 보라색 블라인드는 연출입니다.
 - 릴스 2편은 카메라가 사람 뒤를 낮게 따라가므로 `follow` 옵션으로 2번 출구와 흰 쉘터를 단순하게 둡니다.
+
+# 다른 동네로 만들기
+
+인트로처럼 실제 거리를 닮은 배경을 다른 장소에서도 씁니다. 출발과 도착의 좌표만 주면 지도에서 건물, 길, 횡단보도, 가게 이름을 받아 거리를 세웁니다. 순서와 규칙은 [`.claude/skills/real-place-film/SKILL.md`](../.claude/skills/real-place-film/SKILL.md)에 있습니다.
+
+```bash
+pip install pillow shapely pyarrow
+python3 scripts/place.py seongsu --from 37.54228,127.05565 --to 37.54128,127.0592 --title "성수동 연무장길" --list
+node scripts/roadview.cjs seongsu 9
+node scripts/place_render.cjs '{"place":"seongsu","time":"낮"}' --still 0,0.5,1 --half
+node scripts/place_render.cjs '{"place":"seongsu","time":"낮","seconds":10}' --out output/place/seongsu.mp4
+```
+
+| 파일 | 하는 일 |
+|---|---|
+| `scripts/place.py` | 지도에서 동네를 받아 `src/place/data/<이름>.json`과 확인용 지도 그림을 만든다 |
+| `scripts/roadview.cjs` | 길을 따라 카카오 로드뷰를 찍는다 (눈으로 보기만 한다) |
+| `src/place/data/<이름>.look.json` | 로드뷰를 보고 적는 건물 생김새 |
+| `src/place/build.ts` | 거리를 세운다. 가게 안은 `rooms.ts`, 시간대는 `hours.ts` |
+| `src/place/scene.ts`, `RealPlace.tsx` | 카메라와 비행기, 자막. 미리보기(`npm run dev`)에서는 `RealPlace` |
+| `scripts/place_render.cjs` | 정지 화면과 영상을 그린다. 멈추면 이어서 그린다 |
+
+- 들어 있는 동네는 성수동 연무장길(건물 생김새까지 맞춤), 학동로와 광화문 세종대로(지도만)입니다.
+- 건물의 자리와 모양, 길, 가게 이름은 지도 값입니다. 높이는 지도에 적힌 건물이 적어 나머지를 크기로 어림했습니다. 먼 건물, 가로수 간격, 전봇대, 차, 가게 안은 연출입니다.
+- 지도 자료 © OpenStreetMap contributors (ODbL), 빠진 건물은 Overture Maps Foundation. 공개하는 영상에는 출처를 적습니다.
