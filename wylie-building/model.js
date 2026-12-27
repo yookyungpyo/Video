@@ -6,19 +6,23 @@
 // opt.crowd: 자리마다 앉은 사람을 더하고, 서 있는 사람을 움직일 수 있게 따로 만든다.
 function createWylie(THREE, gl, opt = {}) {
 // ---------------------------------------------------------------- 외관 설정
-// 실제 외관 사진이 생기면 이 값부터 바꾼다.
+// 와일리 외벽은 카카오맵 로드뷰(2026년 7월)에 맞췄다: 1층 돌벽, 2층 띠 유리, 3~6층 전면 유리벽, 7층 작은 창 띠, 오른쪽 끝 세로 유리.
 const LOOK = {
-  stone: '#cdc5b9',      // 외벽
+  panel: '#dfdcd5',      // 와일리 외벽 돌판
+  curtain: '#2f78ba',    // 와일리 유리벽
+  bar: '#4f6b7a',        // 유리벽의 가는 살
+  beam: '#5d7470',       // 층 사이의 굵은 가로살
+  frontPanes: 24,        // 정면 유리 칸 수 (3칸이 2.2m)
+  sidePanes: 22,         // 골목 쪽 유리 칸 수
+  stone: '#cdc5b9',      // 거리의 돌
   frame: '#2c2933',      // 창틀
-  glass: '#8fa9bd',      // 유리
-  frontBays: 8,          // 정면 창 칸 수
-  sideBays: 6,           // 측면 창 칸 수
-  pier: .34,             // 기둥 폭
+  glass: '#8fa9bd',      // 1층과 뒤쪽 창 유리
+  pier: .34,             // 뒤쪽 창 사이 기둥 폭
 };
 const W = 21.6, D = 16.4;               // 기준층 폭, 깊이 (연면적에서 역산)
 const X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2;
 const CX = 6.8;                         // 이 선부터 오른쪽이 계단·엘리베이터 코어
-const TZ = 3.2;                         // 맨 위 7층은 여기까지 물러나고 앞은 테라스
+const TZ = 3.2;                         // 옥상 모임 자리는 여기까지, 그 앞은 화분과 탁자
 const SL = .35;                         // 슬래브 두께
 const ORDER = ['B2', 'B1', '1', '2', '3', '4', '5', '6', '7', 'R'];
 const Y = { B2: -6.9, B1: -3.5, 1: 0, 2: 4.5, 3: 8.1, 4: 11.7, 5: 15.3, 6: 18.9, 7: 22.5, R: 26.1 };
@@ -76,17 +80,19 @@ function joints(m, len, row, joint, vary, stagger = .5) {
   return m;
 }
 const M = {
-  stone: joints(mat(LOOK.stone), .9, .22, .022, .16), panel: joints(mat('#dfdcd5'), .9, .45, .014, .06, 0), blind: mat('#e3eee6', { emissive: '#ffe9c4', emissiveIntensity: 0 }),
+  stone: joints(mat(LOOK.stone), .9, .22, .022, .16), panel: joints(mat(LOOK.panel), .9, .45, .014, .06, 0), pale: mat('#d7e2dc'), blind: mat('#e3eee6', { emissive: '#ffe9c4', emissiveIntensity: 0 }),
   brick: joints(mat('#cfccc6'), .6, .11, .016, .2),
   slab: mat('#dcd8d2'), plaster: mat('#efece8'), concrete: mat('#a9a29a'),
   frame: mat(LOOK.frame, { roughness: .45, metalness: .5, envMapIntensity: .8 }),
   steel: mat('#c3c1c9', { roughness: .3, metalness: .85, envMapIntensity: 1 }),
   glass: new THREE.MeshStandardMaterial({ color: LOOK.glass, roughness: .06, metalness: .55, transparent: true, opacity: .42, depthWrite: false, envMapIntensity: 1.25 }),
+  curtain: new THREE.MeshStandardMaterial({ color: LOOK.curtain, roughness: .07, metalness: .6, transparent: true, opacity: .74, depthWrite: false, envMapIntensity: 1.3 }),
+  bar: mat(LOOK.bar, { roughness: .45, metalness: .4, envMapIntensity: .7 }), beam: mat(LOOK.beam, { roughness: .5, metalness: .3, envMapIntensity: .6 }), fin: mat('#cdbf9e'),
   clear: new THREE.MeshStandardMaterial({ color: '#dfe9f2', roughness: .05, metalness: .2, transparent: true, opacity: .24, depthWrite: false }),
   carpet: mat('#8d8a96'), tile: joints(mat('#d6c6b0'), 1.2, 1.2, .012, .06, 0),
   wood: joints(mat('#c08a52'), 2.2, .14, .008, .22), walnut: mat('#5d3a26'),
   deck: joints(mat('#8b4a34'), 2.4, .15, .014, .24), turf: mat('#2f9a5c'),
-  white: mat('#f8f6fa'), black: mat('#24212b'), purple: mat('#7d23f4', { roughness: .7 }), violet: mat('#b79cff'), awn: mat('#f6f4ee'), hedge: mat('#4c8a48', { flatShading: true }),
+  white: mat('#f8f6fa'), black: mat('#24212b'), purple: mat('#7d23f4', { roughness: .7 }), violet: mat('#b79cff'), awn: mat('#f6f4ee'), balcony: mat('#4a4742'), hedge: mat('#4c8a48', { flatShading: true }),
   yellow: mat('#f5b80c'), orange: mat('#e05a1c'), ash: mat('#e0a95c'), skin: mat('#edc2a0'), denim: mat('#34405f'),
   pave: joints(mat('#d9d2de'), 1.2, .6, .02, .12), road: mat('#5a5468'), line: mat('#ffffff'), yline: mat('#ffc629'),
   alley: mat('#8a8299'), soil: mat('#5b1cb8', { roughness: 1 }), mass: mat('#ece6fb'), massTop: mat('#f8f5ff'),
@@ -148,6 +154,36 @@ function windows(g, axis, p, a, b, y, h, { n, sill = 0, head = .35, pier = LOOK.
   solid(g, axis, p, a, b, y + sill, .07, M.frame, .14); solid(g, axis, p, a, b, top - head - .07, .07, M.frame, .14);
 }
 
+// 와일리 유리벽. y0~y1을 유리로 채우고 가는 살을 댄다. rows: 가로살 높이. open: [빼낼 첫 칸, 끝 칸, 그 아래로는 남길 높이]
+function glassWall(g, axis, p, a, b, y0, y1, n, rows, { open, vents = [] } = {}) {
+  const s = (b - a) / n, o = Math.sign(p), X = i => a + i * s, gl = (c, d, l, h) => solid(g, axis, p, c, d, l, h - l, M.curtain, .04), bar = (c, d, l, h, t = .15) => solid(g, axis, p, c, d, l, h - l, M.bar, t);
+  if (open) { gl(a, X(open[0]), y0, y1); gl(X(open[1]), b, y0, y1); gl(X(open[0]), X(open[1]), y0, open[2]); } else gl(a, b, y0, y1);
+  for (let i = 0; i <= n; i++) { const cut = open && i > open[0] && i < open[1], edge = open && (i === open[0] || i === open[1]) ? .05 : .025; bar(X(i) - edge, X(i) + edge, y0, cut ? open[2] : y1); }
+  for (const r of [y0, ...rows, y1 - .05]) { if (open && r > open[2] + .01 && r < y1 - .1) { bar(a, X(open[0]), r, r + .05); bar(X(open[1]), b, r, r + .05); } else bar(a, b, r, r + .05); }
+  for (const i of vents) { // 살짝 열어 둔 환기창
+    const c = X(i + .5), top = rows[1], h = rows[1] - rows[0], t = -.5, w = s - .08;
+    for (const [m, q, d] of [[M.frame, w, .02], [M.awn, w - .1, .03]]) axis === 'x' ? put('box', g, m, c, top - h * Math.cos(t), p + o * (.1 - h * Math.sin(t)), q, h, d, 0, t) : put('box', g, m, p + o * (.1 - h * Math.sin(t)), top - h * Math.cos(t), c, d, h, q, 0, 0, -t * o);
+  }
+}
+// 3~6층 유리벽 한 층. 정면과 골목 쪽이 모서리에서 이어진다
+const PF = Z1 + .1, PS = X0 - .1; // 유리벽이 서는 자리
+function curtain(k, open) {
+  const g = F[k], y = Y[k], first = k === '3', last = k === '6', y0 = first ? y + .3 : y - .1, y1 = last ? y + 2.8 : y + H[k] - SL, rows = [y + .72, y + 1.17, ...(last ? [y + 1.98] : [y + 2.21])], end = CX - .2;
+  const vents = { 3: [[6], [4, 5, 15]], 4: [[17], [12]], 5: [[15], [9]], 6: [[15], []] }[k];
+  glassWall(g, 'x', PF, X0, end, y0, y1, LOOK.frontPanes, rows, { open: open && [9, 12, y + .72], vents: vents[0] });
+  glassWall(g, 'z', PS, Z0, Z1, y0, y1, LOOK.sidePanes, rows, { vents: vents[1] });
+  box(g, M.beam, PS, y0, PF, .16, y1 - y0, .16);
+  if (first) { solid(g, 'x', Z1, X0 - .2, end, y - SL, SL + .3, M.panel); solid(g, 'z', X0 - .3, Z0, Z1 + .2, y - SL, SL + .3, M.panel, 1); }
+  else { solid(g, 'x', PF + .05, X0 - .25, end, y - SL, .25, M.beam, .3); solid(g, 'z', PS - .05, Z0, Z1 + .3, y - SL, .25, M.beam, .3); solid(g, 'x', Z1 - .06, X0, end, y - SL, SL, M.frame, .2); solid(g, 'z', X0 + .06, Z0, Z1, y - SL, SL, M.frame, .2); }
+  if (last) { solid(g, 'x', Z1, X0 - .2, end, y1, y + H[k] - SL - y1, M.panel); solid(g, 'z', X0, Z0, Z1 + .2, y1, y + H[k] - SL - y1, M.panel); }
+}
+// 7층의 작은 창 띠: 두 짝씩 묶이고 사이에 검은 틀, 안쪽은 흰 블라인드
+function ribbon(g, axis, p, a, b, y0, h, n) {
+  const s = (b - a) / n, i0 = p - Math.sign(p) * .16; solid(g, axis, p, a, b, y0, h, M.glass, .05); solid(g, axis, i0 - Math.sign(p) * .1, a, b, y0, h, M.frame, .04);
+  for (let i = 0; i <= n; i++) { const c = a + i * s; solid(g, axis, p, c - .1, c + .1, y0, h, M.black, .2); if (i < n) { solid(g, axis, p, c + s / 2 - .03, c + s / 2 + .03, y0, h, M.frame, .16); for (const [j, q] of [[.1, .94], [s / 2 + .03, (i * 7) % 5 ? .94 : .55]]) solid(g, axis, i0, c + j, c + j + s / 2 - .13, y0 + h * (1 - q), h * q, M.pale, .02); } }
+  for (const r of [y0, y0 + h - .07]) solid(g, axis, p, a, b, r, .07, M.black, .2);
+}
+
 // ---------------------------------------------------------------- 가구와 사람
 function chair(g, x, y, z, r, m = M.black) { const o = at(g, x, y, z, r); o('box', m, 0, .42, 0, .46, .07, .46); o('box', m, 0, .5, -.21, .44, .45, .06); o('cyl', M.steel, 0, 0, 0, .07, .42, .07); o('cyl', M.black, 0, 0, 0, .42, .05, .42); }
 function desk(g, x, y, z, r, scr, cushion = M.black) { const o = at(g, x, y, z, r); o('box', M.white, 0, .7, 0, 1.35, .05, .68); o('box', M.steel, -.6, 0, 0, .05, .7, .6); o('box', M.steel, .6, 0, 0, .05, .7, .6); o('box', M.black, 0, .95, -.16, .72, .42, .04); o('box', scr, 0, .975, -.135, .67, .37, .012); o('box', M.black, 0, .75, -.18, .06, .22, .04); chair(g, x + Math.sin(r) * .72, y, z + Math.cos(r) * .72, r + Math.PI + rnd(-.3, .3), cushion); seated(g, x + Math.sin(r) * .7, y, z + Math.cos(r) * .7, r + Math.PI, scr === M.screen); }
@@ -189,13 +225,25 @@ function carAt(g, x, y, z, r, m) { const o = at(g, x, y, z, r); o('box', m, 0, .
 // ---------------------------------------------------------------- 코어: 엘리베이터와 계단
 function core(k) {
   const g = F[k], y = Y[k], h = H[k], c = h - SL, under = k[0] === 'B';
-  const m = under ? M.concrete : k === '1' ? M.panel : M.stone;
+  const m = under ? M.concrete : M.panel;
   if (under) { solid(g, 'z', X1, Z0, Z1, y - SL, h, m); solid(g, 'x', Z1, CX, X1, y - SL, h, m); }
   else {
-    solid(g, 'z', X1, Z0, Z1, y - SL, h, m);
-    solid(g, 'x', Z1, CX - .2, 8.3, y - SL, h, m); solid(g, 'x', Z1, 9.3, X1 + .2, y - SL, h, m);
-    if (k === '1') { solid(g, 'x', Z1, 8.3, 9.3, y - SL, SL + 1.2, m); solid(g, 'x', Z1, 8.3, 9.3, y + 1.2, h - SL - 1.2, M.glass, .06); }
-    else { solid(g, 'x', Z1, 8.3, 9.3, y - SL, h, M.glass, .06); solid(g, 'x', Z1, 8.3, 9.3, y - SL, SL, M.frame, .16); }
+    // 오른쪽 끝에서 모서리를 감싸는 세로 유리. 1층은 허리 높이부터, 7층은 가로 날개 밑까지
+    const S0 = 9.8, S1 = X1 + .2, ZS = Z1 - .7, l = k === '1' ? y + 1.2 : y - SL, u = k === '7' ? y + 2.4 : y + h - SL;
+    solid(g, 'z', X1, Z0, ZS, y - SL, h, m);
+    solid(g, 'x', Z1 + .12, S0, S1, l, u - l, M.curtain, .05); solid(g, 'z', X1 + .16, ZS, Z1 + .12, l, u - l, M.curtain, .05); box(g, M.bar, X1 + .17, l, Z1 + .13, .09, u - l, .09); solid(g, 'x', Z1 + .12, S0, S0 + .06, l, u - l, M.bar, .12);
+    for (let r = l; r < u; r += 1.2) { solid(g, 'x', Z1 + .12, S0, S1, r, .05, M.bar, .1); solid(g, 'z', X1 + .16, ZS, Z1 + .12, r, .05, M.bar, .1); }
+    if (k === '1') { solid(g, 'x', Z1, S0, S1, y - SL, SL + 1.2, m); solid(g, 'z', X1, ZS, Z1, y - SL, SL + 1.2, m); } if (k === '7') { solid(g, 'x', Z1, S0, S1, u, y + h - SL - u, m); solid(g, 'z', X1, ZS, Z1, u, y + h - SL - u, m); }
+    // 유리벽 옆의 돌벽. 2~6층에는 실외기를 둔 작은 발코니가 파여 있다
+    if (k === '1' || k === '7') solid(g, 'x', Z1, CX - .2, S0, y - SL, h, m);
+    else {
+      const B0 = 6.95, B1 = 8.6, b0 = y + (k === '2' ? .35 : .95), b1 = y + 2.85;
+      solid(g, 'x', Z1, CX - .2, B0, y - SL, h, m); solid(g, 'x', Z1, B1, S0, y - SL, h, m); solid(g, 'x', Z1, B0, B1, y - SL, b0 - y + SL, m); solid(g, 'x', Z1, B0, B1, b1, y + h - SL - b1, m);
+      box(g, M.balcony, (B0 + B1) / 2, b0, 7.42, B1 - B0, b1 - b0, .08); box(g, M.balcony, (B0 + B1) / 2, b0 - .05, 7.75, B1 - B0, .06, .7);
+      box(g, M.awn, B0 + .5, b0, 7.78, .85, .68, .34); put('cyl', g, M.steel, B0 + .4, b0 + .34, 7.96, .5, .02, .5, 0, Math.PI / 2); if (k !== '4') box(g, M.awn, B0 + .5, b0 + .72, 7.78, .85, .6, .34);
+      for (const r of [.2, .42]) solid(g, 'x', Z1 + .1, B0, B1, b0 + r, .04, M.steel, .04);
+      if (k === '2') { box(g, m, 7.8, y - .3, Z1 + .5, 2.4, .62, .75); for (const r of [.5, .78]) box(g, M.awn, 7.8, y + r, Z1 + .8, 2.3, .06, .06); }
+    }
   }
   solid(g, 'z', CX, Z0, 2.6, y, c, M.plaster, .2); solid(g, 'z', CX, 4.2, Z1, y, c, M.plaster, .2); solid(g, 'z', CX, 2.6, 4.2, y + 2.3, c - 2.3, M.plaster, .2);
   solid(g, 'x', 1.9, CX, X1, y, c, M.plaster, .16); solid(g, 'x', -4.2, CX, X1, y, c, M.plaster, .16);
@@ -226,7 +274,7 @@ for (const k of ['B2', 'B1']) {
 {
   const g = F[1], y = 0, c = H[1] - SL;
   slab('1', Z1, M.tile); core('1');
-  solid(g, 'x', Z0, X0 - .2, X1, -SL, H[1], M.stone); solid(g, 'z', X0, Z0, Z1 + .2, -SL, H[1], M.panel); // 골목 쪽은 실제처럼 막힌 돌벽
+  solid(g, 'x', Z0, X0 - .2, X1, -SL, H[1], M.panel); solid(g, 'z', X0, Z0, Z1 + .2, -SL, H[1], M.panel); // 골목 쪽은 실제처럼 막힌 돌벽
   // 정면은 1.2m 물러난 통유리
   const zf = Z1 - 1.2; for (const [a, b] of opt.open ? [[X0, -6.4], [-4.2, 3.4], [5.4, CX]] : [[X0, CX]]) solid(g, 'x', zf, a, b, 0, c - .3, M.glass, .06); solid(g, 'x', zf, X0, CX, c - .3, .3, M.frame, .2); solid(g, 'x', zf, X0, CX, 0, .08, M.frame, .14);
   for (let i = 0; i <= 8; i++) if (!opt.open || i !== 7) box(g, M.frame, X0 + i * 2.2, 0, zf, .08, c, .16);
@@ -265,9 +313,13 @@ for (const x of [-6, 1.5]) put('cyl', F[2], M.steel, x, Y[2] - SL - .35, -6.5, .
 for (const k of ['2', '3', '4', '5', '6']) {
   const g = F[k], y = Y[k], h = H[k], c = h - SL, wy = k === '4' || k === '5';
   slab(k, Z1, wy ? M.tile : M.carpet); core(k);
-  windows(g, 'x', Z1, X0, CX, y, h, { n: LOOK.frontBays, open: opt.open && k === '4' ? 3 : -1 });
-  windows(g, 'z', X0, Z0, Z1, y, h, { n: LOOK.sideBays, sill: .8, pier: .5 });
-  windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3 });
+  if (k === '2') { // 돌벽 사이의 띠 유리. 골목 쪽은 모서리만 유리이고 안쪽에 깊은 발코니가 있다
+    const zc = Z1 - 3.7, y0 = y + .85, y1 = y + 2.8, end = CX - .2, wall = (axis, p, a, b, l, u) => solid(g, axis, p, a, b, l, u - l, M.panel);
+    glassWall(g, 'x', PF, X0, end, y0, y1, LOOK.frontPanes * .75, [y + 1.3], {}); glassWall(g, 'z', PS, zc, Z1, y0, y1, 4, [y + 1.3], {}); box(g, M.beam, PS, y0, PF, .14, y1 - y0, .14);
+    for (const [l, u] of [[y - SL, y0], [y1, y + h - SL]]) { wall('x', Z1, X0 - .2, end, l, u); wall('z', X0, zc, Z1 + .2, l, u); }
+    wall('z', X0, Z0, -2.6, y - SL, y + h - SL); wall('z', X0, 2.6, zc, y - SL, y + h - SL); wall('z', X0, -2.6, 2.6, y - SL, y + .5); wall('z', X0, -2.6, 2.6, y + 2.8, y + h - SL); solid(g, 'z', X0 + .8, -2.6, 2.6, y, c, M.balcony, .06); for (const z of [-2.65, 2.65]) solid(g, 'x', z, X0 + .1, X0 + .84, y, c, M.panel, .1); glassWall(g, 'z', X0 + .72, -2.6, 2.6, y + .5, y + 2.8, 6, [y + .95, y + 2.2], {}); for (const r of [.85, 1.15]) solid(g, 'z', X0 - .05, -2.6, 2.6, y + r, .05, M.awn, .05);
+  } else curtain(k, opt.open && k === '4');
+  windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3, m: M.panel });
   for (const x of [-7.6, -1, 4.9]) for (const z of [-4, 4.6]) box(g, wy ? M.white : M.concrete, x, y, z, .6, c, .6);
   if (k !== '2') ceilingLights(k);
   if (wy) {
@@ -295,19 +347,17 @@ for (const k of ['2', '3', '4', '5', '6']) {
   }
 }
 
-// ---------------------------------------------------------------- 7층과 테라스
+// ---------------------------------------------------------------- 7층
 {
   const g = F[7], y = Y[7], h = H[7], c = h - SL;
-  box(g, M.slab, 0, y - SL, 0, W - .3, SL - .02, D - .3); box(g, M.carpet, (X0 + CX) / 2, y - .02, (Z0 + TZ) / 2, CX - X0 - .3, .025, TZ - Z0 - .2); box(g, M.tile, (CX + X1) / 2, y - .02, 0, X1 - CX - .3, .024, D - .3);
-  core('7'); ceilingLights('7');
-  windows(g, 'x', TZ, X0, CX, y, h, { n: LOOK.frontBays, pier: .16, m: M.frame });
-  windows(g, 'z', X0, Z0, TZ, y, h, { n: 4, sill: .8, pier: .5 }); windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3 });
-  box(g, M.deck, (X0 + CX) / 2, y - .02, (TZ + Z1) / 2, CX - X0 - .3, .06, Z1 - TZ - .2);
-  solid(g, 'x', Z1, X0 - .2, CX, y - SL, SL + .3); solid(g, 'z', X0, TZ, Z1, y - SL, SL + .3);
-  solid(g, 'x', Z1, X0, CX, y + .3, .85, M.clear, .04); solid(g, 'z', X0, TZ, Z1, y + .3, .85, M.clear, .04);
-  solid(g, 'x', Z1, X0, CX, y + 1.15, .05, M.steel, .07); solid(g, 'z', X0, TZ, Z1, y + 1.15, .05, M.steel, .07);
-  for (let i = 0; i < 4; i++) { const x = -8.8 + i * 4.4; box(g, M.white, x, y, Z1 - .75, 2.6, .5, .6); for (let j = 0; j < 6; j++) put('ico', g, j % 2 ? M.shrub : M.leaf2, x - 1 + j * .4, y + .68, Z1 - .75 + rnd(-.1, .1), .62, .6, .6, rnd(0, 6)); }
-  for (const x of [-7, 0]) { cyl(g, M.white, x, y + .7, 5.2, .9, .05, .9); cyl(g, M.steel, x, y, 5.2, .07, .7, .07); chair(g, x - .85, y, 5.2, Math.PI / 2, M.white); chair(g, x + .85, y, 5.2, -Math.PI / 2, M.white); }
+  slab('7'); core('7'); ceilingLights('7');
+  for (const [axis, p, a, b, n] of [['x', Z1, X0 - .2, CX - .2, 13], ['z', X0, Z0, Z1 + .2, 12]]) { solid(g, axis, p, a, b, y - SL, SL + 1.1, M.panel); solid(g, axis, p, a, b, y + 2.7, c - 2.7, M.panel); ribbon(g, axis, p, a + (axis === 'x' ? .1 : 0), b - (axis === 'z' ? .1 : 0), y + 1.1, 1.6, n); }
+  windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3, m: M.panel });
+  for (let i = 0; i < 4; i++) { const y2 = y + 2.45 + i * .42; box(g, M.fin, 10.25, y2, Z1 + .18, 2.1, .24, .75); box(g, M.fin, X1 + .28, y2, Z1 - .35, .5, .24, 1.8); } // 세로 유리 위의 가로 날개
+  // 옥상 앞쪽의 화분과 탁자
+  { const g = F.R, y = Y.R;
+  for (let i = 0; i < 4; i++) { const x = -8.8 + i * 4.4; box(g, M.white, x, y + .05, Z1 - .75, 2.6, .5, .6); for (let j = 0; j < 6; j++) put('ico', g, j % 2 ? M.shrub : M.leaf2, x - 1 + j * .4, y + .73, Z1 - .75 + rnd(-.1, .1), .62, .6, .6, rnd(0, 6)); }
+  for (const x of [-7, 0]) { cyl(g, M.white, x, y + .75, 5.2, .9, .05, .9); cyl(g, M.steel, x, y + .05, 5.2, .07, .7, .07); chair(g, x - .85, y + .05, 5.2, Math.PI / 2, M.white); chair(g, x + .85, y + .05, 5.2, -Math.PI / 2, M.white); } }
   for (const z of [-5.4, -.8]) for (const x of [-6.8, .6]) island(g, x, y, z, 3, M.screen2);
 }
 
@@ -330,13 +380,13 @@ function sign(g, x, y, z, w, ry = 0, c = '#7d23f4', layers = 4, gap = .05) {
 }
 {
   const g = F.R, y = Y.R;
-  box(g, M.slab, 0, y - SL, (Z0 + TZ) / 2, W - .3, SL, TZ - Z0 - .3); box(g, M.slab, (CX + X1) / 2, y - SL, (TZ + Z1) / 2, X1 - CX - .3, SL, Z1 - TZ - .1); ceilingLights('R', TZ);
-  box(g, M.turf, (X0 + CX) / 2, y, -5.75, CX - X0 - .3, .05, 4.6); box(g, M.deck, (X0 + CX) / 2, y, -.2, CX - X0 - .3, .09, 6.5);
-  const rim = (axis, p, a, b) => { solid(g, axis, p, a, b, y - SL, SL + 1.1, M.stone, .4); solid(g, axis, p, a, b, y + 1.1, .09, M.white, .56); };
-  rim('x', TZ, X0 - .2, CX); rim('x', Z0, X0 - .2, X1 + .2); rim('z', X0, Z0, TZ);
-  solid(g, 'x', TZ - .24, X0 + .2, CX, y, 1.1, M.white, .06); solid(g, 'x', Z0 + .24, X0 + .2, CX, y, 1.1, M.white, .06); solid(g, 'z', X0 + .24, Z0, TZ, y, 1.1, M.white, .06);
+  box(g, M.slab, 0, y - SL, 0, W - .3, SL, D - .3); ceilingLights('R');
+  box(g, M.turf, (X0 + CX) / 2, y, -5.75, CX - X0 - .3, .05, 4.6); box(g, M.deck, (X0 + CX) / 2, y, 2.25, CX - X0 - .3, .09, 11.4);
+  const rim = (axis, p, a, b) => { solid(g, axis, p, a, b, y - SL, SL + 1.1, M.panel, .4); solid(g, axis, p, a, b, y + 1.1, .07, M.panel, .46); };
+  rim('x', Z1, X0 - .2, CX); rim('x', Z0, X0 - .2, X1 + .2); rim('z', X0, Z0, Z1);
+  solid(g, 'x', Z1 - .24, X0 + .2, CX, y, 1.1, M.white, .06); solid(g, 'x', Z0 + .24, X0 + .2, CX, y, 1.1, M.white, .06); solid(g, 'z', X0 + .24, Z0, Z1, y, 1.1, M.white, .06);
   // 옥탑과 간판
-  const ph = 3.5; box(g, M.stone, (CX + X1) / 2, y - SL, 1.2, X1 - CX + .4, ph + SL, 14.4); box(g, M.white, (CX + X1) / 2, y + ph, 1.2, X1 - CX + .6, .16, 14.6);
+  const ph = 3.5; box(g, M.panel, (CX + X1) / 2, y - SL, 1.2, X1 - CX + .4, ph + SL, 14.4); box(g, M.panel, (CX + X1) / 2, y + ph, 1.2, X1 - CX + .46, .08, 14.46);
   box(g, M.steel, CX - .24, y + .09, -1, .05, 2.1, 1); sign(g, (CX + X1) / 2, y + 1.75, 8.4, 3.7);
   sign(g, X1 + .2, y + 1.6, 3.2, 6.6, Math.PI / 2);
   for (const z of [-7.2, -6]) { box(g, M.white, 8.3, y + ph + .16, z + 6, 1.7, 1.2, .9); cyl(g, M.black, 8.3, y + ph + 1.36, z + 6, .7, .05, .7); }
@@ -684,7 +734,7 @@ function light(n, level = {}, sign = 1) {
   if (route) { M.path.emissiveIntensity = .3 + n * .5; for (const k of ['no342', 'no338', 'no336']) if (M[k]) M[k].emissiveIntensity = .2 + n * .5; for (const m of route.lits) m.emissiveIntensity = n * .85; for (const [m, a, b] of route.panes) mix(a, b, n, m.color); }
   for (const [m, day, night] of boards) m.emissiveIntensity = day + (night - day) * n;
   mix('#5b1cb8', '#7a1fa8', n, M.soil.color);
-  M.purple.emissive.set('#7d23f4'); M.purple.emissiveIntensity = n * .22; M.glass.opacity = .42 - n * .2;
+  M.purple.emissive.set('#7d23f4'); M.purple.emissiveIntensity = n * .22; M.glass.opacity = .42 - n * .2; M.curtain.opacity = .74 - n * .27;
   for (const s of signs) s.emissiveIntensity = n * 1.5 * sign;
   for (const [l, p, k] of glow) l.intensity = p * n * (level[k] ?? 1);
   for (const k in ceil) ceil[k].emissiveIntensity = (.5 + n * 2.2) * (n > .5 ? level[k] ?? 1 : 1);

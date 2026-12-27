@@ -3,7 +3,7 @@ import { interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { TYPE } from "../config";
 import { Stage, createStage, glowSign, paintPanes } from "../stage";
-import { ARMS, BLUR, CAM_DAWN, CAM_FLIGHT, CAM_START, CUT, Chase, DAWN, DUSK, INTRO, LEVELS, NIGHT, PATH_DAWN, PATH_FLIGHT, PATH_START, PATH_THROW, SIZE, SKY, SKY_DAWN, Still, TURN, Way } from "./config";
+import { ARMS, BLUR, SMOOTH, CAM_DAWN, CAM_FLIGHT, CAM_START, CUT, Chase, DAWN, DUSK, INTRO, LEVELS, NIGHT, PATH_DAWN, PATH_FLIGHT, PATH_START, PATH_THROW, SIZE, SKY, SKY_DAWN, Still, TURN, Way } from "./config";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -72,7 +72,7 @@ const paper = () => {
 };
 const DASHES = 260;
 
-type Set = Stage & { plane: THREE.Group; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; paths: Record<"start" | "flight" | "throw" | "dawn", Path>; hold: Record<"start" | "desk", THREE.Vector3>; mix: HTMLCanvasElement };
+type Set = Stage & { plane: THREE.Group; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; paths: Record<"start" | "flight" | "throw" | "dawn", Path>; hold: Record<"start" | "desk", THREE.Vector3>; mix: HTMLCanvasElement; sum: HTMLCanvasElement };
 const build = (width: number, height: number): Set => {
   const s = createStage(document.createElement("canvas"), width, height, 45, { route: true, open: true, font: `"${TYPE.fontFamily}"` });
   s.cam.near = 0.12;
@@ -85,7 +85,7 @@ const build = (width: number, height: number): Set => {
   const both = (n: "start" | "desk", t: number) => at(n, s.w.throwers[n].hand(-1, t).add(s.w.throwers[n].hand(1, t)).multiplyScalar(0.5).add(V(0, 0.13, 0.05)));
   const one = (n: "start" | "desk", t: number) => at(n, s.w.throwers[n].hand(-1, t).add(V(0, 0.1, 0)));
   const hold = { start: both("start", 1.5), desk: both("desk", 1.45) };
-  return { ...s, plane, dash, hold, mix: Object.assign(document.createElement("canvas"), { width, height }),
+  return { ...s, plane, dash, hold, mix: Object.assign(document.createElement("canvas"), { width, height }), sum: Object.assign(document.createElement("canvas"), { width, height }),
     sun: s.w.scene.children.find((o: any) => o.isDirectionalLight), hemi: s.w.scene.children.find((o: any) => o.isHemisphereLight),
     paths: { start: makePath(PATH_START, one("start", 1.95)), flight: makePath(PATH_FLIGHT, undefined, hold.desk, [true, false]), throw: makePath(PATH_THROW, one("desk", 1.95)), dawn: makePath(PATH_DAWN, undefined, undefined, [true, false]) } };
 };
@@ -151,8 +151,15 @@ const draw = (st: Set, frame: number, shot: "start" | "flight" | "dawn", width: 
     look = F.at(s).lerp(P.p, smooth((frame - 868) / 30)).add(V(l[0], l[1], l[2])); fov = chase.fov(frame);
   } else ({ pos, look, fov } = (shot === "start" ? camStart : camDawn)(frame, P.p));
   cam.position.copy(pos); cam.lookAt(look); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  gl.shadowMap.needsUpdate = true; gl.render(w.scene, cam);
-  const one = st.mix.getContext("2d")!; paintSky(one, frame, cam, width, height, shot === "dawn"); one.drawImage(gl.domElement, 0, 0);
+  gl.shadowMap.needsUpdate = true;
+  const one = st.mix.getContext("2d")!, all = st.sum.getContext("2d")!, many = shot === "dawn" ? SMOOTH : 1;
+  for (let i = 0; i < many; i++) {
+    if (many > 1) cam.setViewOffset(width, height, ((i + 0.5) / many) - 0.5, ((((i * 2 + 1) % (many + 1)) + 0.5) / many) - 0.5, width, height);
+    gl.render(w.scene, cam); cam.clearViewOffset();
+    paintSky(one, frame, cam, width, height, shot === "dawn"); one.drawImage(gl.domElement, 0, 0);
+    if (many > 1) { all.globalAlpha = 1 / (i + 1); all.drawImage(st.mix, 0, 0); all.globalAlpha = 1; }
+  }
+  if (many > 1) one.drawImage(st.sum, 0, 0);
 };
 const D = new THREE.Object3D(), WARM = new THREE.Color("#ffa56e"), ROSE = new THREE.Color("#ffb27a"), PINK = new THREE.Color("#ffd9ec"), LILAC = new THREE.Color("#8a6be0");
 
