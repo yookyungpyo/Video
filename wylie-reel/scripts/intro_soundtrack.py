@@ -165,7 +165,7 @@ fx.put(crease(.3, .8), 2265, .1, -.2)  # 종이가 다시 팽팽해진다
 fx.put(throw(1.1), 2267, .7, -.1); fx.put(air(1.6, 260, 2000, 1) * np.sin(np.pi * np.linspace(0, 1, len(t_(1.6)))) ** 1.5, 2272, .4, 0)  # 다시 날린다
 fx.put(air(1.8, 160, 900, 5) * np.sin(np.pi * np.linspace(0, 1, len(t_(1.8)))) ** 1.4, 2300, .6, .1)  # 비구름의 돌풍
 fx.put(throw(1.3), 2342, .5, -.05); fx.put(air(2.2, 200, 1500, 2) * np.sin(np.pi * np.linspace(0, 1, len(t_(2.2)))) ** 1.2, 2350, .4, 0)  # 구름을 뚫는다
-fx.put(throw(1.2), 2534, .14, .2); fx.put(slide(.7), 2707, .06, .3)  # 와일리 위로. 형광펜을 긋는다
+fx.put(throw(1.2), 2534, .14, .2); fx.put(slide(.7), 2682, .06, .3)  # 와일리 위로. 형광펜을 긋는다
 fx.b = reverb(fx.b, 1.2, .16, 250, 4500)
 
 tail = np.minimum(1, (N - np.arange(N)) / (SR * 1.1)) ** 1.5

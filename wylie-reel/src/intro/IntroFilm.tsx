@@ -62,7 +62,7 @@ const Ending: React.FC = () => {
   if (!ENDING.enabled || f < ENDING.at[0]) return null;
   return (
     <div style={{ position: "absolute", left: ENDING.left, top: ENDING.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", fontSize: ENDING.size, lineHeight: 1.37, letterSpacing: "-0.03em", textShadow: SKY_GLOW }}>
-      {ENDING.lines.map((l, i) => <div key={i} style={rise(f, ENDING.at[i], 20)}><Marked deep text={l} color="#fff" mark={interpolate(f, [ENDING.at[i] + 7, ENDING.at[i] + 22], [0, 1], { ...clamp, easing: ease })} /></div>)}
+      {ENDING.lines.map((l, i) => <div key={i} style={{ marginLeft: l.startsWith("**") ? 0 : "0.05em", ...rise(f, ENDING.at[i], 20) }}><Marked deep text={l} color="#fff" mark={interpolate(f, [ENDING.at[i] + 7, ENDING.at[i] + 22], [0, 1], { ...clamp, easing: ease })} /></div>)}
     </div>
   );
 };
