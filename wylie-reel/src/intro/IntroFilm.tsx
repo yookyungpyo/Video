@@ -5,7 +5,7 @@ import { clamp, ease, plain, useKoreanFont } from "../shared";
 import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
-const SAMPLE = [...LINES.map((l) => plain(l.text) + (l.by ?? "")), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
+const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
 /** **강조**한 말에 노란 형광펜을 긋는다. mark: 그어진 정도(0~1) */
@@ -28,15 +28,14 @@ const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
   const k = interpolate(f, [l.from, l.from + 16], [0, 1], { ...clamp, easing: ease }), out = interpolate(f, [l.to - 12, l.to], [1, 0], clamp);
   const mark = interpolate(f, [l.from + 9, l.from + 24], [0, 1], { ...clamp, easing: ease }), color = l.dark ? COLORS.dayText : "#fff";
   return (
-    <div style={{ position: "absolute", left: LINE_BOX.left, ...(l.low ? { bottom: LINE_BOX.bottom } : { top: LINE_BOX.top }), whiteSpace: "nowrap", fontSize: LINE_BOX.size, lineHeight: LINE_BOX.lineHeight, fontWeight: TYPE.weight, letterSpacing: "-0.03em", color,
+    <div style={{ position: "absolute", left: LINE_BOX.left, ...(l.low ? { top: INTRO.height - LINE_BOX.bottom - LINE_BOX.size * (0.62 * 1.2 + 2 * LINE_BOX.lineHeight) } : { top: LINE_BOX.top }), whiteSpace: "nowrap", fontSize: LINE_BOX.size, lineHeight: LINE_BOX.lineHeight, fontWeight: TYPE.weight, letterSpacing: "-0.03em", color,
       textShadow: l.dark ? "none" : GLOW, opacity: k * out, transform: `translateY(${(1 - k) * 18}px)` }}>
       {l.year && <div style={{ fontSize: LINE_BOX.size * 0.62, lineHeight: 1.2, letterSpacing: "0.01em", color: COLORS.mark, margin: "0 0 4px 4px" }}>{l.year}</div>}
       {l.text.split("\n").map((ln, i) => (
-        <div key={i}>
+        <div key={i} style={{ minHeight: "1.3em" }}>
           <Marked text={ln} mark={mark} color={color} />
         </div>
       ))}
-      {l.by && <div style={{ fontSize: LINE_BOX.size * 0.37, lineHeight: 1.3, fontWeight: 700, letterSpacing: "-0.01em", margin: "18px 0 0 6px", opacity: 0.92 }}>{l.by}</div>}
     </div>
   );
 };
@@ -68,7 +67,8 @@ const Ending: React.FC = () => {
 /** 흰 자막이 떠 있는 동안 그 뒤를 살짝 눌러 뒷자리에서도 읽히게 한다 */
 const Shade: React.FC<{ low: boolean }> = ({ low }) => {
   const f = useCurrentFrame();
-  const k = Math.max(0, ...LINES.filter((l) => !l.dark && !!l.low === low).map((l) => interpolate(f, [l.from, l.from + 16, l.to - 12, l.to], [0, 1, 1, 0], clamp)));
+  const on = LINES.filter((l) => !l.dark && !!l.low === low), near = (p: number, q: number) => q - p >= 0 && q - p < 24; // 바로 이어지는 자막 사이에서는 그늘을 거두지 않는다
+  const k = Math.max(0, ...on.map((l) => interpolate(f, [l.from, l.from + 16, l.to - 12, l.to], [on.some((m) => near(m.to, l.from)) ? 1 : 0, 1, 1, on.some((m) => near(l.to, m.from)) ? 1 : 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) * (f >= l.from - (on.some((m) => near(m.to, l.from)) ? 24 : 0) && f <= l.to + (on.some((m) => near(l.to, m.from)) ? 24 : 0) ? 1 : 0)));
   return k > 0 ? <div style={{ position: "absolute", inset: low ? "auto 0 0" : "0 0 auto", height: 470, opacity: k, background: `linear-gradient(${low ? 0 : 180}deg, rgba(16,18,24,${low ? 0.66 : 0.46}), rgba(16,18,24,${low ? 0.46 : 0.3}) 45%, rgba(16,18,24,0))` }} /> : null;
 };
 

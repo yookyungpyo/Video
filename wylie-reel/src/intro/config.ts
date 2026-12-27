@@ -13,51 +13,75 @@ export const INTRO = { id: "WylieIntro", width: 1920, height: 1080, fps: 30, dur
 export const LOOK = { samples: 8, haze: 0.0008 };
 
 /** 제목. sub: 위에 작게 넣는 발표 이름(빈 글자면 없음), from~to 보이는 동안. enabled: false 면 뜨지 않습니다 */
-export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "와일리 컨버전스본부 사업계획발표", from: 2022, to: 2130, left: 968, top: 144, yearSize: 248, nameSize: 159, subSize: 54 };
+export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "와일리 컨버전스본부 사업계획발표", from: 2025, to: 2142, left: 968, top: 144, yearSize: 248, nameSize: 159, subSize: 54 };
 /** 마지막 문구. 이 화면에 멈춘 채 발표로 넘어갑니다. at: 줄마다 뜨는 프레임, **강조** = 노란 형광펜 */
-export const ENDING = { enabled: true, lines: ["Redesign!", "**Go Great**"], at: [2138, 2163], left: 968, top: 170, size: 178 };
+export const ENDING = { enabled: true, lines: ["Redesign!", "**Go Great**"], at: [2150, 2175], left: 968, top: 170, size: 178 };
 
-/** 자막: **강조** = 노란 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, by: 아래에 붙는 말한 사람, low: 화면 아래쪽에 놓기 */
-export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; year?: string; by?: string };
+/** 자막: **강조** = 노란 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, low: 화면 아래쪽에 놓기 */
+export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; year?: string };
 export const LINES: Line[] = [
-  { text: "“창업할 줄은 꿈에도 몰랐고,\n**계획도 없었다**”", by: "박수인 대표, 2023년 인터뷰", from: 20, to: 142 },
+  { text: "“창업할 줄은 꿈에도 몰랐고,\n**계획도 없었다**”", from: 20, to: 142 },
   { text: "어둠 속을, **하나하나 더듬으며**\n올라왔습니다.", from: 150, to: 268 },
   { year: "2006", text: "**작은 규모**로 시작했습니다.", from: 296, to: 446 },
   { year: "2009", text: "아이폰이 들어오기 전,\n**앱 조직**을 만들었습니다.", from: 462, to: 588 },
   { year: "2009", text: "돌아온 말은, **“앱이 뭐야?”**", from: 596, to: 706 },
   { year: "2018", text: "금융에 도전했지만,\n**수익은 나지 않았습니다.**", from: 738, to: 862 },
   { year: "2020", text: "첫 연매출 100억까지, **15년.**", from: 870, to: 984 },
-  { year: "2023", text: "코로나가 지나고 4년 만에,\n**모두 한자리에** 모였습니다.", from: 1010, to: 1220, low: true },
-  { text: "“아직 닥치지 않은 미래에\n**너무 큰 걱정은** 하지 않았으면 좋겠어”", by: "박수인 대표가 17년 전 자신에게, 2023년 인터뷰", from: 1826, to: 2004 },
+  { year: "2023", text: "코로나가 지나고,\n**4년** 만에", from: 1008, to: 1142, low: true },
+  { year: "2023", text: "**모두 한자리에** 모였습니다.", from: 1160, to: 1244 },
+  { year: "2025", text: "“단순 대행으로는 더 이상\n**살아남기 어렵습니다**”", from: 1262, to: 1358 },
+  { year: "2025", text: "“AI를 끼워 넣으면\n된다고 생각했는데,", from: 1412, to: 1474, low: true },
+  { year: "2025", text: "**그게 아니었습니다**”", from: 1478, to: 1546, low: true },
+  { year: "2026", text: "스무 살,\n**다시 바꾸기로** 했습니다.", from: 1564, to: 1654, low: true },
+  { text: "“아직 닥치지 않은 미래에\n**너무 큰 걱정은** 하지 않았으면 좋겠어”", from: 1832, to: 2008 },
 ];
 export const LINE_BOX = { left: 112, top: 92, bottom: 84, size: 92, lineHeight: 1.3 };
 
 /** 장면. from~to 그리는 구간, fade 앞 장면과 겹쳐 넘어가는 길이. photo: 실제 사진 이름(public/photos/, 저장소에는 올리지 않는다) */
-export type Shot = "start" | "street" | "dawn";
+export type Shot = "start" | "street" | "rise" | "dawn";
 export type Layer = { from: number; to: number; fade: number } & ({ shot: Shot } | { photo: string; zoom?: [number, number, number, number] });
 /** zoom: [처음 배율, 끝 배율, 당겨 보는 곳 x(0~1), y(0~1)]
- *  1140~1800 프레임(도착한 뒤의 와일리)은 실제 사진으로만 채운다. 퇴사자 확인이 끝난 사진만 넣을 것 */
+ *  1140~1800 프레임(도착한 뒤의 와일리)은 실제 사진으로만 채운다. 사진을 바꿀 때는 같은 자리의 이름만 바꾸면 된다.
+ *  자막의 연도와 찍은 때가 맞아야 한다: all-3, all-1, all-2는 2025년 7·8·9월, all-4, all-5, all-6은 2026년 2·3·4월, team-2는 2026년 8월 월간회의 */
 export const LAYERS: Layer[] = [
   { shot: "start", from: 0, to: 476, fade: 0 }, // 어두운 계단 → 넓은 거리
   { shot: "street", from: 460, to: 1160, fade: 15 }, // 맑은 학동로 → 비 → 불 켜진 와일리
-  { shot: "dawn", from: 1790, to: 2250, fade: 16 }, // 비가 갠 하늘
+  { photo: "y23", from: 1138, to: 1220, fade: 20, zoom: [1.02, 1.07, 0.5, 0.75] }, // 2023년 5월 전사 워크숍
+  { photo: "group", from: 1192, to: 1270, fade: 16, zoom: [1, 1.04, 0.5, 0.45] }, // 2023년 단체 사진
+  { photo: "all-3", from: 1241, to: 1312, fade: 18, zoom: [1.02, 1.03, 0.5, 0.5] }, // 라운지 월간회의. 같은 자리에서 달만 바뀐다
+  { photo: "all-1", from: 1292, to: 1340, fade: 16, zoom: [1.0272, 1.0364, 0.5, 0.5] },
+  { photo: "all-2", from: 1317, to: 1388, fade: 16, zoom: [1.0318, 1.0432, 0.5, 0.5] },
+  { photo: "m2507", from: 1368, to: 1414, fade: 14, zoom: [1, 1.03, 0, 0.3] }, // 2025년 7월 "캐치업 방안 공유"
+  { photo: "m2509", from: 1393, to: 1564, fade: 14, zoom: [1, 1.07, 0.5, 0.35] }, // 2025년 9월 "우리가 해본 AI, 어디까지 왔을까?"
+  { photo: "y20", from: 1542, to: 1614, fade: 16, zoom: [1, 1.05, 0.5, 0.45] }, // 창립 20주년. 4층 사진이 오면 여기부터 1700까지 바꾼다
+  { photo: "m2601", from: 1593, to: 1664, fade: 14, zoom: [1, 1.03, 1, 0.3] }, // 2026년 1월 "Turnaround"
+  { photo: "past-2", from: 1643, to: 1716, fade: 14, zoom: [1, 1.04, 0.3, 0.6] }, // 2026년 사업계획 발표
+  { photo: "all-4", from: 1692, to: 1744, fade: 16, zoom: [1.02, 1.028, 0.5, 0.5] },
+  { photo: "all-5", from: 1717, to: 1766, fade: 16, zoom: [1.0246, 1.0326, 0.5, 0.5] },
+  { photo: "all-6", from: 1742, to: 1790, fade: 16, zoom: [1.0288, 1.036, 0.5, 0.5] },
+  { photo: "team-2", from: 1768, to: 1826, fade: 16, zoom: [1, 1.03, 0.55, 0.5] }, // 2026년 8월 월간회의에서 테이블 쪽만 잘라 냈다
+  { shot: "rise", from: 1790, to: 2036, fade: 30 }, // 비가 개는 하늘로 날아오른다
+  { shot: "dawn", from: 2010, to: 2250, fade: 26 }, // 와일리 위의 맑은 하늘. 제목과 마지막 문구
 ];
 
 /** 비행 경로 [x, y, z, 지나는 프레임(생략 가능)] */
 export type Way = [number, number, number, number?];
-export const PATHS: Record<"road" | "dawn", { way: Way[]; moving: [boolean, boolean] }> = {
+export const PATHS: Record<"road" | "rise" | "dawn", { way: Way[]; moving: [boolean, boolean] }> = {
   // 강남구청역 2번 출구의 계단 → 학동로 → 와일리 현관
   road: { moving: [true, true], way: [[-112.0, -3.95, 14.7, 0], [-110.5, -3.1, 14.5, 58], [-109.3, -2.45, 14.92, 104], [-107.4, -1.4, 14.5, 166], [-105.3, -0.25, 14.8], [-103.2, 0.95, 14.7, 262], [-100.2, 2.0, 14.5, 306], [-96.8, 2.7, 14.3], [-91, 3.3, 14.0], [-82, 3.75, 13.65, 456], [-66, 4.0, 13.2, 580], [-54, 3.85, 13.2], [-42, 3.55, 13.1, 744], [-25, 3.2, 12.9, 884], [-10, 2.6, 12.7, 1006], [-4, 2.25, 12.8], [1.2, 1.9, 12.5], [4, 1.65, 10.4], [4.4, 1.55, 7, 1136], [4.0, 1.5, 5.0, 1160]] },
-  dawn: { moving: [true, false], way: [[-3.1, 13.4, 7.6, 1786], [-1.6, 14.0, 11.5], [2.8, 17.6, 16.5], [7.2, 23.8, 18.5], [10.2, 30, 18], [16.4, 34.6, 16.5], [25, 36.8, 14], [36, 37.9, 12], [45.5, 39.4, 10, 2250]] }, // 제목을 가리지 않게 위로 돌아 넘어간다
+  // 학동로를 따라 가로수 위로 솟는다
+  rise: { moving: [true, true], way: [[-16, 9.6, 15.4, 1786], [-6, 11.4, 15.2], [6, 15, 15.0], [22, 20.5, 14.8], [42, 27.5, 14.4], [66, 35, 14, 2040]] },
+  dawn: { moving: [true, false], way: [[-24, 9, 15, 1972], [-12, 14.5, 17], [-1, 22, 18.5], [6, 29.2, 18.5], [12, 33.8, 17.5], [19, 35.4, 16], [29, 35.8, 14], [40, 36, 12, 2250]] }, // 제목을 가리지 않게 위로 돌아 넘어간다
 };
 
-/** 노란 비행기 [프레임, 값]. size 크기, crumple 구겨짐, droop 젖어 처진 날개, wet 젖어 어두워진 정도 */
+/** 노란 비행기 [프레임, 값]. size 크기(하늘로 솟는 장면은 RISE_SIZE), crumple 구겨짐, droop 젖어 처진 날개, wet 젖어 어두워진 정도 */
 export const HERO: Record<"size" | "crumple" | "droop" | "wet", [number, number][]> = {
-  size: [[0, 0.42], [262, 0.52], [456, 0.6], [580, 0.78], [900, 0.72], [1090, 0.68], [1160, 0.46], [1786, 1.5], [1800, 1.9]],
+  size: [[0, 0.42], [262, 0.52], [456, 0.6], [580, 0.78], [900, 0.72], [1090, 0.68], [1160, 0.46], [1786, 1.9]],
   crumple: [[0, 0.04], [740, 0.06], [840, 0.13], [930, 0.19], [1160, 0.2], [1786, 0.12]],
   droop: [[744, 0], [860, 0.18], [1000, 0.28], [1160, 0.26], [1786, 0]],
   wet: [[730, 0], [840, 0.7], [1000, 1], [1160, 0.9], [1786, 0]],
 };
+export const RISE_SIZE = 0.8;
 /** 맞바람: 비행기가 밀려나는 거리(m) */
 export const GUST: [number, number][] = [[760, 0], [788, 2.0], [812, 0.5], [838, 2.6], [866, 1.0], [894, 3.0], [932, 0.6], [962, 1.4], [988, 0]];
 /** 비의 세기 */
@@ -86,6 +110,12 @@ export const CAM_ROAD: Chase[] = [
   { f: 1160, lag: 4.7, off: [0.05, 0.08, 0.2], look: [-0.9, -0.12, -1.4], fov: 52 },
 ];
 
+export const CAM_RISE: Chase[] = [
+  { f: 1786, lag: 3.6, off: [0, -0.7, 3.0], look: [2.2, 1.5, -0.6], fov: 46 },
+  { f: 1900, lag: 3.8, off: [0, -1.0, 3.8], look: [2.0, 1.9, -1.2], fov: 48 },
+  { f: 2040, lag: 5.2, off: [0, -1.5, 5.2], look: [2.4, 2.3, -1.6], fov: 50 },
+];
+
 /** 시간대 [프레임, 시간대]. 사이는 부드럽게 바뀐다 */
 const DAY: Hour = { sun: [-0.5, 0.74, 0.42], beam: "#fff0d9", power: 7.2, zenith: [0.09, 0.25, 0.62], middle: [0.21, 0.45, 0.86], horizon: [0.66, 0.8, 0.95], warm: [0.78, 0.85, 0.93], lit: [1.75, 1.7, 1.62], shade: [0.6, 0.67, 0.79], haze: [0.76, 0.84, 0.92], world: 1, lamp: 0, exposure: 1 };
 const SUNRISE: Hour = { sun: [0.45, 0.17, 0.87], beam: "#ffc58a", power: 14, zenith: [0.09, 0.17, 0.4], middle: [0.28, 0.4, 0.64], horizon: [0.82, 0.68, 0.58], warm: [1.2, 0.8, 0.5], lit: [1.6, 1.2, 0.95], shade: [0.48, 0.47, 0.58], haze: [0.8, 0.68, 0.6], world: 0.6, lamp: 0.2, exposure: 1.1 };
@@ -95,7 +125,7 @@ const STORM: Hour = { sun: [-0.4, 0.8, 0.4], beam: "#c9d2dc", power: 0.35, zenit
 const GLOOM: Hour = { ...STORM, power: 0.1, zenith: [0.035, 0.041, 0.056], middle: [0.062, 0.071, 0.092], horizon: [0.12, 0.13, 0.155], warm: [0.14, 0.14, 0.16], lit: [0.15, 0.16, 0.185], shade: [0.035, 0.04, 0.055], haze: [0.1, 0.11, 0.135], world: 0.15, lamp: 1.2, exposure: 1.75 };
 /** 장면마다 [프레임, 시간대]. 사이는 부드럽게 바뀐다 */
 const ROAD: [number, Hour][] = [[0, { ...DAY, exposure: 0.62 }], [120, { ...DAY, exposure: 0.74 }], [240, { ...DAY, exposure: 0.9 }], [300, DAY], [676, DAY], [800, STORM], [890, STORM], [1040, GLOOM], [1160, { ...GLOOM, exposure: 1.5 }]];
-export const HOURS: Record<Shot, [number, Hour][]> = { start: ROAD, street: ROAD, dawn: [[1786, SUNRISE], [1850, MORNING]] };
+export const HOURS: Record<Shot, [number, Hour][]> = { start: ROAD, street: ROAD, rise: [[1800, { ...STORM, exposure: 1.1 }], [1884, SUNRISE], [2010, MORNING]], dawn: [[1786, SUNRISE], [1850, MORNING]] };
 
 export const SFX = { enabled: true, volume: 1, file: "audio/intro_sfx.mp3" };
 export const MUSIC = { enabled: true, volume: 1, file: "audio/intro_music.mp3" };

@@ -7,7 +7,7 @@ import { createRain } from "../real/rain";
 import { Hour, Now, between, makeSky } from "../real/sky";
 import { FILL, LAMPS } from "../real/surface";
 import { Stage, createStage, glowSign } from "../stage";
-import { CAM_DAWN, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, Shot, Still, Way } from "./config";
+import { CAM_DAWN, CAM_RISE, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, RISE_SIZE, Shot, Still, Way } from "./config";
 
 type Any = any;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -39,7 +39,7 @@ const makePath = (way: Way[], moving: [boolean, boolean]) => {
   return { len, s: curve(keys, ...moving), at: (s: number) => c.getPointAt(clamp01(s / len)), dir: (s: number) => c.getTangentAt(clamp01(s / len)), end: keys[keys.length - 1][0] };
 };
 type Path = ReturnType<typeof makePath>;
-const paths = { road: makePath(PATHS.road.way, PATHS.road.moving), dawn: makePath(PATHS.dawn.way, PATHS.dawn.moving) };
+const paths = { road: makePath(PATHS.road.way, PATHS.road.moving), rise: makePath(PATHS.rise.way, PATHS.rise.moving), dawn: makePath(PATHS.dawn.way, PATHS.dawn.moving) };
 const hero = Object.fromEntries(Object.entries(HERO).map(([k, v]) => [k, curve(v)])) as Record<keyof typeof HERO, (f: number) => number>;
 const gust = curve(GUST), rainAt = curve(RAIN), wetFrom = RAIN[0][0];
 const hourAt = (keys: [number, Hour][], f: number): Now => { let i = 0; while (i < keys.length - 2 && f >= keys[i + 1][0]) i++; const [a, A] = keys[i], [b, B] = keys[i + 1]; return between(A, B, smooth((f - a) / (b - a))); };
@@ -51,7 +51,7 @@ const follow = (keys: Chase[], path: Path) => {
   const c = (g: (k: Chase) => number) => curve(keys.map((k) => [k.f, g(k)]), false, true), lag = c((k) => k.lag), fov = c((k) => k.fov), off = [0, 1, 2].map((i) => c((k) => k.off[i])), look = [0, 1, 2].map((i) => c((k) => k.look[i]));
   return (f: number) => { const s = path.s(f), l = lag(f), P = s < l ? path.at(0).addScaledVector(path.dir(0), s - l) : path.at(s - l); return { pos: P.add(V(off[0](f), off[1](f), off[2](f))), look: path.at(s).add(V(look[0](f), look[1](f), look[2](f))), fov: fov(f) }; };
 };
-const camDawn = still(CAM_DAWN), camRoad = follow(CAM_ROAD, paths.road);
+const camDawn = still(CAM_DAWN), camRoad = follow(CAM_ROAD, paths.road), camRise = follow(CAM_RISE, paths.rise);
 /** 끝에서 모든 움직임이 스르르 멈춘다. 마지막 화면이 첫 슬라이드와 자연스럽게 이어지게 */
 const SLOW = 70, END = INTRO.durationInFrames - 1, clock = (f: number) => { const u = f - (END - SLOW); return u <= 0 ? f : END - SLOW + u - (u * u) / (2 * SLOW); };
 
@@ -80,7 +80,7 @@ const fly = (path: Path, f: number, size: number, wob = 1, near = 3): Pose => {
   return { p, dir: path.dir(s), bank: ((a.z * b.x - a.x * b.z) * 1.5 + Math.sin(f * 0.07) * 0.1 * wob) * k, size };
 };
 const heroPose = (f: number, shot: Shot): Pose => {
-  if (shot === "dawn") return fly(paths.dawn, f, hero.size(f));
+  if (shot === "dawn" || shot === "rise") return fly(paths[shot], f, shot === "rise" ? RISE_SIZE : hero.size(f));
   const o = fly(paths.road, f, hero.size(f), 1.2);
   // 어두운 계단: 더듬듯 비틀거리며 오르다가 빛이 보이면서 가라앉는다
   const a = 1 - span(f, 190, 290); o.bank += (Math.sin(f * 0.15) * 0.32 + Math.sin(f * 0.063 + 1) * 0.2) * a; o.p.y += Math.sin(f * 0.1 + 2) * 0.08 * a; o.dir.y += Math.sin(f * 0.12) * 0.16 * a;
@@ -93,30 +93,30 @@ const place = (o: THREE.Object3D, P: Pose) => { o.position.copy(P.p); o.scale.se
 
 const D = new THREE.Object3D(), white = new THREE.Color(), base = new THREE.Color(YELLOW), damp = new THREE.Color("#d08c10"), tone = new THREE.Color();
 const camera = (cam: THREE.PerspectiveCamera, f: number, shot: Shot, H: Pose) => {
-  const c = shot === "dawn" ? camDawn(f, H.p) : camRoad(f), q = shot === "dawn" ? 0 : span(f, 760, 810) * (1 - span(f, 980, 1040)); c.look.add(V(Math.sin(f * 0.21), Math.sin(f * 0.17 + 1), Math.sin(f * 0.13)).multiplyScalar(0.05 * q)); // 바람에 화면도 조금 흔들린다
+  const c = shot === "dawn" ? camDawn(f, H.p) : shot === "rise" ? camRise(f) : camRoad(f), q = shot === "dawn" || shot === "rise" ? 0 : span(f, 760, 810) * (1 - span(f, 980, 1040)); c.look.add(V(Math.sin(f * 0.21), Math.sin(f * 0.17 + 1), Math.sin(f * 0.13)).multiplyScalar(0.05 * q)); // 바람에 화면도 조금 흔들린다
   cam.near = shot === "start" ? 0.05 : 0.12; cam.position.copy(c.pos); cam.lookAt(c.look); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 };
 
 export const draw = (st: Set3D, f: number, shot: Shot) => {
-  const { gl, w, cam, cars, dash, sun, hemi, kit, hero: h } = st, t = clock(f) / 30, now = hourAt(HOURS[shot], f), dark = clamp01(now.lamp / 1.3), H = heroPose(f, shot), road = shot !== "dawn", pos = cam.position;
+  const { gl, w, cam, cars, dash, sun, hemi, kit, hero: h } = st, t = clock(f) / 30, now = hourAt(HOURS[shot], f), dark = clamp01(now.lamp / 1.3), H = heroPose(f, shot), road = shot === "start" || shot === "street", pos = cam.position;
   // 노란 비행기의 모양과 색
   const wet = hero.wet(f), lit = 0.4 * (road ? span(f, 1090, 1140) : 0); h.set({ fold: 3, crumple: hero.crumple(f), droop: hero.droop(f) }); tone.copy(base).lerp(damp, wet * 0.6); tone.r *= 1 - 0.5 * lit; tone.g *= 1 - 0.58 * lit; tone.b *= 1 - 0.8 * lit; // 가까운 흰 불빛에 색이 날아가지 않게
-  h.material.color.copy(tone); h.material.emissive.copy(tone); h.material.roughness = 0.82 - 0.4 * wet; h.material.emissiveIntensity = 0.07 + 0.24 * now.world * (road ? span(f, 220, 330) : 1); // 햇빛이 비쳐 드는 얇은 종이
+  h.material.color.copy(tone); h.material.emissive.copy(tone); h.material.roughness = 0.82 - 0.4 * wet; h.material.emissiveIntensity = 0.07 + (shot === "rise" ? 0.5 * span(f, 1800, 1880) : 0.24 * (road ? span(f, 220, 330) : 1)) * now.world; // 햇빛이 비쳐 드는 얇은 종이
   place(h.g, H); camera(cam, f, shot, H);
   // 지나온 길의 점선은 마지막 하늘에서만 그린다
-  let n = 0; if (!road) for (let i = Math.floor((paths.dawn.s(f) - H.size * 1.1) / 1.7); i > 0 && n < DASHES; i--) { const s = i * 1.7, age = (paths.dawn.s(f) - s) / 80; if (age > 1) break; const p = paths.dawn.at(s), g = 1 - age * age; D.position.copy(p); D.lookAt(p.clone().add(paths.dawn.dir(s))); D.scale.set(0.13 * g, 0.13 * g, 0.78 * g); D.updateMatrix(); dash.setMatrixAt(n++, D.matrix); }
+  let n = 0; if (shot === "dawn") for (let i = Math.floor((paths.dawn.s(f) - H.size * 1.1) / 1.7); i > 0 && n < DASHES; i--) { const s = i * 1.7, age = (paths.dawn.s(f) - s) / 80; if (age > 1) break; const p = paths.dawn.at(s), g = 1 - age * age; D.position.copy(p); D.lookAt(p.clone().add(paths.dawn.dir(s))); D.scale.set(0.13 * g, 0.13 * g, 0.78 * g); D.updateMatrix(); dash.setMatrixAt(n++, D.matrix); }
   dash.count = n; dash.instanceMatrix.needsUpdate = true; (dash.material as THREE.MeshBasicMaterial).color.copy(white.setScalar(0.3 + 0.7 * now.world));
   // 간판, 가로등, 창의 불은 어두워질수록 켜지고, 재료 색은 실제 색 그대로 둔다
   w.light(dark, {}, 1); glowSign(st, dark); kit.night(dark); LAMPS.value = dark * 0.9;
   for (const m of Object.values(w.M) as Any[]) if (m?.userData?.real) { m.color.copy(m.userData.real); m.envMapIntensity = m.userData.env ?? m.envMapIntensity; }
   w.M.purple.emissiveIntensity = 0; w.M.lamp.emissiveIntensity = 5; w.M.warm.emissiveIntensity = 5; w.M.screen.emissiveIntensity = w.M.screen2.emissiveIntensity = 0.62 - 0.27 * dark;
   // 비와 젖은 길
-  const wetK = road ? span(f, wetFrom + 14, wetFrom + 90) : 0, fall = road ? rainAt(f) : 0; for (const { m, c, r, e, to } of st.wetness) { m.color.copy(c).multiplyScalar(1 + (to[0] - 1) * wetK); m.roughness = r + (to[1] - r) * wetK; m.envMapIntensity = e + (to[2] - e) * wetK; } st.rain(fall, t, pos);
+  const wetK = road ? span(f, wetFrom + 14, wetFrom + 90) : shot === "rise" ? 0.7 : 0, fall = road ? rainAt(f) : 0; for (const { m, c, r, e, to } of st.wetness) { m.color.copy(c).multiplyScalar(1 + (to[0] - 1) * wetK); m.roughness = r + (to[1] - r) * wetK; m.envMapIntensity = e + (to[2] - e) * wetK; } st.rain(fall, t, pos);
   // 해와 하늘
-  if (shot === "start") w.aim(-88, 48); else if (road) w.aim(-34, 66); else w.aim(-8, 60);
+  if (shot === "start") w.aim(-88, 48); else if (road) w.aim(-34, 66); else if (shot === "rise") w.aim(24, 80); else w.aim(-8, 60);
   sun.color.copy(now.beam); sun.intensity = now.power; sun.position.copy(sun.target.position).addScaledVector(now.sun, 92);
   hemi.intensity = 0.12 * now.world; hemi.color.set("#cfe0f2"); hemi.groundColor.set("#a39c90"); w.scene.environment = st.sky.set(now); st.sky.dome.position.copy(pos);
-  kit.north.visible = road; for (const o of kit.north.children) o.castShadow = now.sun.y > 0.6; // 낮은 해를 맞은편 건물이 가리지 않게
+  kit.north.visible = shot !== "dawn"; for (const o of kit.north.children) o.castShadow = now.sun.y > 0.6; // 낮은 해를 맞은편 건물이 가리지 않게
   // 실내등과 유리. 문 앞에 다가가면 창을 맑게 해서 안이 보이게 한다
   for (const l of st.lamps) l.visible = shot === "street"; FILL.value.set(1.25, 1.05, 0.8);
   const near = road ? span(f, 1020, 1120) : 0; for (const id in st.panes) { const p = st.panes[id], { base, floor } = p.userData as { base: THREE.MeshStandardMaterial; floor: string }, open = base === w.M.curtain ? 0.74 - 0.3 * dark : 0.42 - 0.17 * dark; p.color.copy(base.color); p.emissiveIntensity = 0; p.opacity = open + (0.24 - open) * (floor === "1" ? near : 0); }

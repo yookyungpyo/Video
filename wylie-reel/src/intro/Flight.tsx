@@ -18,7 +18,7 @@ const tune = (st: Set3D, { w, h, samples }: Quality) => {
 };
 /** 미리보기 페이지: 재생하다가 멈칫하지 않도록 거리를 미리 짓고, 장면마다 한 번씩 그려 둔다. say: 진행 정도(0~1) */
 export const prepare = async (q: Quality, shadow: number, say: (p: number) => void) => {
-  const rest = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))), shots: [number, Shot][] = [[30, "start"], [420, "start"], [600, "street"], [860, "street"], [1120, "street"], [2100, "dawn"]];
+  const rest = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))), shots: [number, Shot][] = [[30, "start"], [420, "start"], [600, "street"], [860, "street"], [1120, "street"], [1900, "rise"], [2100, "dawn"]];
   photos = {}; await rest(); const st = build(q.w, q.h); st.gl.debug.checkShaderErrors = false; st.sun.shadow.mapSize.set(shadow, shadow); tune(st, q); say(0.3);
   for (const [i, [f, shot]] of shots.entries()) { await rest(); draw(st, f, shot); st.gl.getContext().finish(); say(0.3 + (0.7 * (i + 1)) / shots.length); }
   ready = st; return st.gl;

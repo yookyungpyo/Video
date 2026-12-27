@@ -1,7 +1,7 @@
 // 와일리 빌딩 3D 모형의 본체. 웹 페이지(building.js)와 릴스(../wylie-reel)가 함께 쓴다.
 // 단위는 미터, y가 위, +z가 학동로(북쪽), -x가 강남구청역(동쪽).
 // opt.route: 강남구청역 2번 출구부터 이어지는 실제 거리(약 105m)와 걸어가는 사람을 더한다.
-// opt.open: 종이비행기가 지나갈 길을 연다. 1층 현관문과 미닫이 유리문, 4층 정면 창 한 칸. 2번 출구와 4층에 팔을 움직이는 사람(throwers)을 세운다.
+// opt.open: 종이비행기가 지나갈 길을 연다. 1층 현관문과 미닫이 유리문. 2번 출구와 4층에 팔을 움직이는 사람(throwers)을 세운다.
 // opt.follow: 사람 바로 뒤를 낮게 따라가는 릴스 2편용. 카메라가 지나가는 2번 출구와 흰 쉘터를 단순하게 둔다.
 // opt.kit: 영상의 실사 모드. 나무, 차, 사람, 재료를 ../wylie-reel/src/real 것으로 바꿔 끼운다. 웹 페이지는 쓰지 않는다.
 // opt.lift: 영상에서 타는 엘리베이터. 1층과 4층의 문 자리를 비워 두고, 문과 칸은 ../wylie-reel/src/real/elevator.ts가 단다.
@@ -158,12 +158,12 @@ function windows(g, axis, p, a, b, y, h, { n, sill = 0, head = .35, pier = LOOK.
   solid(g, axis, p, a, b, y + sill, .07, M.frame, .14); solid(g, axis, p, a, b, top - head - .07, .07, M.frame, .14);
 }
 
-// 와일리 유리벽. y0~y1을 유리로 채우고 가는 살을 댄다. rows: 가로살 높이. open: [빼낼 첫 칸, 끝 칸, 그 아래로는 남길 높이]
-function glassWall(g, axis, p, a, b, y0, y1, n, rows, { open, vents = [] } = {}) {
-  const s = (b - a) / n, o = Math.sign(p), X = i => a + i * s, gl = (c, d, l, h) => solid(g, axis, p, c, d, l, h - l, M.curtain, .04), bar = (c, d, l, h, t = .15) => solid(g, axis, p, c, d, l, h - l, M.bar, t);
-  if (open) { gl(a, X(open[0]), y0, y1); gl(X(open[1]), b, y0, y1); gl(X(open[0]), X(open[1]), y0, open[2]); } else gl(a, b, y0, y1);
-  for (let i = 0; i <= n; i++) { const cut = open && i > open[0] && i < open[1], edge = open && (i === open[0] || i === open[1]) ? .05 : .025; bar(X(i) - edge, X(i) + edge, y0, cut ? open[2] : y1); }
-  for (const r of [y0, ...rows, y1 - .05]) { if (open && r > open[2] + .01 && r < y1 - .1) { bar(a, X(open[0]), r, r + .05); bar(X(open[1]), b, r, r + .05); } else bar(a, b, r, r + .05); }
+// 와일리 유리벽. y0~y1을 유리로 채우고 가는 살을 댄다. rows: 가로살 높이
+function glassWall(g, axis, p, a, b, y0, y1, n, rows, { vents = [] } = {}) {
+  const s = (b - a) / n, o = Math.sign(p), X = i => a + i * s, bar = (c, d, l, h, t = .15) => solid(g, axis, p, c, d, l, h - l, M.bar, t);
+  solid(g, axis, p, a, b, y0, y1 - y0, M.curtain, .04);
+  for (let i = 0; i <= n; i++) bar(X(i) - .025, X(i) + .025, y0, y1);
+  for (const r of [y0, ...rows, y1 - .05]) bar(a, b, r, r + .05);
   for (const i of vents) { // 살짝 열어 둔 환기창
     const c = X(i + .5), top = rows[1], h = rows[1] - rows[0], t = -.5, w = s - .08;
     for (const [m, q, d] of [[M.frame, w, .02], [kit ? M.glass : M.awn, w - .1, .03]]) axis === 'x' ? put('box', g, m, c, top - h * Math.cos(t), p + o * (.1 - h * Math.sin(t)), q, h, d, 0, t) : put('box', g, m, p + o * (.1 - h * Math.sin(t)), top - h * Math.cos(t), c, d, h, q, 0, 0, -t * o);
@@ -171,10 +171,10 @@ function glassWall(g, axis, p, a, b, y0, y1, n, rows, { open, vents = [] } = {})
 }
 // 3~6층 유리벽 한 층. 정면과 골목 쪽이 모서리에서 이어진다
 const PF = Z1 + .1, PS = X0 - .1; // 유리벽이 서는 자리
-function curtain(k, open) {
+function curtain(k) {
   const g = F[k], y = Y[k], first = k === '3', last = k === '6', y0 = first ? y + .3 : y - .1, y1 = last ? y + 2.8 : y + H[k] - SL, rows = [y + .72, y + 1.17, ...(last ? [y + 1.98] : [y + 2.21])], end = CX - .2;
   const vents = { 3: [[6], [4, 5, 15]], 4: [[17], [12]], 5: [[15], [9]], 6: [[15], []] }[k];
-  glassWall(g, 'x', PF, X0, end, y0, y1, LOOK.frontPanes, rows, { open: open && [9, 12, y + .72], vents: vents[0] });
+  glassWall(g, 'x', PF, X0, end, y0, y1, LOOK.frontPanes, rows, { vents: vents[0] });
   glassWall(g, 'z', PS, Z0, Z1, y0, y1, LOOK.sidePanes, rows, { vents: vents[1] });
   box(g, M.beam, PS, y0, PF, .16, y1 - y0, .16);
   if (first) { solid(g, 'x', Z1, X0 - .2, end, y - SL, SL + .3, M.panel); solid(g, 'z', X0 - .3, Z0, Z1 + .2, y - SL, SL + .3, M.panel, 1); }
@@ -328,7 +328,7 @@ for (const k of ['2', '3', '4', '5', '6']) {
     glassWall(g, 'x', PF, X0, end, y0, y1, LOOK.frontPanes * .75, [y + 1.3], {}); glassWall(g, 'z', PS, zc, Z1, y0, y1, 4, [y + 1.3], {}); box(g, M.beam, PS, y0, PF, .14, y1 - y0, .14);
     for (const [l, u] of [[y - SL, y0], [y1, y + h - SL]]) { wall('x', Z1, X0 - .2, end, l, u); wall('z', X0, zc, Z1 + .2, l, u); }
     wall('z', X0, Z0, -2.6, y - SL, y + h - SL); wall('z', X0, 2.6, zc, y - SL, y + h - SL); wall('z', X0, -2.6, 2.6, y - SL, y + .5); wall('z', X0, -2.6, 2.6, y + 2.8, y + h - SL); solid(g, 'z', X0 + .8, -2.6, 2.6, y, c, M.balcony, .06); for (const z of [-2.65, 2.65]) solid(g, 'x', z, X0 + .1, X0 + .84, y, c, M.panel, .1); glassWall(g, 'z', X0 + .72, -2.6, 2.6, y + .5, y + 2.8, 6, [y + .95, y + 2.2], {}); for (const r of [.85, 1.15]) solid(g, 'z', X0 - .05, -2.6, 2.6, y + r, .05, M.awn, .05);
-  } else curtain(k, opt.open && k === '4');
+  } else curtain(k);
   windows(g, 'x', Z0, X0, X1, y, h, { n: 6, sill: 1, head: .6, pier: 1.3, m: M.panel });
   for (const x of [-7.6, -1, 4.9]) for (const z of [-4, 4.6]) box(g, wy ? M.white : M.concrete, x, y, z, .6, c, .6);
   if (k !== '2') ceilingLights(k);
