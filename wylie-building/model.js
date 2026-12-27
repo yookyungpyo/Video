@@ -3,6 +3,7 @@
 // opt.route: 강남구청역 2번 출구부터 이어지는 실제 거리(약 105m)와 걸어가는 사람을 더한다.
 // opt.open: 종이비행기가 지나갈 길을 연다. 1층 현관문과 미닫이 유리문, 4층 정면 창 한 칸. 2번 출구와 4층에 팔을 움직이는 사람(throwers)을 세운다.
 // opt.follow: 사람 바로 뒤를 낮게 따라가는 릴스 2편용. 카메라가 지나가는 2번 출구와 흰 쉘터를 단순하게 둔다.
+// opt.kit: 영상의 실사 모드. 나무, 차, 사람, 재료를 ../wylie-reel/src/real 것으로 바꿔 끼운다. 웹 페이지는 쓰지 않는다.
 // opt.crowd: 자리마다 앉은 사람을 더하고, 서 있는 사람을 움직일 수 있게 따로 만든다.
 function createWylie(THREE, gl, opt = {}) {
 // ---------------------------------------------------------------- 외관 설정
@@ -76,7 +77,7 @@ function joints(m, len, row, joint, vary, stagger = .5) {
       float k=clamp(1.3-max(fw.x,fw.y)*1.6,0.,1.);
       diffuseColor.rgb*=mix(1.,mix(.62,1.,l)*(1.-${vary.toFixed(2)}*r),k);}`);
   };
-  m.customProgramCacheKey = () => [len, row, joint, vary, stagger].join();
+  m.customProgramCacheKey = () => [len, row, joint, vary, stagger].join(); m.userData.joint = [len, row, joint, vary, stagger];
   return m;
 }
 const M = {
@@ -113,6 +114,7 @@ const geos = {
   sph: new THREE.SphereGeometry(.5, 16, 12),
   ico: new THREE.IcosahedronGeometry(.5, 1),
 };
+const kit = opt.kit; kit?.M(M);
 const jobs = new Map(), dummy = new THREE.Object3D();
 function put(geo, g, m, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
   const k = [geo, g.id, m.id].join();
@@ -123,7 +125,7 @@ function put(geo, g, m, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
 const box = (...a) => put('box', ...a), cyl = (...a) => put('cyl', ...a);
 function flush() {
   for (const { geo, g, m, l } of jobs.values()) {
-    const im = new THREE.InstancedMesh(geos[geo], m, l.length);
+    const [G2, m2] = kit?.swap(geo, m) || [geos[geo], m], im = new THREE.InstancedMesh(G2, m2, l.length);
     l.forEach((x, i) => im.setMatrixAt(i, x));
     im.frustumCulled = false; im.castShadow = im.userData.cast = !m.transparent && !g.userData.flat; im.receiveShadow = true;
     if (m.transparent) im.renderOrder = 2;
@@ -189,6 +191,7 @@ function chair(g, x, y, z, r, m = M.black) { const o = at(g, x, y, z, r); o('box
 function desk(g, x, y, z, r, scr, cushion = M.black) { const o = at(g, x, y, z, r); o('box', M.white, 0, .7, 0, 1.35, .05, .68); o('box', M.steel, -.6, 0, 0, .05, .7, .6); o('box', M.steel, .6, 0, 0, .05, .7, .6); o('box', M.black, 0, .95, -.16, .72, .42, .04); o('box', scr, 0, .975, -.135, .67, .37, .012); o('box', M.black, 0, .75, -.18, .06, .22, .04); chair(g, x + Math.sin(r) * .72, y, z + Math.cos(r) * .72, r + Math.PI + rnd(-.3, .3), cushion); seated(g, x + Math.sin(r) * .7, y, z + Math.cos(r) * .7, r + Math.PI, scr === M.screen); }
 const crew = []; // 영상에서 살짝 움직이는 사람들 { g, x, y, z, r }
 function person(g0, x0, y0, z0, r0, top = M.purple) {
+  if (kit) return kit.person(g0, x0, y0, z0, r0, top, crew);
   let g = g0, x = x0, y = y0, z = z0, r = r0;
   if (opt.crowd) { g = new THREE.Group(); g0.add(g); g.position.set(x, y, z); g.rotation.y = r; crew.push({ g, x, y, z, r }); x = y = z = r = 0; }
   const o = at(g, x, y, z, r), s = rnd(.94, 1.05); o('cyl', M.denim, -.1, 0, 0, .17, .82 * s, .19); o('cyl', M.denim, .1, 0, 0, .17, .82 * s, .19); o('box', M.white, -.1, 0, .05, .15, .08, .28); o('box', M.white, .1, 0, .05, .15, .08, .28); o('sph', top, 0, 1.1 * s, 0, .5, .74, .34); o('cyl', top, -.27, .78 * s, .03, .13, .56, .13, 0, 0, -.1); o('cyl', top, .27, .78 * s, .03, .13, .56, .13, 0, 0, .1); o('sph', M.skin, 0, 1.6 * s, .02, .25, .29, .26); o('sph', M.black, 0, 1.66 * s, -.03, .29, .27, .28);
@@ -196,6 +199,7 @@ function person(g0, x0, y0, z0, r0, top = M.purple) {
 // 팔을 움직이는 사람. pose(왼팔, 오른팔): 0 내림, π/2 앞으로, π 위로. hand(a, 각도): 손의 위치(사람 기준, a는 -1 오른손, 1 왼손)
 const throwers = {};
 function thrower(name, g0, x, y, z, r, top) {
+  if (kit) { throwers[name] = kit.thrower(g0, x, y, z, r, name); return; }
   const g = new THREE.Group(); g0.add(g); g.position.set(x, y, z); g.rotation.y = r;
   const o = at(g, 0, 0, 0, 0); for (const a of [-.1, .1]) { o('cyl', M.denim, a, 0, 0, .17, .82, .19); o('box', M.white, a, 0, .05, .15, .08, .28); }
   o('sph', top, 0, 1.1, 0, .5, .74, .34); o('sph', M.skin, 0, 1.62, .03, .25, .29, .26); o('sph', M.black, 0, 1.68, -.03, .29, .27, .28);
@@ -204,11 +208,11 @@ function thrower(name, g0, x, y, z, r, top) {
   const hand = (a, t) => new THREE.Vector3(a * .26 - a * L * Math.sin(IN), 1.31 - L * Math.cos(IN) * Math.cos(t), .02 + L * Math.cos(IN) * Math.sin(t));
   pose(0, 0); throwers[name] = { g, pose, hand };
 }
-function sit(g, x, y, z, r, top = M.purple) { const o = at(g, x, y, z, r), s = .97; o('box', M.denim, -.1, .44, .2, .16, .16, .5); o('box', M.denim, .1, .44, .2, .16, .16, .5); o('cyl', M.denim, -.1, 0, .42, .15, .48, .15); o('cyl', M.denim, .1, 0, .42, .15, .48, .15); o('sph', top, 0, .86 * s, 0, .5, .74, .34); o('cyl', top, -.25, .66, .14, .13, .46, .13, 0, .7, 0); o('cyl', top, .25, .66, .14, .13, .46, .13, 0, .7, 0); o('sph', M.skin, 0, 1.36 * s, .03, .25, .29, .26); o('sph', M.black, 0, 1.42 * s, -.02, .29, .27, .28); }
+function sit(g, x, y, z, r, top = M.purple) { if (kit) return kit.sit(g, x, y, z, r, top); const o = at(g, x, y, z, r), s = .97; o('box', M.denim, -.1, .44, .2, .16, .16, .5); o('box', M.denim, .1, .44, .2, .16, .16, .5); o('cyl', M.denim, -.1, 0, .42, .15, .48, .15); o('cyl', M.denim, .1, 0, .42, .15, .48, .15); o('sph', top, 0, .86 * s, 0, .5, .74, .34); o('cyl', top, -.25, .66, .14, .13, .46, .13, 0, .7, 0); o('cyl', top, .25, .66, .14, .13, .46, .13, 0, .7, 0); o('sph', M.skin, 0, 1.36 * s, .03, .25, .29, .26); o('sph', M.black, 0, 1.42 * s, -.02, .29, .27, .28); }
 // 자리마다 정해진 순서로 사람을 앉힌다 (rnd를 쓰지 않아 다른 배치는 그대로)
 let seat = 0; const seated = (g, x, y, z, r, wy) => { const i = seat++; if (opt.crowd && [0, 2, 3, 5, 7, 8].includes(i % 10)) sit(g, x, y, z, r, wy ? [M.purple, M.purple, M.white, M.purple, M.yellow][i % 5] : [M.white, M.steel, M.denim, M.violet][i % 4]); };
 function island(g, x, y, z, n, scr) { for (let i = 0; i < n; i++) { const dx = (i - (n - 1) / 2) * 1.4; desk(g, x + dx, y, z + .36, 0, scr); desk(g, x + dx, y, z - .36, Math.PI, scr); } box(g, scr === M.screen ? M.violet : M.steel, x, y + .7, z, n * 1.4, .42, .04); }
-function plant(g, x, y, z, s = 1) { cyl(g, M.white, x, y, z, .5 * s, .5 * s, .5 * s); for (let i = 0; i < 5; i++) put('ico', g, M.shrub, x + rnd(-.2, .2) * s, y + (.75 + i * .16) * s, z + rnd(-.2, .2) * s, .55 * s, .6 * s, .55 * s, rnd(0, 6)); }
+function plant(g, x, y, z, s = 1) { if (kit) return kit.plant(g, x, y, z, s); cyl(g, M.white, x, y, z, .5 * s, .5 * s, .5 * s); for (let i = 0; i < 5; i++) put('ico', g, M.shrub, x + rnd(-.2, .2) * s, y + (.75 + i * .16) * s, z + rnd(-.2, .2) * s, .55 * s, .6 * s, .55 * s, rnd(0, 6)); }
 function wing(g, x, y, z, r, m = M.yellow) { const o = at(g, x, y, z, r); o('box', m, 0, .22, 0, .74, .24, .7); o('box', m, 0, .4, -.3, .74, .85, .14, 0, -.12); o('box', m, -.36, .4, -.06, .12, .4, .6); o('box', m, .36, .4, -.06, .12, .4, .6); for (const a of [-.28, .28]) for (const b of [-.26, .26]) o('cyl', M.walnut, a, 0, b, .05, .22, .05); }
 function meeting(g, x0, x1, z0, z1, y, h) { // 검은 프레임의 유리 회의실
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
@@ -219,8 +223,8 @@ function meeting(g, x0, x1, z0, z1, y, h) { // 검은 프레임의 유리 회의
   for (let i = -1; i <= 1; i++) { chair(g, cx + i * w * .17, y, cz + .95, Math.PI, M.black); chair(g, cx + i * w * .17, y, cz - .95, 0, M.black); }
   box(g, M.screen, x0 + .3, y + 1.1, cz, .05, .95, 1.7);
 }
-function tree(g, x, z, s = 1) { put('cone', g, M.trunk, x, 0, z, .5 * s, 4.6 * s, .5 * s); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = (i ? rnd(.7, 1.6) : 0) * s; put('ico', g, i % 3 ? M.leaf : M.leaf2, x + Math.cos(a) * r, (4.2 + rnd(0, 2.2)) * s, z + Math.sin(a) * r, rnd(1.7, 2.5) * s, rnd(1.5, 2.1) * s, rnd(1.7, 2.5) * s, rnd(0, 6), rnd(0, 6)); } box(g, M.alley, x, .005, z, 1.5, .02, 1.5); }
-function carAt(g, x, y, z, r, m) { const o = at(g, x, y, z, r); o('box', m, 0, .32, 0, 4.4, .58, 1.78); o('box', M.black, -.15, .88, 0, 2.5, .5, 1.6); o('box', m, -.15, 1.36, 0, 2.2, .06, 1.52); for (const a of [-1.35, 1.35]) for (const b of [-.8, .8]) o('cyl', M.black, a, .33, b - .1, .66, .2, .66, 0, Math.PI / 2); for (const b of [-.62, .62]) { o('box', M.lamp, 2.2, .58, b, .04, .14, .34); o('box', M.tail, -2.2, .6, b, .04, .14, .34); } }
+function tree(g, x, z, s = 1) { if (kit) { box(g, M.soilBed || M.alley, x, .005, z, 1.3, .02, 1.3); return kit.tree(g, x, z, s); } put('cone', g, M.trunk, x, 0, z, .5 * s, 4.6 * s, .5 * s); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = (i ? rnd(.7, 1.6) : 0) * s; put('ico', g, i % 3 ? M.leaf : M.leaf2, x + Math.cos(a) * r, (4.2 + rnd(0, 2.2)) * s, z + Math.sin(a) * r, rnd(1.7, 2.5) * s, rnd(1.5, 2.1) * s, rnd(1.7, 2.5) * s, rnd(0, 6), rnd(0, 6)); } box(g, M.alley, x, .005, z, 1.5, .02, 1.5); }
+function carAt(g, x, y, z, r, m) { if (kit) return kit.car(g, x, y, z, r, m === M.taxi ? 'taxi' : null); const o = at(g, x, y, z, r); o('box', m, 0, .32, 0, 4.4, .58, 1.78); o('box', M.black, -.15, .88, 0, 2.5, .5, 1.6); o('box', m, -.15, 1.36, 0, 2.2, .06, 1.52); for (const a of [-1.35, 1.35]) for (const b of [-.8, .8]) o('cyl', M.black, a, .33, b - .1, .66, .2, .66, 0, Math.PI / 2); for (const b of [-.62, .62]) { o('box', M.lamp, 2.2, .58, b, .04, .14, .34); o('box', M.tail, -2.2, .6, b, .04, .14, .34); } }
 
 // ---------------------------------------------------------------- 코어: 엘리베이터와 계단
 function core(k) {
@@ -511,7 +515,7 @@ function street(g, plate) {
 
   const span = (m, x0, x1, y, h, z0, z1) => box(g, m, (x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, h, z1 - z0);
   const board = (x0, x1, y, h, z, draw, { d = .24, side = M.signBox, ...o } = {}) => { span(side, x0, x1, y, h, z, z + d); paint(g, (x0 + x1) / 2, y, z + d + .02, x1 - x0, h, draw, o); };
-  const face = (x0, x1, y, h, z, o, opts) => paint(g, (x0 + x1) / 2, y, z, x1 - x0, h, typeof o === 'function' ? o : (q, W, H) => shop(q, W, H, o), opts);
+  const face = (x0, x1, y, h, z, o, opts) => { const b = paint(g, (x0 + x1) / 2, y, z, x1 - x0, h, typeof o === 'function' ? o : (q, W, H) => shop(q, W, H, o), opts); kit?.shopfront(g, b, x0, x1, y, h, z); return b; };
   const wordsOn = (x0, x1, y, h, z, s, c, o) => paint(g, (x0 + x1) / 2, y, z, x1 - x0, h, typeof s === 'function' ? s : letters(s, c, o), { clear: true });
   const pane = (m, m2, x0, x1, y, h, z, nx, ny, frame, bright) => { span(bright ? m2 : m, x0, x1, y, h, z, z + .06); for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx; span(frame, x - .035, x + .035, y, h, z, z + .12); } for (let i = 0; i <= ny; i++) span(frame, x0, x1, y + (h - .07) * i / ny, .07, z, z + .12); };
   const cypress = (x, z) => { cyl(g, M.pot, x, 0, z, .56, .5, .56); put('cone', g, M.cypress, x, .45, z, .74, 1.25, .74); };
@@ -600,7 +604,7 @@ function street(g, plate) {
     cap(72, 83.6, 5.4, 8.8, M.alum); for (let f = 0; f < 2; f++) for (let i = 0; i < 5; i++) pane(M.mint, M.mintLit, 72.2 + i * 2.26, 72.2 + (i + 1) * 2.26, 4.1 + f * 2.35, 2.2, 5.4, 2, 1, M.white, (i + f * 2) % 4 === 0); face(72.3, 83.3, .1, 3.5, 5.46, { wall: '#d9ebe6', floor: '#8fa8a2', frame: '#e6ebea', base: '#6f7f7c', m: [.14, .28, .42, .6, .74, .88], door: [.44, .58], lamps: 9 }); span(M.awning, 76.4, 80.2, 3.1, .16, 5.4, 7.4);
     cap(84.4, 92.2, 5.4, 8.2, M.white); for (let i = 0; i < 12; i++) span(M.alum, 88.2 + i * .33, 88.3 + i * .33, 3.6, 4.2, 5.4, 5.7); pane(M.blue, M.blueLit, 84.9, 87.9, 4.4, 2.8, 5.4, 2, 1, M.frame, true); face(84.8, 91.8, .1, 3, 5.46, { wall: '#3b4046', floor: '#1f2226', frame: '#c6c9d0', m: [.2, .4, .6, .8], lamps: 9, posters: [[.42, .28, .16, .3, '#d7f22e', '#17181c', '']] }); span(M.yellow, 88.4, 91.4, 3.2, .3, 5.4, 5.56);
     cap(92.8, PL, 6.4, 7.4, M.beige); for (let i = 0; i < 3; i++) { const a = 93.6 + i * 3.4; face(a, a + 2.5, .4, 2.7, 6.46, { wall: '#e9d9b8', floor: '#8a7458', frame: '#5a4a3c', m: [.5], lamps: 3 }); pane(M.blue, M.blueLit, a, a + 2.5, 4.4, 1.7, 6.4, 2, 1, M.frame, i === 1); }
-    for (const x of [35.5, 56, 64.5, 73, 82, 91]) tree(g, x, 16.2, .9);
+    if (!kit) for (const x of [35.5, 56, 64.5, 73, 82, 91]) tree(g, x, 16.2, .9);
     }
   }
 
@@ -623,9 +627,9 @@ function street(g, plate) {
     const p = at(g, -36.4, 0, 15.9, 0); if (!opt.follow) { p('box', M.awning, 0, 2.5, 0, 8.4, .2, 1.9); p('box', M.awning, 4.15, 0, 0, .16, 2.6, 1.9); p('box', M.awning, 0, 0, -.1, 8.4, .1, 1.7); p('box', M.clear, 0, .1, -.85, 8.2, 2.4, .05); p('box', M.clear, 2, .1, .8, 4.2, 2.4, .05); p('box', M.awning, 1.6, .42, -.45, 3.6, .1, .45); for (const x of [-3.9, -1.4]) p('box', M.awning, x, 0, .6, .1, 2.5, .1); paint(g, -37.9, .3, 16.82, 1.7, 2.1, (q, W, H) => { const a = q.createLinearGradient(0, 0, 0, H); a.addColorStop(0, '#f4ecff'); a.addColorStop(.7, '#d9ecff'); a.addColorStop(1, '#7ed39a'); q.fillStyle = a; q.fillRect(0, 0, W, H); T(q, '강남구', W / 2, H * .2, 30, '#7d23f4', { w: 900 }); for (let i = 0; i < 5; i++) R(q, '#5a4a8a', W * .2, H * (.36 + i * .07), W * dot(.35, .6), 4); for (let i = 0; i < 5; i++) { q.fillStyle = i % 2 ? '#2f9e5c' : '#58c27d'; q.beginPath(); q.arc(W * i / 4, H, W * .2, 0, 7); q.fill(); } }, { day: .35, night: 1 }); }
     cyl(g, M.steel, -49.6, 0, 17, .1, 3.2, .1); box(g, M.stopBlue, -49.6, 2.5, 17, .9, .9, .08); box(g, M.white, -49.6, 2.75, 17.05, .5, .3, .02); }
   // 가로수, 가로등, 신호등
-  for (let x = -49.8; x > -157; x -= 8.4) if (Math.abs(x + 103.5) > 12.5 && x < -51 && Math.abs(x + 56) > 11 && Math.abs(x + 82) > 7.5 && Math.abs(x + 141) > 4.5) tree(g, x, 16.3, rnd(.88, 1.02));
-  for (let x = -52; x > -157; x -= 11) if (Math.abs(x + 141) > 5) tree(g, x, NZ + 2.2, rnd(.85, 1));
-  for (const x of [-190, -194.5]) tree(g, x, 12, .9);
+  if (!kit) for (let x = -49.8; x > -157; x -= 8.4) if (Math.abs(x + 103.5) > 12.5 && x < -51 && Math.abs(x + 56) > 11 && Math.abs(x + 82) > 7.5 && Math.abs(x + 141) > 4.5) tree(g, x, 16.3, rnd(.88, 1.02));
+  if (!kit) for (let x = -52; x > -157; x -= 11) if (Math.abs(x + 141) > 5) tree(g, x, NZ + 2.2, rnd(.85, 1));
+  if (!kit) for (const x of [-190, -194.5]) tree(g, x, 12, .9);
   const post = (x, z, s) => { cyl(g, M.black, x, 0, z, .13, 6.4, .13); box(g, M.black, x, 6.4, z + s * .8, .12, .1, 1.8); box(g, M.lamp, x, 6.3, z + s * 1.4, .3, .09, .8); };
   for (const x of [-26, -64, -120, -134, -154]) post(x, 17.3, 1); for (const x of [-20, -75, -110]) post(x, NZ + .8, -1);
   for (const [x, z] of [[-137.8, 17.4], [-158.8, 11.6], [-137.8, NZ + .6]]) { cyl(g, M.black, x, 0, z, .12, 3.2, .12); box(g, M.black, x, 2.5, z, .34, .8, .26); box(g, M.tail, x - .18, 2.95, z, .03, .2, .16); box(g, M.go, x - .18, 2.6, z, .03, .2, .16); }
@@ -673,15 +677,15 @@ const PL = opt.open ? 104 : 34, PZa = -21, PZb = opt.route ? 45 : 31, E0 = opt.r
     box(g, M.steel, -9.98, 0, Z1 + .2, .95, 2.3, .05); box(g, M.frame, -9.62, 1.05, Z1 + .24, .05, .2, .05);
     box(g, M.black, -2.22, 0, zf + .55, 1.25, 2.4, .05); box(g, M.glass, -2.22, .08, zf + .59, 1.05, 2.2, .03); box(g, M.steel, -1.78, .85, zf + .64, .04, .7, .04);
     for (let i = 0; i < 7; i++) cyl(g, M.awn, -9.08 + i * .13, .05, zf - .24, .13, 3.8, .16);
-    box(g, M.blind, -3.66, .1, zf - .14, 1, 3.72, .02); for (let i = 0; i < 3; i++) box(g, M.blind, -.64 + i * 1.37, 2.05, zf - .14, 1.31, 1.78, .02);
+    box(g, M.blind, -3.66, .1, zf - .14, 1, 3.72, .02); for (let i = 0; i < 3; i++) box(g, M.blind, -.64 + i * 1.37, kit ? 3.3 : 2.05, zf - .14, 1.31, kit ? .53 : 1.78, .02);
     box(g, M.panel, 4.9, F0 - .1, Z1 + .5, 4.1, .16, 1.2); sign(g, -6.2, 3.63, Z1 + .2, 2.2, 0, '#5b21c9', 7, .011); // 가까이서 비스듬히 보여 촘촘히 겹친다
     for (let i = 0; i < 3; i++) for (let j = 0; j < 9; j++) box(g, M.steel, X0 - .22, 2.1 + j * .1, -4.4 + i * 4.1, .06, .05, 1.5); // 골목 쪽 환기창
   }
   // 진입 마당, 가로수, 화단
   box(g, M.tile, -1.6, 0, 11, 17, .02, 4.6);
-  for (const x of opt.open ? [-13.4, 8.2, 17, 27] : opt.route ? [-13.4, -4.8, 8.2, 17, 27] : [-18.6, -11.6, -4.8, 8.2, 17, 27]) tree(g, x, 16.2, x === -4.8 || x === 8.2 ? .8 : rnd(.95, 1.1));
+  if (!kit) for (const x of opt.open ? [-13.4, 8.2, 17, 27] : opt.route ? [-13.4, -4.8, 8.2, 17, 27] : [-18.6, -11.6, -4.8, 8.2, 17, 27]) tree(g, x, 16.2, x === -4.8 || x === 8.2 ? .8 : rnd(.95, 1.1));
   // 보도 끝의 낮은 울타리 나무
-  for (const [x0, x1] of [[-3.6, 6.8]]) { box(g, M.stone, (x0 + x1) / 2, 0, 15.3, x1 - x0 + .3, .16, 1.7); box(g, M.hedge, (x0 + x1) / 2, .1, 15.3, x1 - x0, .62, 1.35); for (let x = x0 + .2, j = 0; x < x1; x += .36, j++) for (const z of [14.85, 15.3, 15.75]) put('ico', g, (j + z * 20) % 3 < 1 ? M.shrub : M.hedge, x, .72, z + dot(-.08, .08), .56, .34, .56, dot(0, 6)); }
+  for (const [x0, x1] of [[-3.6, 6.8]]) { box(g, M.stone, (x0 + x1) / 2, 0, 15.3, x1 - x0 + .3, .16, 1.7); box(g, M.hedge, (x0 + x1) / 2, .1, 15.3, x1 - x0, .62, 1.35); if (kit) kit.hedge(g, x0, x1, 15.3, .12, .8, 1.4); else for (let x = x0 + .2, j = 0; x < x1; x += .36, j++) for (const z of [14.85, 15.3, 15.75]) put('ico', g, (j + z * 20) % 3 < 1 ? M.shrub : M.hedge, x, .72, z + dot(-.08, .08), .56, .34, .56, dot(0, 6)); }
   // 지하 주차장 입구
   box(g, M.stone, 11.35, 0, -2.6, .3, 2.9, 7); box(g, M.stone, 14.6, 0, -2.6, .3, 2.9, 7); box(g, M.white, 13, 2.9, -2.6, 3.8, .3, 7.4); box(g, M.black, 13, 0, -2.2, 3, 2.9, 6); box(g, M.yellow, 13, 2.62, .93, 3, .24, .06); box(g, M.road, 13, .004, 4.8, 3, .01, 8);
   // 이웃 건물은 단순한 덩어리
@@ -694,6 +698,7 @@ const PL = opt.open ? 104 : 34, PZa = -21, PZb = opt.route ? 45 : 31, E0 = opt.r
   person(g, -4.6, 0, 13.6, 1.6); person(g, -5.5, 0, 13.9, 1.6); person(g, opt.open ? 15.2 : 3.4, .02, opt.open ? 11.2 : 11.6, 3.1); if (opt.open) thrower('start', g, -100.9, 0, 14.5, Math.PI / 2, M.purple); if (!opt.route) person(g, -19, 0, 14, -1.4, M.white); person(g, 15.6, 0, 14.4, 1.3, M.yellow); if (!opt.route) person(g, -25.6, 0, 12.4, 2, M.black);
   carAt(g, 5, -.06, -17.8, 0, M.car2); carAt(g, -13, -.06, -17.8, 0, M.car);
 }
+kit?.street(F[1], { box, cyl, put, paint, R, T, M, tree, carAt, person, PL, E0 });
 // 땅속: 지하층 둘레를 채운 블록
 {
   const top = -SL, bot = -7.9, h = top - bot, b = (x0, x1, z0, z1, y = bot, hh = h) => box(earth, M.soil, (x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, hh, z1 - z0);
@@ -702,14 +707,15 @@ const PL = opt.open ? 104 : 34, PZa = -21, PZb = opt.route ? 45 : 31, E0 = opt.r
   if (opt.route) { const far = new THREE.Group(); scene.add(far); box(far, M.soil, (E0 - PL) / 2 - .01, bot - .4, (PZa + PZb) / 2, -PL - E0, h + .4, PZb - PZa); }
   box(block, M.soil, 0, bot - .4, (PZa + PZb) / 2, PL * 2, h + .4, PZb - PZa);
 }
+if (kit) { kit.paintAll(M); kit.done(); }
 flush();
 
 // ---------------------------------------------------------------- 달리는 차
-const cars = [[M.bus, 19.75, 5.2, -1, -9], [M.car, 23, 7.4, -1, 7], [M.taxi, 26.2, 8.2, -1, -6], [M.car2, 26.2, 8.2, -1, 23], [M.car2, 29.7, 6.8, 1, 13], [M.taxi, 29.7, 6.8, 1, -17], ...(opt.route ? [[M.bus, 19.75, 5.2, -1, -118], [M.car, 23, 7.4, -1, -62], [M.car2, 23, 7.4, -1, -150], [M.taxi, 26.2, 8.2, -1, -95], [M.car, 26.2, 8.2, -1, -178], [M.car, 29.7, 6.8, 1, -78], [M.taxi, 29.7, 6.8, 1, -140], [M.bus, 36.5, 5.4, 1, -50], [M.car2, 33.2, 7.8, 1, -110], [M.car, 33.2, 7.8, 1, -24], [M.taxi, 36.5, 5.4, 1, -160]] : [])].map(([m, z, v, s, x]) => {
+const cars = (kit ? kit.traffic() : [[M.bus, 19.75, 5.2, -1, -9], [M.car, 23, 7.4, -1, 7], [M.taxi, 26.2, 8.2, -1, -6], [M.car2, 26.2, 8.2, -1, 23], [M.car2, 29.7, 6.8, 1, 13], [M.taxi, 29.7, 6.8, 1, -17], ...(opt.route ? [[M.bus, 19.75, 5.2, -1, -118], [M.car, 23, 7.4, -1, -62], [M.car2, 23, 7.4, -1, -150], [M.taxi, 26.2, 8.2, -1, -95], [M.car, 26.2, 8.2, -1, -178], [M.car, 29.7, 6.8, 1, -78], [M.taxi, 29.7, 6.8, 1, -140], [M.bus, 36.5, 5.4, 1, -50], [M.car2, 33.2, 7.8, 1, -110], [M.car, 33.2, 7.8, 1, -24], [M.taxi, 36.5, 5.4, 1, -160]] : [])]).map(([m, z, v, s, x, color]) => {
   const g = new THREE.Group(); g.userData.flat = true; g.position.set(x, -.14, z); g.rotation.y = s > 0 ? 0 : Math.PI;
-  if (m === M.bus) { box(g, m, 0, .45, 0, 10.6, 2.6, 2.4); box(g, M.black, .1, 1.5, 0, 10.2, 1, 2.44); box(g, M.white, 0, 3.05, 0, 9.6, .14, 2.1); for (const a of [-3.4, 3.4]) for (const b of [-1.05, 1.05]) put('cyl', g, M.black, a, .45, b - .13, .95, .26, .95, 0, Math.PI / 2); for (const b of [-.85, .85]) box(g, M.lamp, 5.3, .8, b, .05, .24, .4); }
+  if (kit) g.add(kit.vehicle(m, color)); else if (m === M.bus) { box(g, m, 0, .45, 0, 10.6, 2.6, 2.4); box(g, M.black, .1, 1.5, 0, 10.2, 1, 2.44); box(g, M.white, 0, 3.05, 0, 9.6, .14, 2.1); for (const a of [-3.4, 3.4]) for (const b of [-1.05, 1.05]) put('cyl', g, M.black, a, .45, b - .13, .95, .26, .95, 0, Math.PI / 2); for (const b of [-.85, .85]) box(g, M.lamp, 5.3, .8, b, .05, .24, .4); }
   else carAt(g, 0, 0, 0, 0, m);
-  box(g, M.black, 0, .008, 0, m === M.bus ? 10.4 : 4.3, .01, m === M.bus ? 2.3 : 1.7);
+  if (!kit) box(g, M.black, 0, .008, 0, m === M.bus ? 10.4 : 4.3, .01, m === M.bus ? 2.3 : 1.7);
   scene.add(g); return { g, v: v * s };
 });
 flush();
@@ -747,6 +753,6 @@ pit(false);
 // up인 층(들어 올린 층)은 그림자를 끈다
 const shade = up => { for (const f of ORDER) F[f].traverse(o => { if (o.userData.cast !== undefined) o.castShadow = o.userData.cast && !up(f); }); };
 
-return { scene, F, lift, ORDER, Y, X0, Z1, M, crew, throwers, cars, signs, earth, light, pit, shade, route, aim, span: [E0 + 4, opt.route ? PL - 3 : 36] };
+return { scene, F, lift, hemi, sun, glow, boards, ORDER, Y, X0, Z1, M, crew, throwers, cars, signs, earth, light, pit, shade, route, aim, span: [E0 + 4, opt.route ? PL - 3 : 36] };
 }
 if (typeof module === 'object' && module.exports) module.exports = { createWylie };

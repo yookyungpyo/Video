@@ -3,7 +3,10 @@ import { interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { TYPE } from "../config";
 import { Stage, createStage, glowSign, paintPanes } from "../stage";
-import { ARMS, BLUR, SMOOTH, CAM_DAWN, CAM_FLIGHT, CAM_START, CUT, Chase, DAWN, DUSK, INTRO, LEVELS, NIGHT, PATH_DAWN, PATH_FLIGHT, PATH_START, PATH_THROW, SIZE, SKY, SKY_DAWN, Still, TURN, Way } from "./config";
+import { createKit } from "../real/kit";
+import { createLook } from "../real/look";
+import { SUN, makeSky } from "../real/sky";
+import { LOOK, ARMS, BLUR, SMOOTH, CAM_DAWN, CAM_FLIGHT, CAM_START, CUT, Chase, DAWN, DUSK, INTRO, LEVELS, NIGHT, PATH_DAWN, PATH_FLIGHT, PATH_START, PATH_THROW, SIZE, SKY, SKY_DAWN, Still, TURN, Way } from "./config";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -72,9 +75,14 @@ const paper = () => {
 };
 const DASHES = 260;
 
-type Set = Stage & { plane: THREE.Group; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; paths: Record<"start" | "flight" | "throw" | "dawn", Path>; hold: Record<"start" | "desk", THREE.Vector3>; mix: HTMLCanvasElement; sum: HTMLCanvasElement };
+type Set = Stage & { real: ReturnType<typeof createLook> | null;  plane: THREE.Group; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; paths: Record<"start" | "flight" | "throw" | "dawn", Path>; hold: Record<"start" | "desk", THREE.Vector3>; mix: HTMLCanvasElement; sum: HTMLCanvasElement };
 const build = (width: number, height: number): Set => {
-  const s = createStage(document.createElement("canvas"), width, height, 45, { route: true, open: true, font: `"${TYPE.fontFamily}"` });
+  const s = createStage(document.createElement("canvas"), width, height, 45, { route: true, open: true, font: `"${TYPE.fontFamily}"`, kit: LOOK.real ? createKit() : null });
+  if (LOOK.real) { const sky = makeSky(s.gl); s.w.scene.add(sky.dome); s.w.scene.environment = sky.env; }
+  if (LOOK.real) { // 한낮: 라운지와 4층 말고는 등을 끄고, 라운지에는 등을 더 단다
+    for (const [l, , k] of s.w.glow) l.visible = k === "4" || (k === "1" && l.position.z < 9 && Math.abs(l.position.x) < 9);
+    for (const [x, z] of [[4.4, 0.5], [-7, -0.5]]) { const l = new THREE.PointLight("#ffffff", 0, 20, 1.8); l.position.set(x, 3.2, z); s.w.F["1"].add(l); s.w.glow.push([l, 0, "1"]); }
+  }
   s.cam.near = 0.12;
   const plane = paper(); s.w.scene.add(plane);
   const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.88, toneMapped: false }), DASHES);
@@ -85,7 +93,7 @@ const build = (width: number, height: number): Set => {
   const both = (n: "start" | "desk", t: number) => at(n, s.w.throwers[n].hand(-1, t).add(s.w.throwers[n].hand(1, t)).multiplyScalar(0.5).add(V(0, 0.13, 0.05)));
   const one = (n: "start" | "desk", t: number) => at(n, s.w.throwers[n].hand(-1, t).add(V(0, 0.1, 0)));
   const hold = { start: both("start", 1.5), desk: both("desk", 1.45) };
-  return { ...s, plane, dash, hold, mix: Object.assign(document.createElement("canvas"), { width, height }), sum: Object.assign(document.createElement("canvas"), { width, height }),
+  return { ...s, real: LOOK.real ? createLook(s.gl, width, height) : null, plane, dash, hold, mix: Object.assign(document.createElement("canvas"), { width, height }), sum: Object.assign(document.createElement("canvas"), { width, height }),
     sun: s.w.scene.children.find((o: any) => o.isDirectionalLight), hemi: s.w.scene.children.find((o: any) => o.isHemisphereLight),
     paths: { start: makePath(PATH_START, one("start", 1.95)), flight: makePath(PATH_FLIGHT, undefined, hold.desk, [true, false]), throw: makePath(PATH_THROW, one("desk", 1.95)), dawn: makePath(PATH_DAWN, undefined, undefined, [true, false]) } };
 };
@@ -135,6 +143,11 @@ const draw = (st: Set, frame: number, shot: "start" | "flight" | "dawn", width: 
   sun.color.lerp(WARM, dusk * 0.75).lerp(ROSE, dawn); sun.intensity *= 1 + dusk * 0.25; sun.intensity += (4.4 - sun.intensity) * dawn;
   sun.position.y = 52 - 20 * dusk - 18 * dawn; sun.position.x += 62 * dawn;
   hemi.color.lerp(PINK, Math.max(dusk * 0.5, dawn)); hemi.groundColor.lerp(LILAC, dawn); hemi.intensity += (1.15 - hemi.intensity) * dawn;
+  if (st.real) { // 실제 한낮의 해와 하늘빛
+    sun.color.set("#fff0d9"); sun.intensity = LOOK.sun; sun.position.copy(sun.target.position).addScaledVector(SUN, 92); hemi.intensity = 0.12; hemi.color.set("#cfe0f2"); hemi.groundColor.set("#a39c90");
+    for (const [l, , k] of w.glow) { l.intensity = l.visible && k === "1" ? LOOK.lounge : 0; l.color.set("#ffe6c8"); }
+    w.M.glass.opacity = 0.3; w.M.curtain.opacity = 0.84; w.M.lamp.emissiveIntensity = 5; w.M.warm.emissiveIntensity = 5; w.M.screen.emissiveIntensity = 0.8;
+  }
   // 차와 사람
   const [lo, hi] = w.span as [number, number], L = hi - lo;
   w.cars.forEach((c: any, i: number) => { const x = ((((cars[i] + c.v * t * 0.8 - lo) % L) + L) % L) + lo; c.g.position.x = x; c.g.scale.setScalar(Math.min(1, Math.max(0.001, Math.min(x - lo, hi - x) / 5))); });
@@ -152,6 +165,7 @@ const draw = (st: Set, frame: number, shot: "start" | "flight" | "dawn", width: 
   } else ({ pos, look, fov } = (shot === "start" ? camStart : camDawn)(frame, P.p));
   cam.position.copy(pos); cam.lookAt(look); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   gl.shadowMap.needsUpdate = true;
+  if (st.real) { st.real(w.scene, cam, LOOK.samples, LOOK.exposure, LOOK.haze, frame); st.mix.getContext("2d")!.drawImage(gl.domElement, 0, 0); return; }
   const one = st.mix.getContext("2d")!, all = st.sum.getContext("2d")!, many = shot === "dawn" ? SMOOTH : 1;
   for (let i = 0; i < many; i++) {
     if (many > 1) cam.setViewOffset(width, height, ((i + 0.5) / many) - 0.5, ((((i * 2 + 1) % (many + 1)) + 0.5) / many) - 0.5, width, height);

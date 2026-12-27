@@ -24,7 +24,7 @@ export const createStage = (canvas: HTMLCanvasElement, width: number, height: nu
   // 창을 층마다 따로 켜고 끌 수 있게 유리 재료를 층별로 나눈다
   const panes: Stage["panes"] = {};
   for (const k of w.ORDER as string[]) for (const [m, id] of [[w.M.glass, k], [w.M.curtain, k + " 유리벽"]]) w.F[k].traverse((o: any) => {
-    if (o.material === m) { o.material = panes[id] ??= m.clone(); Object.assign(o.material.userData, { floor: k, base: m }); }
+    if (o.material === m) { o.material = panes[id] ??= m.clone(); Object.assign(o.material.userData, { floor: k, base: m }); if (opt.kit) Object.assign(o.material, { onBeforeCompile: m.onBeforeCompile, customProgramCacheKey: m.customProgramCacheKey }); }
   });
   for (const m of w.signs) m.emissiveMap = null; // 글자 색을 프레임마다 바꾸려고 색 지도 대신 단색으로 빛낸다
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexture(), transparent: true, depthWrite: false, toneMapped: false }));
