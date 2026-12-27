@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { bike } from "./bike";
 import { Parts, bus, sedan, truck } from "./cars";
 import { Piece, armchair, deskThings, officeChair, plyChair, screenMap, shellChair, soft, squareChair, tubChair } from "./furniture";
 import { dressLounge } from "./lounge";
@@ -23,6 +24,7 @@ export const createKit = () => {
   const COLORS = ["#e8e9ea", "#16171a", "#8d9297", "#e8e9ea", "#3a3d42", "#c9ccd0", "#22304a", "#16171a", "#e8e9ea", "#6a6e73"]; let nCar = 0;
   const car = (g: THREE.Group, x: number, y: number, z: number, rot: number, m?: Any, kind?: string, color?: string) => { const i = nCar++, v = vehicle(kind ?? (i % 5 === 3 ? "suv" : i % 3 === 1 ? "suv" : "sedan"), color ?? (m === "taxi" ? "#d9742a" : COLORS[i % COLORS.length])); v.position.set(x, y, z); v.rotation.y = rot; g.add(v); return v; };
   const pads = once(() => ["#c9c3b6", "#8f8aa3", "#b7793f"].map(fab)), screen = once(() => std("#0c1016", { emissive: "#ffffff", emissiveMap: screenMap(), emissiveIntensity: 0.5, roughness: 0.2 })), bulb = once(() => std("#fff1d8", { emissive: "#ffd9a0", emissiveIntensity: 1 }));
+  const bikes = once(bike), tyre = std("#1a1b1d", { roughness: 0.8 }), mint = std("#2f8f60", { roughness: 0.45 }), chrome = std("#a9adb1", { roughness: 0.35, metalness: 0.7 });
   let M: Any = null; const north = new THREE.Group();
   // 가구: 같은 모양끼리 모아 한 번에 그린다
   const fab = (c: string) => surface(std(c, { roughness: 0.95 }), { scale: 3.4, grain: 0.13, blot: 0.09, bump: 0.0012, rough: 0.04 }), stuff = by((k) => ({ mesh: () => std("#1b1c1f", { roughness: 0.9 }), seat: () => fab("#26272b"), dark: () => std("#17181a", { roughness: 0.5 }), metal: () => std("#a4a7ab", { roughness: 0.3, metalness: 0.85 }), ply: () => surface(std("#b88a57", { roughness: 0.42 }), { scale: 1.3, fiber: 0.2, grain: 0.05, blot: 0.08, bump: 0.0002, local: true }), wood: () => std("#4b3225", { roughness: 0.5 }), alu: () => std("#b7babd", { roughness: 0.35, metalness: 0.7 }), white: () => std("#e6e4de", { roughness: 0.4 }), note: () => std("#30384a", { roughness: 0.8 }) } as Record<string, () => THREE.Material>)[k]());
@@ -32,6 +34,8 @@ export const createKit = () => {
     M: (m: Any) => { M = m; },
     tree: (g: THREE.Group, x: number, z: number, s: number) => { trees.push({ g, x, z, s, a: r() * 6.28, k: trees.length % 3 }); },
     car, vehicle,
+    /** 대여소에 세워 둔 따릉이 */
+    bike: (g: THREE.Group, x: number, z: number) => { const b = bikes(); for (const [k, m] of [["dark", tyre], ["green", mint], ["metal", chrome]] as ["dark" | "green" | "metal", THREE.Material][]) { const o = new THREE.Mesh(b[k], m); o.position.set(x, 0, z); o.rotation.set(0, (r() - 0.5) * 0.1, 0.07); o.castShadow = o.receiveShadow = true; g.add(o); } },
     chair: (g: THREE.Group, x: number, y: number, z: number, ry: number, ply: boolean) => place(ply ? "ply" : "office", g, x, y, z, ry + (ply ? (r() - 0.5) * 0.24 : 0)),
     wing: (g: THREE.Group, x: number, y: number, z: number, ry: number, m: THREE.Material) => place("arm", g, x, y, z, ry, m),
     /** 실제 라운지 */
@@ -100,8 +104,8 @@ export const createKit = () => {
       box(g, M.spandrel, -36.4, 2.7, 15.9, 8.1, 0.02, 1.6); // 정류장 지붕
       // 표지판: 제한속도 50
       cyl(g, M.steel, -124, 0, 17.3, 0.08, 3.4, 0.08); paint(g, -123.93, 2.7, 17.3, 0.7, 0.7, (q: CanvasRenderingContext2D, W: number, H: number) => { q.fillStyle = "#c4252e"; q.beginPath(); q.arc(W / 2, H / 2, W * 0.49, 0, 7); q.fill(); q.fillStyle = "#fff"; q.beginPath(); q.arc(W / 2, H / 2, W * 0.38, 0, 7); q.fill(); T(q, "50", W / 2, H * 0.53, 34, "#17181c", { w: 900 }); }, { ry: Math.PI / 2, clear: true, day: 0.05 });
-      // 세워 둔 차 (로드뷰처럼 건물 앞마당과 길가)
-      for (const [x, z, rot, kind, c] of [[-8.3, 10.5, 0, "suv", "#e8e9ea"], [10.6, 11.2, Math.PI, "sedan", "#17181a"], [23.4, 11, Math.PI / 2, "suv", "#e8e9ea"], [26.6, 11.2, -Math.PI / 2, "sedan", "#33363b"], [30.2, 11, Math.PI / 2, "suv", "#c9ccd0"], [-60.5, 19.6, Math.PI, "truck", "#e6e7e8"], [-53.6, 19.6, Math.PI, "truck", "#2a5aa8"], [-9, 19.5, Math.PI, "suv", "#8d9297"], [14, 19.5, Math.PI, "sedan", "#e8e9ea"], [20.4, 19.5, Math.PI, "suv", "#16171a"], [-128, 19.5, Math.PI, "sedan", "#c9ccd0"], [-21.2, -7, Math.PI / 2, "suv", "#d9dadb"]] as [number, number, number, string, string][]) car(g, x, z > 18 ? -0.14 : x === -21.2 ? -0.06 : 0, z, rot, null, kind, c);
+      // 세워 둔 차 (로드뷰처럼 건물 앞마당과 길가). 와일리 앞마당은 비행기가 도착하는 길이라 비워 둔다
+      for (const [x, z, rot, kind, c] of [[23.4, 11, Math.PI / 2, "suv", "#e8e9ea"], [26.6, 11.2, -Math.PI / 2, "sedan", "#33363b"], [30.2, 11, Math.PI / 2, "suv", "#c9ccd0"], [-60.5, 19.6, Math.PI, "truck", "#e6e7e8"], [-53.6, 19.6, Math.PI, "truck", "#2a5aa8"], [-9, 19.5, Math.PI, "suv", "#8d9297"], [14, 19.5, Math.PI, "sedan", "#e8e9ea"], [20.4, 19.5, Math.PI, "suv", "#16171a"], [-128, 19.5, Math.PI, "sedan", "#c9ccd0"], [-21.2, -7, Math.PI / 2, "suv", "#d9dadb"]] as [number, number, number, string, string][]) car(g, x, z > 18 ? -0.14 : x === -21.2 ? -0.06 : 0, z, rot, null, kind, c);
       // 맞은편과 먼 거리: 분위기를 위한 건물. 실제 배치를 재현한 것은 아니다
       const walls = cityWalls(), q = random(777); g.add(north); const block = (g: THREE.Group, x0: number, x1: number, z0: number, z1: number, h: number) => { const m = walls[Math.floor(q() * walls.length)]; box(g, m, (x0 + x1) / 2, -0.1, (z0 + z1) / 2, x1 - x0, h, z1 - z0); box(g, M.concrete, (x0 + x1) / 2, h - 0.1, (z0 + z1) / 2, x1 - x0 - 0.8, 1.1, z1 - z0 - 0.8); box(g, M.concrete, x0 + (x1 - x0) * (0.3 + q() * 0.4), h, z0 + (z1 - z0) * 0.5, 4, 3.2, 4); };
       for (const [a, b] of [[E0 - 260, E0], [PL, PL + 260]]) { box(g, M.road, (a + b) / 2, -0.35, 28.1, b - a, 0.21, 20.2); box(g, walk, (a + b) / 2, -0.35, -1.5, b - a, 0.35, 39); box(g, walk, (a + b) / 2, -0.35, 58, b - a, 0.35, 39.6); for (const z of [27.95, 28.25]) box(g, M.yline, (a + b) / 2, -0.139, z, b - a, 0.012, 0.12); for (let x = a + 3; x < b; x += 6.2) for (const z of [21.4, 24.6, 31.6, 34.8]) box(g, M.line, x, -0.139, z, 3, 0.012, 0.13); }
@@ -153,7 +157,8 @@ const paintAll = (M: Any) => {
   for (const [k, c] of [["mint", "#3a4c4c"], ["blue", "#27527e"]]) set(k, c, { scale: 0.5, grain: 0, blot: 0.25, bump: 0, rough: 0.02 }, { roughness: 0.06, metalness: 0.55, envMapIntensity: 1.5 });
   for (const [k, c] of [["mintLit", "#66726f"], ["blueLit", "#4f6d8c"]]) set(k, c, { scale: 0.5, grain: 0, blot: 0.35, bump: 0, rough: 0.05 }, { roughness: 0.09, metalness: 0.5, envMapIntensity: 1.5, emissiveIntensity: 0 });
 };
-export const colors = (M: Any) => { for (const m of Object.values(M) as Any[]) if (m?.isMaterial) m.userData.real = m.color?.clone(); };
+export const colors = (M: Any) => { M.blue?.color.set("#5c6b79"); M.blueLit?.color.set("#75838e"); // 파란 유리는 하늘빛이 조금 도는 짙은 회색으로
+  for (const m of Object.values(M) as Any[]) if (m?.isMaterial) m.userData.real = m.color?.clone(); };
 /** 멀리 보이는 건물의 벽: 창이 줄지어 있다 */
 export const cityWalls = () => [["#a7a49d", [3.1, 3.4, 0.2, 0.26]], ["#77797d", [1.6, 3.5, 0.08, 0.2]], ["#c3bdb0", [3.6, 3.3, 0.26, 0.28]], ["#8a5f4d", [3.2, 3.4, 0.22, 0.27]], ["#5d6f7e", [1.4, 3.6, 0.05, 0.14]], ["#d2cfc8", [2.6, 3.2, 0.2, 0.3]]].map(([c, g]) => surface(std(c as string, { roughness: 0.75 }), { scale: 0.4, grain: 0.08, blot: 0.2, bump: 0.0008, dirt: 0.15, grid: [...(g as number[]), 3.6] }));
 export type Kit = ReturnType<typeof createKit>;

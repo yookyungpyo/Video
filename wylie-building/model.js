@@ -628,7 +628,7 @@ function street(g, plate) {
 
   if (opt.follow) exit(g, -104.7, 14.7, '2'); else exit2(g);
   // 따릉이 대여소
-  for (let i = 0; i < 8; i++) { const o = at(g, -86 + i * 1.05, 0, 16.4, 0); for (const z of [-.52, .52]) o('cyl', M.black, -.03, .34, z, .66, .06, .66, 0, 0, Math.PI / 2); o('box', M.bike, 0, .52, 0, .07, .09, .9); o('box', M.bike, 0, .5, -.18, .07, .5, .07); o('box', M.black, 0, 1, -.18, .16, .07, .28); o('box', M.bike, 0, .5, .46, .06, .62, .06); o('box', M.black, 0, 1.12, .44, .56, .05, .05); o('box', M.white, 0, .82, .62, .34, .24, .26); }
+  for (let i = 0; i < 8; i++) { if (kit) { kit.bike(g, -86 + i * 1.05, 16.4); continue; } const o = at(g, -86 + i * 1.05, 0, 16.4, 0); for (const z of [-.52, .52]) o('cyl', M.black, -.03, .34, z, .66, .06, .66, 0, 0, Math.PI / 2); o('box', M.bike, 0, .52, 0, .07, .09, .9); o('box', M.bike, 0, .5, -.18, .07, .5, .07); o('box', M.black, 0, 1, -.18, .16, .07, .28); o('box', M.bike, 0, .5, .46, .06, .62, .06); o('box', M.black, 0, 1.12, .44, .56, .05, .05); o('box', M.white, 0, .82, .62, .34, .24, .26); }
   box(g, M.steel, -82.3, 0, 17.3, 8.4, .5, .12); box(g, M.bike, -77.4, 0, 16.6, .9, 2.1, .18); box(g, M.white, -77.4, 1.1, 16.71, .6, .7, .03);
   // 버스정류장: 검은 틀 쉘터와 흰 둥근 틀의 쉘터
   { const o = at(g, -45, 0, 15.9, 0); o('box', M.frame, 0, 2.5, 0, 6.2, .14, 1.7); o('box', M.clear, 0, .3, -.7, 5.8, 2.1, .05); for (const x of [-3, 0, 3]) o('box', M.frame, x, 0, -.7, .1, 2.5, .1); o('box', M.red, -.4, .42, -.35, 3.2, .08, .45); for (const x of [-1.7, .9]) o('box', M.red, x, 0, -.35, .1, .42, .4); o('box', M.frame, 2.5, .2, -.5, 1.2, 2.2, .2); o('box', M.screen2, 2.5, .35, -.38, 1, 1.9, .04);

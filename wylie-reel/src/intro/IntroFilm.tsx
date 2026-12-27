@@ -2,11 +2,10 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
-import { WORDS } from "./board";
 import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
-const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), ...WORDS, "왜될까다시함께?강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
+const SAMPLE = [...LINES.map((l) => plain(l.text) + (l.by ?? "")), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
 /** **강조**한 말에 노란 형광펜을 긋는다. mark: 그어진 정도(0~1) */
@@ -29,13 +28,15 @@ const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
   const k = interpolate(f, [l.from, l.from + 16], [0, 1], { ...clamp, easing: ease }), out = interpolate(f, [l.to - 12, l.to], [1, 0], clamp);
   const mark = interpolate(f, [l.from + 9, l.from + 24], [0, 1], { ...clamp, easing: ease }), color = l.dark ? COLORS.dayText : "#fff";
   return (
-    <div style={{ position: "absolute", left: LINE_BOX.left, top: LINE_BOX.top, whiteSpace: "nowrap", fontSize: LINE_BOX.size, lineHeight: LINE_BOX.lineHeight, fontWeight: TYPE.weight, letterSpacing: "-0.03em", color,
+    <div style={{ position: "absolute", left: LINE_BOX.left, ...(l.low ? { bottom: LINE_BOX.bottom } : { top: LINE_BOX.top }), whiteSpace: "nowrap", fontSize: LINE_BOX.size, lineHeight: LINE_BOX.lineHeight, fontWeight: TYPE.weight, letterSpacing: "-0.03em", color,
       textShadow: l.dark ? "none" : GLOW, opacity: k * out, transform: `translateY(${(1 - k) * 18}px)` }}>
+      {l.year && <div style={{ fontSize: LINE_BOX.size * 0.62, lineHeight: 1.2, letterSpacing: "0.01em", color: COLORS.mark, margin: "0 0 4px 4px" }}>{l.year}</div>}
       {l.text.split("\n").map((ln, i) => (
         <div key={i}>
           <Marked text={ln} mark={mark} color={color} />
         </div>
       ))}
+      {l.by && <div style={{ fontSize: LINE_BOX.size * 0.37, lineHeight: 1.3, fontWeight: 700, letterSpacing: "-0.01em", margin: "18px 0 0 6px", opacity: 0.92 }}>{l.by}</div>}
     </div>
   );
 };
@@ -64,11 +65,11 @@ const Ending: React.FC = () => {
   );
 };
 
-/** 흰 자막이 떠 있는 동안 화면 위쪽을 살짝 눌러 뒷자리에서도 읽히게 한다 */
-const Shade: React.FC = () => {
+/** 흰 자막이 떠 있는 동안 그 뒤를 살짝 눌러 뒷자리에서도 읽히게 한다 */
+const Shade: React.FC<{ low: boolean }> = ({ low }) => {
   const f = useCurrentFrame();
-  const k = Math.max(0, ...LINES.filter((l) => !l.dark).map((l) => interpolate(f, [l.from, l.from + 16, l.to - 12, l.to], [0, 1, 1, 0], clamp)));
-  return k > 0 ? <div style={{ position: "absolute", inset: "0 0 auto", height: 420, opacity: k, background: "linear-gradient(180deg, rgba(16,18,24,.46), rgba(16,18,24,.3) 45%, rgba(16,18,24,0))" }} /> : null;
+  const k = Math.max(0, ...LINES.filter((l) => !l.dark && !!l.low === low).map((l) => interpolate(f, [l.from, l.from + 16, l.to - 12, l.to], [0, 1, 1, 0], clamp)));
+  return k > 0 ? <div style={{ position: "absolute", inset: low ? "auto 0 0" : "0 0 auto", height: 470, opacity: k, background: `linear-gradient(${low ? 0 : 180}deg, rgba(16,18,24,${low ? 0.66 : 0.46}), rgba(16,18,24,${low ? 0.46 : 0.3}) 45%, rgba(16,18,24,0))` }} /> : null;
 };
 
 export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
@@ -77,7 +78,8 @@ export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
     <AbsoluteFill style={{ backgroundColor: "#0b0c10", fontFamily: `"${TYPE.fontFamily}"` }}>
       {ready && <Flight live={live} />}
       <div style={{ position: "absolute", width: INTRO.width, height: INTRO.height, transform: `scale(${width / INTRO.width})`, transformOrigin: "0 0" }}>
-        <Shade />
+        <Shade low={false} />
+        <Shade low />
         {ready && LINES.map((l, i) => <Subtitle key={i} l={l} />)}
         {ready && <Title />}
         {ready && <Ending />}

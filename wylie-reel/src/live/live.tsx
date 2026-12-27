@@ -13,7 +13,7 @@ const PHONE = matchMedia("(pointer: coarse)").matches;
 /** 재생 화질 단계. 기기가 버거우면 내려가고 여유가 있으면 올라간다 */
 const STEPS: Quality[] = [{ w: 640, h: 360, samples: 1 }, { w: 960, h: 540, samples: 1 }, { w: 1280, h: 720, samples: 1 }, { w: 1280, h: 720, samples: 2 }, { w: 1920, h: 1080, samples: 2 }, { w: 1920, h: 1080, samples: 4 }];
 const STILL: Quality = PHONE ? { w: 1280, h: 720, samples: 6 } : { w: 1920, h: 1080, samples: 8 };
-const CHAPTERS: [string, number][] = [["지하철 계단", 0], ["비 오는 거리", 184], ["1층 도착", 436], ["다 같이", 604], ["팀 회의", 764], ["아이데이션", 912], ["엘리베이터", 1066], ["4층 책상", 1300], ["아침", 1470], ["2027 컨버전스", 1592], ["마지막 문구", 1694]];
+const CHAPTERS: [string, number][] = [["어두운 계단", 0], ["2006", 290], ["2009", 456], ["2018", 736], ["2023 도착", 1004], ["비가 갠 하늘", 1800], ["2027 컨버전스", 2016], ["마지막 문구", 2132]];
 const COVER = 58;
 const mmss = (f: number) => { const s = Math.floor(f / INTRO.fps); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
@@ -62,7 +62,7 @@ const App: React.FC = () => {
       </div>
       <nav aria-label="장면으로 이동">{CHAPTERS.map(([name, f], i) => <button key={f} disabled={!on} aria-current={begun && i === now} onClick={(e) => begin(e, f)}><small>{mmss(f)}</small>{name}</button>)}</nav>
       <p>{playing && rate >= 12 ? `지금 ${live.w}×${live.h}, 1초에 ${rate}장으로 그리고 있습니다. 완성 영상은 1920×1080, 30장입니다.` : playing && slow ? "이 기기에서는 끊겨 보일 수 있습니다. 장면 단추로 건너뛴 뒤 멈춰서 보면 또렷합니다. 완성 영상은 끊기지 않습니다." : "재생하는 동안에는 기기 성능에 맞춰 화질이 달라지고, 멈추면 또렷하게 다시 그립니다. 완성 영상은 이보다 매끄럽습니다."}</p>
-      <p>직원들이 나오는 실제 사진은 이 페이지에 올리지 않았습니다. 완성 영상에서는 전체 회의, 팀 회의, 마지막 단체 사진 자리에 실제 사진이 겹칩니다.</p>
+      <p>직원들이 나오는 실제 사진은 이 페이지에 올리지 않았습니다. 완성 영상에서는 와일리에 도착한 뒤의 장면을 실제 사진으로 채웁니다.</p>
     </>
   );
 };
