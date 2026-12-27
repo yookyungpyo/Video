@@ -2,10 +2,11 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
+import { WORDS } from "./board";
 import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
-const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
+const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), ...WORDS, "왜될까다시함께?강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
 /** **강조**한 말에 노란 형광펜을 긋는다. mark: 그어진 정도(0~1) */
@@ -73,7 +74,7 @@ const Shade: React.FC = () => {
 export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
   const f = useCurrentFrame(), { width } = useVideoConfig(), ready = useKoreanFont(SAMPLE);
   return (
-    <AbsoluteFill style={{ backgroundColor: "#e9eff6", fontFamily: `"${TYPE.fontFamily}"` }}>
+    <AbsoluteFill style={{ backgroundColor: "#0b0c10", fontFamily: `"${TYPE.fontFamily}"` }}>
       {ready && <Flight live={live} />}
       <div style={{ position: "absolute", width: INTRO.width, height: INTRO.height, transform: `scale(${width / INTRO.width})`, transformOrigin: "0 0" }}>
         <Shade />
@@ -81,7 +82,7 @@ export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
         {ready && <Title />}
         {ready && <Ending />}
       </div>
-      <AbsoluteFill style={{ background: "#e9eff6", opacity: interpolate(f, [0, 14], [1, 0], clamp) }} />
+      <AbsoluteFill style={{ background: "#0b0c10", opacity: interpolate(f, [0, 20], [1, 0], clamp) }} />
       {MUSIC.enabled && <Audio src={staticFile(MUSIC.file)} volume={MUSIC.volume} />}
       {SFX.enabled && <Audio src={staticFile(SFX.file)} volume={SFX.volume} />}
     </AbsoluteFill>

@@ -4,6 +4,7 @@
 // opt.open: 종이비행기가 지나갈 길을 연다. 1층 현관문과 미닫이 유리문, 4층 정면 창 한 칸. 2번 출구와 4층에 팔을 움직이는 사람(throwers)을 세운다.
 // opt.follow: 사람 바로 뒤를 낮게 따라가는 릴스 2편용. 카메라가 지나가는 2번 출구와 흰 쉘터를 단순하게 둔다.
 // opt.kit: 영상의 실사 모드. 나무, 차, 사람, 재료를 ../wylie-reel/src/real 것으로 바꿔 끼운다. 웹 페이지는 쓰지 않는다.
+// opt.lift: 영상에서 타는 엘리베이터. 1층과 4층의 문 자리를 비워 두고, 문과 칸은 ../wylie-reel/src/real/elevator.ts가 단다.
 // opt.crowd: 자리마다 앉은 사람을 더하고, 서 있는 사람을 움직일 수 있게 따로 만든다.
 function createWylie(THREE, gl, opt = {}) {
 // ---------------------------------------------------------------- 외관 설정
@@ -250,9 +251,11 @@ function core(k) {
       if (k === '2') { box(g, m, 7.8, y - .3, Z1 + .5, 2.4, .62, .75); for (const r of [.5, .78]) box(g, M.awn, 7.8, y + r, Z1 + .8, 2.3, .06, .06); }
     }
   }
-  solid(g, 'z', CX, Z0, 2.6, y, c, M.plaster, .2); solid(g, 'z', CX, 4.2, Z1, y, c, M.plaster, .2); solid(g, 'z', CX, 2.6, 4.2, y + 2.3, c - 2.3, M.plaster, .2);
+  const hole = opt.lift && (k === '1' || k === '4');
+  if (hole) { solid(g, 'z', CX, Z0, -3.42, y, c, M.plaster, .2); solid(g, 'z', CX, -1.78, 2.6, y, c, M.plaster, .2); solid(g, 'z', CX, -3.42, -1.78, y + 2.47, c - 2.47, M.plaster, .2); } else solid(g, 'z', CX, Z0, 2.6, y, c, M.plaster, .2);
+  solid(g, 'z', CX, 4.2, Z1, y, c, M.plaster, .2); solid(g, 'z', CX, 2.6, 4.2, y + 2.3, c - 2.3, M.plaster, .2);
   solid(g, 'x', 1.9, CX, X1, y, c, M.plaster, .16); solid(g, 'x', -4.2, CX, X1, y, c, M.plaster, .16);
-  for (const z of [-2.6, .2]) { box(g, M.steel, CX - .12, y, z, .06, 2.25, 1.3); box(g, M.frame, CX - .15, y, z, .03, 2.25, .03); box(g, M.lamp, CX - .13, y + 2.42, z, .04, .14, .42); box(g, M.black, 8.7, y, z, 2.6, 2.4, 2); }
+  for (const z of opt.lift ? [.2] : [-2.6, .2]) { box(g, M.steel, CX - .12, y, z, .06, 2.25, 1.3); box(g, M.frame, CX - .15, y, z, .03, 2.25, .03); box(g, M.lamp, CX - .13, y + 2.42, z, .04, .14, .42); box(g, M.black, 8.7, y, z, 2.6, 2.4, 2); }
   const n = 9, rise = (h / 2) / n; // 꺾인 계단
   for (let i = 0; i < n; i++) { box(g, M.slab, 7.75, y + i * rise, 7.1 - i * .33, 1.5, rise, .36); box(g, M.slab, 9.7, y + h / 2 + (i - 1) * rise, 4.1 + i * .33, 1.5, rise, .36); }
   box(g, M.slab, 8.75, y + h / 2 - rise, 3.1, 3.6, .16, 1.5);
@@ -289,6 +292,7 @@ for (const k of ['B2', 'B1']) {
     box(g, M.frame, 4.4, 2.62, zf, 2.1, .1, .16); solid(g, 'x', zf, 3.4, 5.4, 2.72, c - 3.02, M.glass, .06);
   } else { box(g, M.black, 4.4, 0, zf, 2, 2.6, .1); box(g, M.glass, 4.4, .06, zf + .06, 1.8, 2.45, .05); for (const x of [4.25, 4.55]) box(g, M.steel, x, .8, zf + .14, .04, .9, .04); }
   solid(g, 'x', Z0 + .35, X0 + .2, CX - .1, 0, c, M.brick, .2); // 안쪽 벽돌 벽
+  if (kit?.lounge) { const r = new THREE.Group(); r.name = 'room'; g.add(r); kit.lounge(r, { box, cyl, put, M, c }); } else {
   for (const [a, b] of [[-10.3, -5.2], [-2.8, 2.6]]) for (let i = 0; i < 4; i++) { const w = b - a, d = 3.4 - i * .85; box(g, M.wood, (a + b) / 2, i * .45, Z0 + .5 + d / 2, w, .45, d); if (i) for (const t of [.28, .72]) box(g, M.white, a + w * t, (i + 1) * .45, Z0 + .75 + d - .5, .42, .28, .3); }
   box(g, M.black, -4, 0, Z0 + .5, 1.7, 2.4, .12); box(g, M.clear, -4, .05, Z0 + .58, 1.55, 2.3, .04);
   for (const [i, s] of [[0, 1], [1, 1], [2, 1], [3, 1]]) { person(g, -9.6 + i * 1.25, .45 * (i % 3) - .05, Z0 + 3.1 - (i % 3) * .85, 0, i % 2 ? M.purple : M.white); }
@@ -309,10 +313,11 @@ for (const k of ['B2', 'B1']) {
   wing(g, 2.3, 0, .9, -2.3); wing(g, 3.6, 0, 2.2, -2.1); wing(g, 1.2, 0, 3.6, 2.8, M.orange);
   for (const x of [-7.6, -1, 4.9]) box(g, M.wood, x, 0, 4.6, .85, c, .85);
   plant(g, 5.9, 0, 5.9, 1.3); plant(g, -10, 0, 5.9, 1.3); person(g, .5, 0, 1.2, 2.5); person(g, -3.2, 0, 4.7, .6, M.white);
+  }
 }
 // 1층 천장 배관과 레일 조명은 2층 바닥 아래에 매단다
-for (let i = 0; i < 5; i++) { box(F[2], M.black, -9 + i * 3.6, Y[2] - SL - .5, 0, .06, .05, 13); for (let j = 0; j < 4; j++) cyl(F[2], M.warm, -9 + i * 3.6, Y[2] - SL - .72, -5 + j * 3.4, .14, .22, .14); }
-for (const x of [-6, 1.5]) put('cyl', F[2], M.steel, x, Y[2] - SL - .35, -6.5, .35, 13, .35, 0, Math.PI / 2);
+if (!kit?.lounge) for (let i = 0; i < 5; i++) { box(F[2], M.black, -9 + i * 3.6, Y[2] - SL - .5, 0, .06, .05, 13); for (let j = 0; j < 4; j++) cyl(F[2], M.warm, -9 + i * 3.6, Y[2] - SL - .72, -5 + j * 3.4, .14, .22, .14); }
+if (!kit?.lounge) for (const x of [-6, 1.5]) put('cyl', F[2], M.steel, x, Y[2] - SL - .35, -6.5, .35, 13, .35, 0, Math.PI / 2);
 
 // ---------------------------------------------------------------- 2~6층
 for (const k of ['2', '3', '4', '5', '6']) {

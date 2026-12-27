@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Parts, bus, sedan, truck } from "./cars";
-import { Piece, armchair, deskThings, officeChair, plyChair, screenMap, soft } from "./furniture";
+import { Piece, armchair, deskThings, officeChair, plyChair, screenMap, shellChair, soft, squareChair, tubChair } from "./furniture";
+import { dressLounge } from "./lounge";
 import { bush, leafMaterial, zelkova } from "./plants";
 import { Look, PIT, glassy, random, surface } from "./surface";
 
@@ -25,7 +26,7 @@ export const createKit = () => {
   let M: Any = null; const north = new THREE.Group();
   // 가구: 같은 모양끼리 모아 한 번에 그린다
   const fab = (c: string) => surface(std(c, { roughness: 0.95 }), { scale: 3.4, grain: 0.13, blot: 0.09, bump: 0.0012, rough: 0.04 }), stuff = by((k) => ({ mesh: () => std("#1b1c1f", { roughness: 0.9 }), seat: () => fab("#26272b"), dark: () => std("#17181a", { roughness: 0.5 }), metal: () => std("#a4a7ab", { roughness: 0.3, metalness: 0.85 }), ply: () => surface(std("#b88a57", { roughness: 0.42 }), { scale: 1.3, fiber: 0.2, grain: 0.05, blot: 0.08, bump: 0.0002, local: true }), wood: () => std("#4b3225", { roughness: 0.5 }), alu: () => std("#b7babd", { roughness: 0.35, metalness: 0.7 }), white: () => std("#e6e4de", { roughness: 0.4 }), note: () => std("#30384a", { roughness: 0.8 }) } as Record<string, () => THREE.Material>)[k]());
-  const shapes: Record<string, () => Piece> = { office: once(officeChair), ply: once(plyChair), arm: once(armchair), thing0: once(() => things()[0]), thing1: once(() => things()[1]), thing2: once(() => things()[2]) }, things = once(deskThings);
+  const shapes: Record<string, () => Piece> = { office: once(officeChair), ply: once(plyChair), arm: once(armchair), shell: once(shellChair), tub: once(tubChair), square: once(squareChair), thing0: once(() => things()[0]), thing1: once(() => things()[1]), thing2: once(() => things()[2]) }, things = once(deskThings);
   const placed: { k: string; g: THREE.Group; p: number[]; fabric?: THREE.Material }[] = [], place = (k: string, g: THREE.Group, x: number, y: number, z: number, ry: number, fabric?: THREE.Material) => { placed.push({ k, g, p: [x, y, z, ry], fabric }); };
   return {
     M: (m: Any) => { M = m; },
@@ -33,6 +34,8 @@ export const createKit = () => {
     car, vehicle,
     chair: (g: THREE.Group, x: number, y: number, z: number, ry: number, ply: boolean) => place(ply ? "ply" : "office", g, x, y, z, ry + (ply ? (r() - 0.5) * 0.24 : 0)),
     wing: (g: THREE.Group, x: number, y: number, z: number, ry: number, m: THREE.Material) => place("arm", g, x, y, z, ry, m),
+    /** 실제 라운지 */
+    lounge(g: THREE.Group, api: Any) { dressLounge(g, api, { tree: this.tree, plant: this.plant, seat: (k: string, g: THREE.Group, x: number, z: number, ry: number, m: THREE.Material) => place(k, g, x, 0, z, ry, m) }); },
     /** 책상마다 자판과 마우스, 드문드문 컵과 공책 */
     desk: (g: THREE.Group, x: number, y: number, z: number, ry: number) => { const s = Math.sin(ry), c = Math.cos(ry), q = (dx: number, dz: number) => [x + dx * c + dz * s, y, z - dx * s + dz * c] as [number, number, number]; place("thing0", g, ...q(-0.04, 0.12), ry); if (r() < 0.5) place("thing1", g, ...q(-0.48, 0.02 + r() * 0.1), ry + r() * 6); if (r() < 0.45) place("thing2", g, ...q(0.5, 0.12), ry + (r() - 0.5) * 0.6); },
     /** 소파와 방석처럼 천으로 된 상자는 모서리를 둥글린다. 긴 것은 이음매를 두어 나눈다 */

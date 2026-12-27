@@ -36,12 +36,34 @@ export const plyChair = (): Piece => {
   const legs: THREE.BufferGeometry[] = []; for (const s of [-1, 1]) for (const z of [-1, 1]) legs.push(rod([s * 0.15, 0.44, z * 0.13], [s * 0.21, 0, z * 0.21], 0.011)); for (const s of [-1, 1]) legs.push(rod([s * 0.15, 0.43, -0.13], [s * 0.14, 0.62, -0.225], 0.01)); legs.push(rod([-0.15, 0.435, 0.13], [0.15, 0.435, 0.13], 0.01), rod([-0.15, 0.435, -0.13], [0.15, 0.435, -0.13], 0.01));
   return { ply: merge([put(seat, 0, 0.45, 0), put(bend(soft(0.42, 0.25, 0.013, 0.006, 5), 0.6), 0, 0.74, -0.235, -0.2)]), dark: merge(legs) };
 };
-/** 안락의자 */
-export const armchair = (): Piece => {
-  const f = [put(cushion(0.58, 0.17, 0.6, 0.06, 0.02), 0, 0.38, 0.05), put(soft(0.72, 0.16, 0.7, 0.05, 4), 0, 0.25, 0), put(bend(cushion(0.7, 0.72, 0.15, 0.065, 0), 0.22, 0.012), 0, 0.68, -0.31, -0.2)];
-  for (const s of [-1, 1]) f.push(put(soft(0.12, 0.44, 0.66, 0.055, 4), s * 0.335, 0.4, 0.0, 0, 0, -s * 0.05), put(soft(0.07, 0.4, 0.22, 0.034, 4), s * 0.33, 0.8, -0.27, -0.2, s * 0.35));
-  const legs: THREE.BufferGeometry[] = []; for (const s of [-1, 1]) for (const z of [-1, 1]) legs.push(rod([s * 0.28, 0.18, z * 0.26], [s * 0.32, 0, z * 0.31], 0.018, 0.011).toNonIndexed()); for (const g of legs) g.setIndex([...Array(g.attributes.position.count).keys()]);
-  return { fabric: merge(f), wood: merge(legs) };
+/** 휜 판: at(u, v)가 가운데 면, t 두께. 가장자리는 둥글게 얇아진다 */
+const slab = (at: (u: number, v: number) => [number, number, number], t: number, nu: number, nv: number, lu: number, lv: number) => {
+  const ease = (k: number, n: number) => { const x = k / n; return x - Math.sin(2 * Math.PI * x) * 0.11; }, V = (u: number, v: number) => new THREE.Vector3(...at(u, v)), pos: number[] = [], uv: number[] = [], idx: number[] = [], e = 1e-3;
+  for (const s of [1, -1]) for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const u = ease(i, nu), v = ease(j, nv), c = V(u, v), n = V(Math.min(1, u + e), v).sub(V(Math.max(0, u - e), v)).cross(V(u, Math.min(1, v + e)).sub(V(u, Math.max(0, v - e)))).normalize(), d = Math.min(1, Math.min(u * lu, (1 - u) * lu, v * lv, (1 - v) * lv) / (t / 2)), h = (t / 2) * Math.sqrt(1 - (1 - d) ** 2);
+    c.addScaledVector(n, s * h); pos.push(c.x, c.y, c.z); uv.push(u, v);
+  }
+  const W = nv + 1, N = (nu + 1) * W; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * W + j, b = a + W; idx.push(a, b, a + 1, b, b + 1, a + 1); idx.push(N + a, N + a + 1, N + b, N + b, N + a + 1, N + b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const q = g.attributes.normal as THREE.BufferAttribute, w = new THREE.Vector3(); for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) if (!i || !j || i === nu || j === nv) { const a = i * W + j; w.fromBufferAttribute(q, a).add(new THREE.Vector3().fromBufferAttribute(q, N + a)).normalize(); q.setXYZ(a, w.x, w.y, w.z); q.setXYZ(N + a, w.x, w.y, w.z); } return g;
+};
+const mild = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+/** 등받이에서 팔걸이까지 이어지는 몸통. rx, rz 반지름, arc 감싸는 각도, y0 아래, back/arm 등과 팔걸이의 높이, lean 위로 갈수록 벌어지는 정도 */
+const bucket = (o: { rx: number; rz: number; arc: number; y0: number; back: number; arm: number; lean: number; t: number; from?: number }) => slab((u, v) => {
+  const a = (u - 0.5) * o.arc, k = 1 - Math.abs(2 * u - 1), top = o.arm + (o.back - o.arm) * mild((k - (o.from ?? 0.2)) / 0.5), y = o.y0 + (top - o.y0) * v, r = 1 + (o.lean * (y - o.y0)) / o.rx, c = Math.cos(a);
+  return [-Math.sin(a) * o.rx * r, y, -c * o.rz * r - (c > 0 ? c * o.lean * 0.5 * (y - o.y0) : 0)];
+}, o.t, 40, 14, o.arc * o.rx, o.back - o.y0);
+const stand = (x: number, z: number, y: number, out: number, r = 0.014) => { const l: THREE.BufferGeometry[] = []; for (const s of [-1, 1]) for (const k of [-1, 1]) l.push(rod([s * x, y, k * z], [s * (x + out), 0, k * (z + out)], r, r * 0.75)); return l; };
+/** 회의 탁자의 갈색 의자: 등받이가 낮은 팔걸이까지 감싼다 */
+export const shellChair = (): Piece => ({ fabric: merge([put(cushion(0.48, 0.08, 0.47, 0.034, 0.008), 0, 0.455, 0.03), bucket({ rx: 0.285, rz: 0.27, arc: 3.7, y0: 0.42, back: 0.83, arm: 0.6, lean: 0.12, t: 0.032, from: 0.3 })]), dark: merge([...stand(0.17, 0.16, 0.42, 0.06, 0.012), put(soft(0.38, 0.02, 0.36, 0.008, 2), 0, 0.41, 0.01)]) });
+/** 둥근 안락의자 */
+export const tubChair = (): Piece => ({ fabric: merge([put(cushion(0.58, 0.18, 0.6, 0.075, 0.014), 0, 0.35, 0.06), bucket({ rx: 0.35, rz: 0.33, arc: 4.1, y0: 0.2, back: 0.76, arm: 0.56, lean: 0.1, t: 0.085, from: 0.1 })]), wood: merge(stand(0.22, 0.2, 0.24, 0.06, 0.015)) });
+/** 등이 높은 안락의자 */
+export const armchair = (): Piece => ({ fabric: merge([put(cushion(0.54, 0.15, 0.58, 0.065, 0.014), 0, 0.37, 0.08), put(cushion(0.42, 0.34, 0.12, 0.055, 0), 0, 0.6, -0.2, -0.2), bucket({ rx: 0.34, rz: 0.31, arc: 3.6, y0: 0.24, back: 1.04, arm: 0.55, lean: 0.14, t: 0.06, from: 0.14 })]), wood: merge(stand(0.2, 0.2, 0.27, 0.07, 0.014)) });
+/** 네모난 안락의자와 검은 쇠다리 */
+export const squareChair = (): Piece => {
+  const f = [put(soft(0.7, 0.13, 0.7, 0.04, 4), 0, 0.29, 0), put(cushion(0.56, 0.14, 0.58, 0.05, 0.012), 0, 0.41, 0.05), put(soft(0.74, 0.44, 0.12, 0.045, 4), 0, 0.52, -0.33, -0.1), put(cushion(0.5, 0.34, 0.15, 0.065, 0), 0, 0.62, -0.2, -0.24)]; for (const s of [-1, 1]) f.push(put(soft(0.1, 0.36, 0.74, 0.04, 4), s * 0.36, 0.42, 0));
+  const l: THREE.BufferGeometry[] = []; for (const s of [-1, 1]) for (const k of [-1, 1]) l.push(put(soft(0.032, 0.34, 0.032, 0.006, 1), s * 0.38, 0.17, k * 0.3)); return { fabric: merge(f), dark: merge(l) };
 };
 /** 책상 위 물건: 자판과 마우스, 컵, 공책 */
 export const deskThings = (): Piece[] => {
