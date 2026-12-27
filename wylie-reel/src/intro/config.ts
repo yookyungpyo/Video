@@ -32,7 +32,7 @@ export const LINES: Line[] = [
   { year: "2025", text: "“단순 대행으로는 더 이상\n**살아남기 어렵습니다**”", from: 1262, to: 1358 },
   { year: "2025", text: "“AI를 끼워 넣으면\n된다고 생각했는데,", from: 1412, to: 1474, low: true },
   { year: "2025", text: "**그게 아니었습니다**”", from: 1478, to: 1546, low: true },
-  { year: "2026", text: "스무 살,\n**다시 바꾸기로** 했습니다.", from: 1564, to: 1654, low: true },
+  { year: "2026", text: "스무 살,\n**다시 바꾸기로** 했습니다.", from: 1564, to: 1646, low: true },
   { text: "“아직 닥치지 않은 미래에\n**너무 큰 걱정은** 하지 않았으면 좋겠어”", from: 1832, to: 2008 },
 ];
 export const LINE_BOX = { left: 112, top: 92, bottom: 84, size: 92, lineHeight: 1.3 };
@@ -42,7 +42,7 @@ export type Shot = "start" | "street" | "rise" | "dawn";
 export type Layer = { from: number; to: number; fade: number } & ({ shot: Shot } | { photo: string; zoom?: [number, number, number, number] });
 /** zoom: [처음 배율, 끝 배율, 당겨 보는 곳 x(0~1), y(0~1)]
  *  1140~1800 프레임(도착한 뒤의 와일리)은 실제 사진으로만 채운다. 사진을 바꿀 때는 같은 자리의 이름만 바꾸면 된다.
- *  자막의 연도와 찍은 때가 맞아야 한다: all-3, all-1, all-2는 2025년 7·8·9월, all-4, all-5, all-6은 2026년 2·3·4월, team-2는 2026년 8월 월간회의 */
+ *  자막의 연도와 찍은 때가 맞아야 한다: all-3, all-1, all-2는 2025년 7·8·9월, all-6은 2026년 4월, team-2는 2026년 8월 월간회의 */
 export const LAYERS: Layer[] = [
   { shot: "start", from: 0, to: 476, fade: 0 }, // 어두운 계단 → 넓은 거리
   { shot: "street", from: 460, to: 1160, fade: 15 }, // 맑은 학동로 → 비 → 불 켜진 와일리
@@ -53,12 +53,11 @@ export const LAYERS: Layer[] = [
   { photo: "all-2", from: 1317, to: 1388, fade: 16, zoom: [1.0318, 1.0432, 0.5, 0.5] },
   { photo: "m2507", from: 1368, to: 1414, fade: 14, zoom: [1, 1.03, 0, 0.3] }, // 2025년 7월 "캐치업 방안 공유"
   { photo: "m2509", from: 1393, to: 1564, fade: 14, zoom: [1, 1.07, 0.5, 0.35] }, // 2025년 9월 "우리가 해본 AI, 어디까지 왔을까?"
-  { photo: "y20", from: 1542, to: 1614, fade: 16, zoom: [1, 1.05, 0.5, 0.45] }, // 창립 20주년. 4층 사진이 오면 여기부터 1700까지 바꾼다
+  { photo: "y20", from: 1542, to: 1614, fade: 16, zoom: [1, 1.05, 0.5, 0.45] }, // 창립 20주년
   { photo: "m2601", from: 1593, to: 1664, fade: 14, zoom: [1, 1.03, 1, 0.3] }, // 2026년 1월 "Turnaround"
-  { photo: "past-2", from: 1643, to: 1716, fade: 14, zoom: [1, 1.04, 0.3, 0.6] }, // 2026년 사업계획 발표
-  { photo: "all-4", from: 1692, to: 1744, fade: 16, zoom: [1.02, 1.028, 0.5, 0.5] },
-  { photo: "all-5", from: 1717, to: 1766, fade: 16, zoom: [1.0246, 1.0326, 0.5, 0.5] },
-  { photo: "all-6", from: 1742, to: 1790, fade: 16, zoom: [1.0288, 1.036, 0.5, 0.5] },
+  { photo: "floor4", from: 1642, to: 1712, fade: 16, zoom: [1, 1.05, 0.45, 0.6] }, // 4층 일하는 공간
+  { photo: "past-2", from: 1692, to: 1750, fade: 16, zoom: [1, 1.03, 0.3, 0.6] }, // 2026년 사업계획 발표
+  { photo: "all-6", from: 1730, to: 1790, fade: 16, zoom: [1.02, 1.03, 0.5, 0.5] },
   { photo: "team-2", from: 1768, to: 1826, fade: 16, zoom: [1, 1.03, 0.55, 0.5] }, // 2026년 8월 월간회의에서 테이블 쪽만 잘라 냈다
   { shot: "rise", from: 1790, to: 2036, fade: 30 }, // 비가 개는 하늘로 날아오른다
   { shot: "dawn", from: 2010, to: 2250, fade: 26 }, // 와일리 위의 맑은 하늘. 제목과 마지막 문구
