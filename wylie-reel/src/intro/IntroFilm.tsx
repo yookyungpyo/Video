@@ -8,14 +8,14 @@ import { Flight, Quality } from "./Flight";
 const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
-/** **강조**한 말에 로고 색 형광펜을 긋는다. 글자색은 형광펜이 지나간 데까지만 바뀐다. mark: 그어진 정도(0~1) */
-const Marked: React.FC<{ text: string; mark: number; color: string }> = ({ text, mark, color }) => (
+/** **강조**한 말에 로고 색 형광펜을 긋는다. 글자색은 형광펜이 지나간 데까지만 바뀐다. mark: 그어진 정도(0~1), deep: 영문 g의 꼬리까지 덮는다 */
+const Marked: React.FC<{ text: string; mark: number; color: string; deep?: boolean }> = ({ text, mark, color, deep }) => (
   <>
     {text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p, j) => p.startsWith("**") ? (
       <span key={j} style={{ position: "relative", display: "inline-block", padding: "0 0.09em", marginLeft: "-0.04em", color }}>
         <span style={{ display: "inline-block", clipPath: `inset(-1em -1em -1em ${mark > 0 ? `calc(${mark * 100}% - 0.05em)` : "-1em"})`, opacity: mark < 1 ? 1 : 0 }}>{p.slice(2, -2)}</span>
-        <span style={{ position: "absolute", inset: 0, padding: "inherit", color: BRAND.on, textShadow: "none", clipPath: `inset(0 ${(1 - mark) * 100}% 0 0)` }}>
-          <span style={{ position: "absolute", inset: "0.12em 0 0.08em", background: BRAND.logo, borderRadius: "0.1em" }} />
+        <span style={{ position: "absolute", inset: 0, padding: "inherit", color: BRAND.on, textShadow: "none", clipPath: `inset(0 ${(1 - mark) * 100}% ${deep ? "-0.1em" : 0} 0)` }}>
+          <span style={{ position: "absolute", inset: deep ? "0.12em 0 -0.05em" : "0.12em 0 0.08em", background: BRAND.logo, borderRadius: "0.1em" }} />
           <span style={{ position: "relative" }}>{p.slice(2, -2)}</span>
         </span>
       </span>
@@ -61,8 +61,8 @@ const Ending: React.FC = () => {
   const f = useCurrentFrame();
   if (!ENDING.enabled || f < ENDING.at[0]) return null;
   return (
-    <div style={{ position: "absolute", left: ENDING.left, top: ENDING.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", fontSize: ENDING.size, lineHeight: 1.28, letterSpacing: "-0.03em", textShadow: SKY_GLOW }}>
-      {ENDING.lines.map((l, i) => <div key={i} style={rise(f, ENDING.at[i], 20)}><Marked text={l} color="#fff" mark={interpolate(f, [ENDING.at[i] + 7, ENDING.at[i] + 22], [0, 1], { ...clamp, easing: ease })} /></div>)}
+    <div style={{ position: "absolute", left: ENDING.left, top: ENDING.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", fontSize: ENDING.size, lineHeight: 1.37, letterSpacing: "-0.03em", textShadow: SKY_GLOW }}>
+      {ENDING.lines.map((l, i) => <div key={i} style={rise(f, ENDING.at[i], 20)}><Marked deep text={l} color="#fff" mark={interpolate(f, [ENDING.at[i] + 7, ENDING.at[i] + 22], [0, 1], { ...clamp, easing: ease })} /></div>)}
     </div>
   );
 };
