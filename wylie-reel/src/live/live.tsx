@@ -13,7 +13,7 @@ const PHONE = matchMedia("(pointer: coarse)").matches;
 /** 재생 화질 단계. 기기가 버거우면 내려가고 여유가 있으면 올라간다 */
 const STEPS: Quality[] = [{ w: 640, h: 360, samples: 1 }, { w: 960, h: 540, samples: 1 }, { w: 1280, h: 720, samples: 1 }, { w: 1280, h: 720, samples: 2 }, { w: 1920, h: 1080, samples: 2 }, { w: 1920, h: 1080, samples: 4 }];
 const STILL: Quality = PHONE ? { w: 1280, h: 720, samples: 6 } : { w: 1920, h: 1080, samples: 8 };
-const CHAPTERS: [string, number][] = [["지하철 출구", 0], ["학동로 거리", 165], ["1층 라운지", 400], ["노을 진 외벽", 560], ["4층 책상", 700], ["아침", 822], ["2027 컨버전스", 925]];
+const CHAPTERS: [string, number][] = [["지하철 출구", 0], ["학동로 거리", 165], ["1층 라운지", 400], ["노을 진 외벽", 560], ["4층 책상", 700], ["아침", 822], ["2027 컨버전스", 925], ["마지막 문구", 1044]];
 const COVER = 58;
 const mmss = (f: number) => `0:${String(Math.floor(f / INTRO.fps)).padStart(2, "0")}`;
 

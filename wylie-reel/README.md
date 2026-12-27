@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1. 와일리 빌딩, 뚜껑을 열어봤습니다 | 25초 | `npm run render` | `src/config.ts` |
 | 2. 2번 출구에서 걸어서 2분 | 20초 | `npm run render:route` | `src/route/config.ts` |
-| 인트로. 생각 하나를 접어 날렸습니다 (가로 16:9) | 36초 | `npm run render:intro` 다음 `npm run finish:intro` | `src/intro/config.ts` |
+| 인트로. 생각 하나를 접어 날렸습니다 (가로 16:9) | 38.5초 | `npm run render:intro` 다음 `npm run finish:intro` | `src/intro/config.ts` |
 
 세 편은 색, 글꼴, 자막 모양(`src/shared.tsx`)과 3D 무대(`src/stage.ts`), 소리 재료(`scripts/synth.py`)를 함께 씁니다.
 
@@ -84,7 +84,7 @@ npm run render     # output/wylie-reel.mp4 로 저장
 # 인트로. 생각 하나를 접어 날렸습니다
 
 2027년 사업계획발표를 여는 영상입니다. 2번 출구에서 날아오른 종이비행기가 1층 소통공간 라운지를 돌고 4층 일하는 공간에 내려앉은 뒤, 아침 하늘로 다시 날아갑니다.
-1920×1080, 30fps, 1080프레임. 내레이션 없이 음악과 효과음만 있습니다.
+1920×1080, 30fps, 1155프레임. 내레이션 없이 음악과 효과음만 있습니다.
 
 | 시간 | 화면 | 자막 |
 |---|---|---|
@@ -94,7 +94,8 @@ npm run render     # output/wylie-reel.mp4 로 저장
 | 18–21초 | 유리문으로 나와 노을 진 건물을 끼고 4층으로 오른다 | |
 | 21–27초 | 저녁 사무실을 돌아 책상에 내려앉는다 | 4층에서, 일이 됩니다. |
 | 27–31초 | 아침 해가 들고, 창밖으로 다시 날아오른다 | 그리고 다시, 날립니다. |
-| 31–36초 | 아침 하늘로 날아오르고 제목이 뜬다 | 2027 컨버전스 |
+| 31–35초 | 아침 하늘로 날아오르고 제목이 뜬다 | 와일리 컨버전스본부 사업계획발표, 2027 컨버전스 |
+| 35–38.5초 | 마지막 문구에 멈추고 발표로 넘어간다 | Redesign! Go Great |
 
 ```powershell
 npm run render:intro   # 그림만 저장 (그래픽카드가 없으면 render:intro:cpu)
@@ -108,6 +109,7 @@ npm run finish:intro   # 소리를 만들어 입힌다 (Python, numpy, ffmpeg �
 | 바꾸고 싶은 것 | `src/intro/config.ts`의 위치 |
 |---|---|
 | 마지막 제목 (글자 없이 끝내려면 `enabled: false`) | `TITLE` |
+| 마지막 문구 | `ENDING` |
 | 자막 문구, 시간, 위치와 크기 | `LINES`, `LINE_BOX` |
 | 비행 경로와 속도 | `PATH_START`, `PATH_FLIGHT`, `PATH_THROW`, `PATH_DAWN` |
 | 카메라 | `CAM_START`, `CAM_FLIGHT`, `CAM_DESK`, `CAM_DAWN` |

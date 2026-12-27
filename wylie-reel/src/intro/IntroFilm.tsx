@@ -2,11 +2,25 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
-import { INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
+import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
-const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
+const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
+
+/** **강조**한 말에 노란 형광펜을 긋는다. mark: 그어진 정도(0~1) */
+const Marked: React.FC<{ text: string; mark: number; color: string }> = ({ text, mark, color }) => (
+  <>
+    {text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p, j) => p.startsWith("**") ? (
+      <span key={j} style={{ position: "relative", display: "inline-block", padding: "0 0.09em", marginLeft: "-0.04em", color: mark > 0.5 ? COLORS.markText : color, textShadow: "none" }}>
+        <span style={{ position: "absolute", inset: "0.12em 0 0.08em", background: COLORS.mark, borderRadius: "0.1em", transform: `scaleX(${mark})`, transformOrigin: "left" }} />
+        <span style={{ position: "relative" }}>{p.slice(2, -2)}</span>
+      </span>
+    ) : <span key={j}>{p}</span>)}
+  </>
+);
+const rise = (f: number, from: number, d: number) => { const k = interpolate(f, [from, from + d], [0, 1], { ...clamp, easing: ease }); return { opacity: k, transform: `translateY(${(1 - k) * 46}px)` }; };
+const SKY_GLOW = "0 3px 40px rgba(24,46,92,.5), 0 1px 8px rgba(24,46,92,.28)"; // 하늘 앞의 흰 글자
 
 const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
   const f = useCurrentFrame();
@@ -18,12 +32,7 @@ const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
       textShadow: l.dark ? "none" : GLOW, opacity: k * out, transform: `translateY(${(1 - k) * 18}px)` }}>
       {l.text.split("\n").map((ln, i) => (
         <div key={i}>
-          {ln.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p, j) => p.startsWith("**") ? (
-            <span key={j} style={{ position: "relative", display: "inline-block", padding: "0 0.09em", marginLeft: "-0.04em", color: mark > 0.5 ? COLORS.markText : color, textShadow: "none" }}>
-              <span style={{ position: "absolute", inset: "0.12em 0 0.08em", background: COLORS.mark, borderRadius: "0.1em", transform: `scaleX(${mark})`, transformOrigin: "left" }} />
-              <span style={{ position: "relative" }}>{p.slice(2, -2)}</span>
-            </span>
-          ) : <span key={j}>{p}</span>)}
+          <Marked text={ln} mark={mark} color={color} />
         </div>
       ))}
     </div>
@@ -32,14 +41,24 @@ const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
 
 const Title: React.FC = () => {
   const f = useCurrentFrame();
-  if (!TITLE.enabled || f < TITLE.from) return null;
-  const rise = (from: number, d: number) => { const k = interpolate(f, [from, from + d], [0, 1], { ...clamp, easing: ease }); return { opacity: k, transform: `translateY(${(1 - k) * 46}px)` }; };
+  if (!TITLE.enabled || f < TITLE.from || f >= TITLE.to) return null;
   return (
-    <div style={{ position: "absolute", left: TITLE.left, top: TITLE.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", textShadow: "0 3px 40px rgba(24,46,92,.5), 0 1px 8px rgba(24,46,92,.28)" }}>
+    <div style={{ position: "absolute", left: TITLE.left, top: TITLE.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", textShadow: SKY_GLOW, opacity: interpolate(f, [TITLE.to - 12, TITLE.to], [1, 0], clamp) }}>
+      {TITLE.sub && <div style={{ fontSize: TITLE.subSize, fontWeight: 700, lineHeight: 1.3, letterSpacing: "-0.02em", margin: "0 0 8px 8px", ...rise(f, TITLE.from + 14, 22) }}>{TITLE.sub}</div>}
       <div style={{ display: "flex", fontSize: TITLE.yearSize, lineHeight: 1, letterSpacing: "-0.03em" }}>
-        {TITLE.year.split("").map((c, i) => <span key={i} style={rise(TITLE.from + i * 3, 24)}>{c}</span>)}
+        {TITLE.year.split("").map((c, i) => <span key={i} style={rise(f, TITLE.from + i * 3, 24)}>{c}</span>)}
       </div>
-      <div style={{ fontSize: TITLE.nameSize, lineHeight: 1.2, letterSpacing: "-0.03em", marginTop: 4, marginLeft: 8, ...rise(TITLE.from + 20, 22) }}>{TITLE.name}</div>
+      <div style={{ fontSize: TITLE.nameSize, lineHeight: 1.2, letterSpacing: "-0.03em", marginTop: 4, marginLeft: 8, ...rise(f, TITLE.from + 10, 22) }}>{TITLE.name}</div>
+    </div>
+  );
+};
+
+const Ending: React.FC = () => {
+  const f = useCurrentFrame();
+  if (!ENDING.enabled || f < ENDING.at[0]) return null;
+  return (
+    <div style={{ position: "absolute", left: ENDING.left, top: ENDING.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", fontSize: ENDING.size, lineHeight: 1.28, letterSpacing: "-0.03em", textShadow: SKY_GLOW }}>
+      {ENDING.lines.map((l, i) => <div key={i} style={rise(f, ENDING.at[i], 20)}><Marked text={l} color="#fff" mark={interpolate(f, [ENDING.at[i] + 7, ENDING.at[i] + 22], [0, 1], { ...clamp, easing: ease })} /></div>)}
     </div>
   );
 };
@@ -60,6 +79,7 @@ export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
         <Shade />
         {ready && LINES.map((l, i) => <Subtitle key={i} l={l} />)}
         {ready && <Title />}
+        {ready && <Ending />}
       </div>
       <AbsoluteFill style={{ background: "#e9eff6", opacity: interpolate(f, [0, 14], [1, 0], clamp) }} />
       {MUSIC.enabled && <Audio src={staticFile(MUSIC.file)} volume={MUSIC.volume} />}

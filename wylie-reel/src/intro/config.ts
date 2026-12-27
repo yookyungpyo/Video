@@ -1,18 +1,20 @@
 // ─────────────────────────────────────────────────────────────
-// "생각 하나를 접어 날렸습니다" 2027 사업계획발표 인트로 (가로 16:9, 36초, 내레이션 없음)
+// "생각 하나를 접어 날렸습니다" 2027 사업계획발표 인트로 (가로 16:9, 38.5초, 내레이션 없음)
 // 제목, 자막, 비행 경로, 카메라, 빛, 소리는 모두 이 파일에서 수정합니다. 시간 단위: 프레임 (30fps)
 // 음악은 한 박이 25프레임(72BPM)입니다. 장면이 바뀌는 프레임을 25의 배수에 맞춰 두었습니다.
 // 좌표(m): x는 역 쪽이 -, 와일리 정면 가운데가 0. y는 높이(1층 바닥 0, 4층 바닥 11.7). z는 도로 쪽이 +
 // ─────────────────────────────────────────────────────────────
 import type { Hour } from "../real/sky";
 
-export const INTRO = { id: "WylieIntro", width: 1920, height: 1080, fps: 30, durationInFrames: 1080 };
+export const INTRO = { id: "WylieIntro", width: 1920, height: 1080, fps: 30, durationInFrames: 1155 };
 
 /** 화면. samples: 한 장을 겹쳐 그리는 횟수(많을수록 매끈하고 느리다), haze: 먼 곳이 뿌연 정도 */
 export const LOOK = { samples: 8, haze: 0.0008 };
 
-/** 마지막 제목. 바꾸려면 여기만 고칩니다. enabled: false 면 글자 없는 화면으로 끝납니다 */
-export const TITLE = { enabled: true, year: "2027", name: "컨버전스", from: 962, left: 968, top: 138, yearSize: 290, nameSize: 186 };
+/** 제목. sub: 위에 작게 넣는 발표 이름(빈 글자면 없음), from~to 보이는 동안. enabled: false 면 뜨지 않습니다 */
+export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "와일리 컨버전스본부 사업계획발표", from: 962, to: 1044, left: 968, top: 144, yearSize: 248, nameSize: 159, subSize: 54 };
+/** 마지막 문구. 이 화면에 멈춘 채 발표로 넘어갑니다. at: 줄마다 뜨는 프레임, **강조** = 노란 형광펜 */
+export const ENDING = { enabled: true, lines: ["Redesign!", "**Go Great**"], at: [1050, 1075], left: 968, top: 170, size: 178 };
 
 /** 자막: **강조** = 노란 형광펜, \n = 줄바꿈. 앞사람 머리에 가리지 않게 화면 위쪽에 둡니다 */
 export type Line = { text: string; from: number; to: number; dark?: boolean };
@@ -37,10 +39,10 @@ export const PATH_FLIGHT: Way[] = [
   [-3.9, 13.95, 5], [-4.5, 14.0, 2.4], [-4.7, 13.85, -0.2], [-4.3, 13.6, -2.2], [-3.4, 13.25, -3.05], [-2.6, 12.85, -2.8], [-2.45, 12.55, -2.1], [-2.45, 12.5, -1.55, 750], // 한 바퀴 돌아 책상에 내려앉는다
 ];
 export const PATH_THROW: Way[] = [[-2.45, 12.5, -1.55, 862], [-2.47, 12.62, -0.95], [-2.6, 13.15, 0.9], [-3.0, 13.7, 4.4], [-3.1, 13.45, 8.2, 922], [-3.0, 13.6, 12, 940]];
-export const PATH_DAWN: Way[] = [[-3.1, 13.4, 7.6, 922], [-1.6, 14.0, 11.5], [2.8, 17.6, 16.5], [7.2, 23.8, 18.5], [10.2, 30, 18], [16.4, 34.6, 16.5], [25, 36.8, 14], [36, 37.8, 12, 1080]]; // 제목을 가리지 않게 위로 돌아 넘어간다
+export const PATH_DAWN: Way[] = [[-3.1, 13.4, 7.6, 922], [-1.6, 14.0, 11.5], [2.8, 17.6, 16.5], [7.2, 23.8, 18.5], [10.2, 30, 18], [16.4, 34.6, 16.5], [25, 36.8, 14], [36, 37.9, 12], [45.5, 39.4, 10, 1155]]; // 제목을 가리지 않게 위로 돌아 넘어간다
 
 /** 비행기 크기: [프레임, 배율] */
-export const SIZE: [number, number][] = [[50, 0.5], [90, 0.85], [150, 0.95], [290, 0.9], [350, 0.6], [525, 0.55], [585, 0.85], [640, 0.5], [735, 0.25], [862, 0.25], [915, 0.4], [925, 1.5], [975, 1.9], [1080, 1.9]];
+export const SIZE: [number, number][] = [[50, 0.5], [90, 0.85], [150, 0.95], [290, 0.9], [350, 0.6], [525, 0.55], [585, 0.85], [640, 0.5], [735, 0.25], [862, 0.25], [915, 0.4], [925, 1.5], [975, 1.9]];
 
 /** 책상에 앉은 비행기: 내려앉아 한쪽 날개로 기우는 프레임, 바람을 받아 다시 일어서는 구간. tilt 기운 각도 */
 export const REST = { land: 748, wake: [838, 864] as [number, number], tilt: -0.55 };
@@ -63,7 +65,7 @@ export const CAM_DESK: Still[] = [
 ];
 export const CAM_DAWN: Still[] = [
   { f: 922, pos: [-3, 19.4, 86], look: [18, 18.0, 0], track: 0, fov: 32 },
-  { f: 1080, pos: [-7.5, 20.2, 77], look: [19.4, 18.9, 0], track: 0, fov: 32 },
+  { f: 1155, pos: [-7.5, 20.2, 77], look: [19.4, 18.9, 0], track: 0, fov: 32 },
 ];
 /** 뒤따르는 카메라. lag 비행기보다 뒤처진 거리(m), off 경로에서 비킨 거리, look 비행기에서 비켜 보는 거리 */
 export type Chase = { f: number; lag: number; off: [number, number, number]; look: [number, number, number]; fov: number };
@@ -97,7 +99,7 @@ const MORNING: Hour = { sun: [0.62, 0.42, 0.66], beam: "#ffdcb0", power: 6.6, ze
 export const HOURS: [number, Hour][] = [[395, DAY], [525, GOLD], [590, SUNSET], [660, DUSK], [776, DUSK], [777, { ...DUSK, sun: [0.45, 0.03, 0.87] }], [846, SUNRISE], [924, SUNRISE], [925, MORNING]];
 /** 실내등 [프레임, 세기]. lounge 1층, office 4층, others 나머지 층, desk 책상 등 */
 export const LIGHTS: Record<"lounge" | "office" | "others" | "desk", [number, number][]> = {
-  lounge: [[400, 1], [450, 0.75]], office: [[640, 1], [676, 0.72], [780, 0.72], [845, 0.6]], others: [[0, 1], [1080, 1]], desk: [[640, 1], [776, 1], [836, 0.15]],
+  lounge: [[400, 1], [450, 0.75]], office: [[640, 1], [676, 0.72], [780, 0.72], [845, 0.6]], others: [[0, 1]], desk: [[640, 1], [776, 1], [836, 0.15]],
 };
 
 export const SFX = { enabled: true, volume: 1, file: "audio/intro_sfx.mp3" };
