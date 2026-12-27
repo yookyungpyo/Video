@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideo
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
 import { INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
-import { Flight } from "./Flight";
+import { Flight, Quality } from "./Flight";
 
 const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
@@ -51,11 +51,11 @@ const Shade: React.FC = () => {
   return k > 0 ? <div style={{ position: "absolute", inset: "0 0 auto", height: 420, opacity: k, background: "linear-gradient(180deg, rgba(16,18,24,.46), rgba(16,18,24,.3) 45%, rgba(16,18,24,0))" }} /> : null;
 };
 
-export const IntroFilm: React.FC = () => {
+export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
   const f = useCurrentFrame(), { width } = useVideoConfig(), ready = useKoreanFont(SAMPLE);
   return (
     <AbsoluteFill style={{ backgroundColor: "#e9eff6", fontFamily: `"${TYPE.fontFamily}"` }}>
-      {ready && <Flight />}
+      {ready && <Flight live={live} />}
       <div style={{ position: "absolute", width: INTRO.width, height: INTRO.height, transform: `scale(${width / INTRO.width})`, transformOrigin: "0 0" }}>
         <Shade />
         {ready && LINES.map((l, i) => <Subtitle key={i} l={l} />)}

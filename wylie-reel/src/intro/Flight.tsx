@@ -66,7 +66,9 @@ const paper = () => {
 };
 const DASHES = 260;
 
-type Set = Stage & { kit: Kit; look: ReturnType<typeof createLook>; sky: ReturnType<typeof makeSky>; plane: THREE.Group; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; lamps: { l: THREE.PointLight; of: "lounge" | "office" | "desk"; p: number }[] };
+/** 브라우저에서 바로 재생할 때의 화질. 영상으로 뽑을 때는 쓰지 않는다 */
+export type Quality = { w: number; h: number; samples: number };
+type Set = Stage & { samples: number; kit: Kit; look: ReturnType<typeof createLook>; sky: ReturnType<typeof makeSky>; plane: THREE.Group; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; lamps: { l: THREE.PointLight; of: "lounge" | "office" | "desk"; p: number }[] };
 const build = (width: number, height: number): Set => {
   const kit = createKit(), s = createStage(document.createElement("canvas"), width, height, 45, { route: true, open: true, font: `"${TYPE.fontFamily}"`, kit }), w = s.w, sky = makeSky(s.gl);
   colors(w.M); w.scene.add(sky.dome); s.cam.near = 0.12;
@@ -78,7 +80,7 @@ const build = (width: number, height: number): Set => {
   const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.88, toneMapped: false }), DASHES);
   dash.frustumCulled = false; w.scene.add(dash);
   w.route.walker.visible = w.route.trail.visible = w.route.wide.visible = false;
-  return { ...s, kit, sky, look: createLook(s.gl, width, height), plane, dash, lamps, sun: w.sun, hemi: w.hemi };
+  return { ...s, samples: LOOK.samples, kit, sky, look: createLook(s.gl, width, height), plane, dash, lamps, sun: w.sun, hemi: w.hemi };
 };
 
 /** f 프레임에 비행기가 어디에서 어디를 보고 있는지 */
@@ -137,18 +139,33 @@ const draw = (st: Set, frame: number, shot: "start" | "flight" | "dawn") => {
     pos = F.at(s - chase.lag(frame)).add(V(o[0], o[1], o[2])).lerp(pos, k); look = F.at(s).add(V(l[0], l[1], l[2])).lerp(look, k); fov = chase.fov(frame) * (1 - k) + fov * k;
   }
   cam.position.copy(pos); cam.lookAt(look); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); st.sky.dome.position.copy(pos);
-  gl.shadowMap.needsUpdate = true; st.look(w.scene, cam, LOOK.samples, now.exposure, LOOK.haze, now.haze, frame);
+  gl.shadowMap.needsUpdate = true; st.look(w.scene, cam, st.samples, now.exposure, LOOK.haze, now.haze, frame);
 };
 
-export const Flight: React.FC = () => {
+let ready: Set | null = null;
+const looks: Record<string, Set["look"]> = {};
+const tune = (st: Set, { w, h, samples }: Quality) => {
+  const k = `${w}x${h}`; st.samples = samples;
+  if (st.look !== looks[k]) { st.gl.setSize(w, h, false); st.look = looks[k] ??= createLook(st.gl, w, h, true); }
+};
+/** 미리보기 페이지: 재생하다가 멈칫하지 않도록 거리를 미리 짓고, 장면마다 한 번씩 그려 둔다. say: 진행 정도(0~1) */
+export const prepare = async (q: Quality, shadow: number, say: (p: number) => void) => {
+  const rest = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))), shots: [number, "start" | "flight" | "dawn"][] = [[30, "start"], [160, "flight"], [420, "flight"], [590, "flight"], [640, "flight"], [800, "flight"], [1000, "dawn"]];
+  await rest(); const st = build(q.w, q.h); st.gl.debug.checkShaderErrors = false; st.sun.shadow.mapSize.set(shadow, shadow); tune(st, q); say(0.3);
+  for (const [i, [f, shot]] of shots.entries()) { await rest(); draw(st, f, shot); st.gl.getContext().finish(); say(0.3 + (0.7 * (i + 1)) / shots.length); }
+  ready = st; return st.gl;
+};
+
+export const Flight: React.FC<{ live?: Quality }> = ({ live }) => {
   const f = useCurrentFrame(), { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null), stage = useRef<Set | null>(null);
   useLayoutEffect(() => {
-    const st = (stage.current ??= build(width, height)), out = ref.current!.getContext("2d")!;
+    const st = (stage.current ??= ready ?? build(width, height)), out = ref.current!.getContext("2d")!;
+    if (live) tune(st, live);
     const shoot = (shot: "start" | "flight" | "dawn", a = 1) => { draw(st, f, shot); out.globalAlpha = a; out.drawImage(st.gl.domElement, 0, 0); out.globalAlpha = 1; };
     if (f >= CUT.dawn) return shoot("dawn");
     if (f < CUT.flight + CUT.dissolve) shoot("start");
     if (f >= CUT.flight) shoot("flight", smooth((f - CUT.flight + 1) / (CUT.dissolve + 1)));
-  }, [f, width, height]);
-  return <canvas ref={ref} width={width} height={height} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />;
+  }, [f, width, height, live]);
+  return <canvas ref={ref} width={live?.w ?? width} height={live?.h ?? height} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />;
 };

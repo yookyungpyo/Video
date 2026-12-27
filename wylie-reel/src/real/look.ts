@@ -21,9 +21,9 @@ void main(){vec3 c=texture2D(t,u).rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=m
   vec2 q=u-.5;c*=1.-dot(q,q)*.26;c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
   float n=fract(sin(dot(gl_FragCoord.xy+uSeed,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4(c+n*.014,1.);}`;
 
-export const createLook = (gl: THREE.WebGLRenderer, w: number, h: number) => {
+export const createLook = (gl: THREE.WebGLRenderer, w: number, h: number, half = false) => { // half: 휴대폰 GPU도 겹쳐 그릴 수 있는 형식
   const pic = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); pic.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-  const sum = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+  const sum = new THREE.WebGLRenderTarget(w, h, { type: half ? THREE.HalfFloatType : THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
   const U = { tC: { value: pic.texture }, tD: { value: pic.depthTexture }, uInv: { value: new THREE.Matrix4() }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) }, uClip: { value: new THREE.Vector2() }, uP: { value: 1 }, uTurn: { value: 0 }, uExp: { value: 1 }, uHaze: { value: 0.0018 }, uFog: { value: new THREE.Vector3() }, uW: { value: 1 } }, O = { t: { value: sum.texture }, uSeed: { value: 0 } };
   const air = quad(AIR, U), out = quad(OUT, O), m = (air.children[0] as THREE.Mesh).material as THREE.ShaderMaterial; m.transparent = true; m.blending = THREE.CustomBlending; m.blendSrc = m.blendDst = THREE.OneFactor; m.blendEquation = THREE.AddEquation;
   /** 화면을 samples번 어긋나게 그려 gl 캔버스에 완성한다 */
