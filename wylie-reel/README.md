@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1. 와일리 빌딩, 뚜껑을 열어봤습니다 | 25초 | `npm run render` | `src/config.ts` |
 | 2. 2번 출구에서 걸어서 2분 | 20초 | `npm run render:route` | `src/route/config.ts` |
-| 인트로. 여기까지, 20년 (가로 16:9, 제작 중) | 92.5초 | `npm run render:intro` 다음 `npm run finish:intro` | `src/intro/config.ts` |
+| 인트로. 여기까지, 20년 (가로 16:9) | 92.5초 | `npm run render:intro` 다음 `npm run finish:intro` | `src/intro/config.ts` |
 
 세 편은 색, 글꼴, 자막 모양(`src/shared.tsx`)과 3D 무대(`src/stage.ts`), 소리 재료(`scripts/synth.py`)를 함께 씁니다.
 
@@ -86,7 +86,7 @@ npm run render     # output/wylie-reel.mp4 로 저장
 와일리 컨버전스본부의 2027년 사업계획발표를 여는 영상입니다. 강남구청역에서 와일리까지 오는 길이 와일리의 20년이고, 날씨가 그 시절의 어려움을 보여 줍니다. 비행기는 노란색 한 대뿐입니다.
 1920×1080, 30fps, 2775프레임. 내레이션 없이 음악과 효과음만 있습니다.
 
-**제작 중입니다.** 92.5초 전체 장면과 소리를 맞췄고, 아직 최종 화질로 뽑지 않았습니다. `output/`에 남은 인트로 파일은 예전 60초 영상입니다.
+**완성했습니다.** `output/wylie-intro-2027.mp4`(소리 포함)와 발표 첫 장에 쓸 마지막 화면 `output/wylie-intro-2027-last.png`입니다. 직원 얼굴이 나와서 `output/`은 저장소에 올리지 않습니다.
 
 | 시간 | 화면 | 자막 | 기록 (www.wylie.co.kr) |
 |---|---|---|---|
