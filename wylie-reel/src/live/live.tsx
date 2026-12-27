@@ -20,7 +20,7 @@ const mmss = (f: number) => `0:${String(Math.floor(f / INTRO.fps)).padStart(2, "
 const App: React.FC = () => {
   const player = useRef<PlayerRef>(null), [load, setLoad] = useState(0), [error, setError] = useState(""), [begun, setBegun] = useState(false);
   const [playing, setPlaying] = useState(false), [frame, setFrame] = useState(COVER), [step, setStep] = useState(PHONE ? 1 : 2), [sharp, setSharp] = useState(false), [rate, setRate] = useState(0), slow = step === 0 && rate < 12;
-  const top = useRef(STEPS.length - 1), count = useRef(0), live = sharp && !playing ? STILL : STEPS[step];
+  const need = useRef(2), count = useRef(0), live = sharp && !playing ? STILL : STEPS[step];
 
   useEffect(() => { (async () => {
     if (!document.createElement("canvas").getContext("webgl2")) throw Error("이 브라우저에서는 3D 화면을 열 수 없습니다. 크롬, 엣지, 사파리의 최신 버전에서 열어 주세요.");
@@ -38,10 +38,11 @@ const App: React.FC = () => {
     return () => { p.removeEventListener("play", play); p.removeEventListener("pause", stop); p.removeEventListener("ended", stop); p.removeEventListener("frameupdate", move); };
   }, [on]);
   useEffect(() => { // 1초마다 실제로 그려진 장수를 세어 화질을 맞춘다
-    if (!playing) return; setSharp(false); count.current = 0; let good = 0, before = performance.now();
+    if (!playing) return; setSharp(false); count.current = 0; let good = 0, bad = 0, first = true, before = performance.now();
     const id = setInterval(() => {
-      const now = performance.now(), fps = (count.current * 1000) / (now - before); count.current = 0; before = now; if (document.hidden) return; setRate(Math.min(INTRO.fps, Math.round(fps)));
-      if (fps < 21) { good = 0; setStep((s) => { top.current = Math.max(0, s - 1); return top.current; }); } else if (fps > 28 && ++good >= 3) { good = 0; setStep((s) => Math.min(top.current, s + 1)); }
+      const now = performance.now(), fps = (count.current * 1000) / (now - before); count.current = 0; before = now; if (document.hidden || first) { first = false; return; } setRate(Math.min(INTRO.fps, Math.round(fps)));
+      if (fps < 23) { good = 0; if (++bad >= 2 || fps < 8) { bad = 0; need.current = Math.min(30, need.current * 2); setStep((s) => Math.max(0, s - 1)); } } // 내려갈 때마다 더 오래 지켜본 뒤에 올린다
+      else { bad = 0; if (fps > 27 && ++good >= need.current) { good = 0; setStep((s) => Math.min(STEPS.length - 1, s + 1)); } }
     }, 1000);
     return () => clearInterval(id);
   }, [playing]);
@@ -54,7 +55,7 @@ const App: React.FC = () => {
     <>
       <div id="screen" className={on ? "on" : ""}>
         {on && <Player ref={player} component={IntroFilm} inputProps={input} durationInFrames={INTRO.durationInFrames} fps={INTRO.fps} compositionWidth={INTRO.width} compositionHeight={INTRO.height}
-          initialFrame={COVER} controls={begun} clickToPlay={begun} doubleClickToFullscreen={begun} spaceKeyToPlayOrPause={begun} style={{ width: "100%", height: "100%" }} />}
+          initialFrame={COVER} moveToBeginningWhenEnded={false} controls={begun} clickToPlay={begun} doubleClickToFullscreen={begun} spaceKeyToPlayOrPause={begun} style={{ width: "100%", height: "100%" }} />}
         {on && !begun && !error && <button id="begin" onClick={begin}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>처음부터 재생</span></button>}
         {!on && !error && <div id="load" role="status"><b>{load < 0.1 ? "글꼴을 불러오는 중" : load < 0.35 ? "거리와 건물을 짓는 중" : "장면마다 빛을 준비하는 중"}</b><span>처음 한 번만 준비합니다. 기기에 따라 1분 넘게 걸릴 수 있습니다.</span><i><em style={{ width: `${Math.round(load * 100)}%` }} /></i></div>}
         {error && <div id="load" role="alert"><b>{error}</b></div>}
