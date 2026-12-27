@@ -69,9 +69,9 @@ const Ending: React.FC = () => {
 
 /** 되감는 동안 거꾸로 넘어가는 연도 */
 const Years: React.FC = () => {
-  const f = useCurrentFrame(), { stops, street } = REWIND, from = stops[0][0] + 2, keys: [number, number][] = [...stops.map(([at, , y]): [number, number] => [at, y]), [street.from, 2023], [street.from + 4, 2018], [street.from + 9, 2009], [street.to - 6, 2006]];
+  const f = useCurrentFrame(), { stops, street } = REWIND, from = stops[0][0] + 2, road: [number, number][] = [[street.from, 2023], [street.from + 4, 2018], [street.from + 9, 2009], [street.to - 6, 2006]];
   if (f < from || f > street.to + 14) return null;
-  const y = Math.round(interpolate(f, keys.map((k) => k[0]), keys.map((k) => k[1]), clamp));
+  const y = f < street.from ? stops.filter(([at]) => f >= at).pop()![2] : Math.round(interpolate(f, road.map((k) => k[0]), road.map((k) => k[1]), clamp)); // 사진에서는 그 사진의 연도, 거리에서는 차례로
   return <div style={{ position: "absolute", left: LINE_BOX.left, top: LINE_BOX.top - 8, display: "flex", fontSize: 168, lineHeight: 1, fontWeight: TYPE.weight, letterSpacing: "-0.02em", color: COLORS.mark, textShadow: GLOW, opacity: interpolate(f, [from, from + 4, street.to, street.to + 14], [0, 1, 1, 0], clamp) }}>{String(y).split("").map((c, i) => <span key={i} style={{ width: "0.6em", textAlign: "center" }}>{c}</span>)}</div>;
 };
 
