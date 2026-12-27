@@ -8,8 +8,8 @@ import { Flight, Quality } from "./Flight";
 const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
 const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
-/** **강조**한 말에 로고 색 형광펜을 긋는다. 글자색은 형광펜이 지나간 데까지만 바뀐다. mark: 그어진 정도(0~1), deep: 영문 g의 꼬리까지 덮는다 */
-const Marked: React.FC<{ text: string; mark: number; color: string; deep?: boolean }> = ({ text, mark, color, deep }) => (
+/** **강조**한 말에 로고 색 형광펜을 긋는다. 글자색은 형광펜이 지나간 데까지만 바뀐다. mark: 그어진 정도(0~1), deep: 영문 g, y의 꼬리까지 덮는다 */
+const Marked: React.FC<{ text: string; mark: number; color: string; deep?: boolean }> = ({ text, mark, color, deep = /\*\*[^*]*[gjpqy][^*]*\*\*/.test(text) }) => (
   <>
     {text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p, j) => p.startsWith("**") ? (
       <span key={j} style={{ position: "relative", display: "inline-block", padding: "0 0.09em", marginLeft: "-0.04em", color }}>

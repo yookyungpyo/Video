@@ -25,9 +25,8 @@ export type Line = { text: string; from: number; to: number; dark?: boolean; low
 export const LINES: Line[] = [
   { text: "“창업할 줄은 꿈에도 몰랐고,\n**계획도 없었다**”", from: 20, to: 142 },
   { text: "어둠 속을, **하나하나 더듬으며**\n올라왔습니다.", from: 150, to: 268 },
-  { year: "2006", text: "**작은 규모**로 시작했습니다.", from: 296, to: 446 },
-  { year: "2009", text: "아이폰이 들어오기 전,\n**앱 조직**을 만들었습니다.", from: 462, to: 588 },
-  { year: "2009", text: "돌아온 말은, **“앱이 뭐야?”**", from: 596, to: 706 },
+  { year: "2006", text: "**Wylie**는 이렇게 시작되었습니다.", from: 296, to: 446 },
+  { year: "2009", text: "스마트폰 도입 시기,\n누구보다 App 구축에\n**빠르게 도전**했습니다.", from: 462, to: 660 },
   { year: "2018", text: "우리는 항상 낯선 곳에\n**도전**해 왔습니다.", from: 738, to: 862 },
   { year: "2020", text: "첫 연매출 100억까지, **15년.**", from: 870, to: 984 },
   { year: "2020 – 2023", text: "어려운 코로나도,\n**함께** 견뎌 왔습니다.", from: 1008, to: 1142, low: true },
@@ -38,8 +37,8 @@ export const LINES: Line[] = [
   { text: "흔들릴 때마다,\n**함께** 답을 찾았습니다.", from: 1892, to: 1992 },
   { year: "2026", text: "창립 20주년,\n**다시 바꾸기로** 했습니다.", from: 2056, to: 2120, low: true },
   { year: "2027", text: "새로운 모습으로,\n**다시 크게 도전합니다.**", from: 2130, to: 2190 },
-  { text: "“아직 닥치지 않은 미래에\n**너무 큰 걱정은** 하지 않았으면 좋겠어”", from: 2362, to: 2486 },
-  { text: "우리는 늘 **함께**,\n잘 버텨 왔잖아.", from: 2496, to: 2573 },
+  { text: "“아직 닥치지 않은 미래에\n**너무 큰 걱정은** 하지 않았으면 좋겠어요”", from: 2362, to: 2486 },
+  { text: "우리는 늘 **함께**,\n잘 버텨 왔잖아요.", from: 2496, to: 2573 },
 ];
 export const LINE_BOX = { left: 112, top: 92, bottom: 84, size: 92, lineHeight: 1.3 };
 
@@ -82,7 +81,7 @@ export const LAYERS: Layer[] = [
   { photo: "floor4", from: 2116, to: 2205, fade: 16, zoom: [1, 1.05, 0.45, 0.6] }, // 2027년을 시작할 자리, 4층 일하는 공간
   { rewind: true, from: 2188, to: 2302, fade: 0 }, // 전체를 빠르게 되감아 맨 처음 계단에서 멈추고, 다시 날린다
   { shot: "rise", from: 2287, to: 2510, fade: 13 }, // 빗속에서 와일리 곁을 솟아올라 비구름을 뚫는다
-  { photo: "group", from: 2491, to: 2564, fade: 18, zoom: [1.02, 1.07, 0.5, 0.45] }, // "우리는 늘 함께, 잘 버텨 왔잖아."
+  { photo: "group", from: 2491, to: 2564, fade: 18, zoom: [1.02, 1.07, 0.5, 0.45] }, // "우리는 늘 함께, 잘 버텨 왔잖아요."
   { shot: "dawn", from: 2536, to: 2775, fade: 26 }, // 와일리 위의 맑은 하늘. 제목과 마지막 문구
 ];
 /** 되감기. stops: 거꾸로 지나가는 장면 [이 화면의 프레임, 다시 보여 줄 프레임, 연도]. 뒤로 갈수록 빨라진다
