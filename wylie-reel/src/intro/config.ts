@@ -23,7 +23,7 @@ export const ENDING = { enabled: true, lines: ["**Redesign!**", "Go Great"], at:
 /** 자막: **강조** = 로고 색 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, low: 화면 아래쪽에 놓기 */
 export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; year?: string };
 export const LINES: Line[] = [
-  { text: "“창업할 줄은 꿈에도 몰랐고,\n**계획도 없었다**”", from: 20, to: 142 },
+  { text: "“창업할 줄은 꿈에도 몰랐고,\n**계획도 없었어요**”", from: 20, to: 142 },
   { text: "어둠 속을, **하나하나 더듬으며**\n올라왔습니다.", from: 150, to: 268 },
   { year: "2006", text: "**Wylie**는 이렇게 시작되었습니다.", from: 296, to: 446 },
   { year: "2009", text: "스마트폰 도입 시기,\n누구보다 App 구축에\n**빠르게 도전**했습니다.", from: 462, to: 660 },
