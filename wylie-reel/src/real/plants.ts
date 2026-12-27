@@ -70,10 +70,11 @@ export const zelkova = (seed: number) => {
   return { wood: mergeBufferGeometries(wood)!, leaves: cards(list, r) };
 };
 /** 원뿔 모양 화분 나무, 둥근 떨기나무, 울타리 나무 */
-export const bush = (seed: number, shape: "cone" | "ball" | "hedge", n: number, size: number) => {
+export const bush = (seed: number, shape: "cone" | "ball" | "hedge" | "pot", n: number, size: number) => {
   const r = random(seed);
   return cards(Array.from({ length: n }, () => {
     if (shape === "cone") { const h = r(), a = r() * 6.283, R = 0.5 * Math.pow(1 - h, 0.85) * (0.8 + r() * 0.25); return { p: V(Math.cos(a) * R, h, Math.sin(a) * R), s: size * (0.7 + r() * 0.5), n: V(Math.cos(a), 0.5, Math.sin(a)).normalize(), shade: 0.6 + r() * 0.4 }; }
+    if (shape === "pot") { const a = r() * 6.283, h = r(), R = (0.1 + 0.34 * Math.sqrt(r())) * (0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, h * 0.8 + 0.18))), d = V(Math.cos(a), 0.45, Math.sin(a)).normalize(); return { p: V(Math.cos(a) * R, h - 0.5 + (r() - 0.5) * 0.06, Math.sin(a) * R), s: size * (0.6 + r() * 0.7), n: d, shade: 0.45 + 0.35 * h + R * 0.7 }; } // 화분: 속까지 잎이 차 있다
     if (shape === "ball") { const d = V(r() - 0.5, r() - 0.4, r() - 0.5).normalize(); return { p: d.clone().multiplyScalar(0.42 + r() * 0.1), s: size * (0.7 + r() * 0.5), n: d.setY(d.y + 0.3).normalize(), shade: 0.6 + r() * 0.45 }; }
     const top = r() < 0.55, x = r() - 0.5, z = top ? r() - 0.5 : r() < 0.5 ? -0.5 : 0.5, y = top ? 0.97 + r() * 0.08 : r(); return { p: V(x, y, z), s: size * (0.7 + r() * 0.5), n: V((r() - 0.5) * 0.6, top ? 1 : 0.5, top ? (r() - 0.5) * 0.6 : Math.sign(z)).normalize(), shade: top ? 0.8 + r() * 0.35 : 0.4 + y * 0.5 };
   }), r);

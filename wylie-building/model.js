@@ -117,6 +117,7 @@ const geos = {
 const kit = opt.kit; kit?.M(M);
 const jobs = new Map(), dummy = new THREE.Object3D();
 function put(geo, g, m, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
+  if (kit?.soft(geo, g, m, x, y, z, sx, sy, sz, ry)) return;
   const k = [geo, g.id, m.id].join();
   if (!jobs.has(k)) jobs.set(k, { geo, g, m, l: [] });
   dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, rz); dummy.scale.set(sx, sy, sz); dummy.updateMatrix();
@@ -164,7 +165,7 @@ function glassWall(g, axis, p, a, b, y0, y1, n, rows, { open, vents = [] } = {})
   for (const r of [y0, ...rows, y1 - .05]) { if (open && r > open[2] + .01 && r < y1 - .1) { bar(a, X(open[0]), r, r + .05); bar(X(open[1]), b, r, r + .05); } else bar(a, b, r, r + .05); }
   for (const i of vents) { // 살짝 열어 둔 환기창
     const c = X(i + .5), top = rows[1], h = rows[1] - rows[0], t = -.5, w = s - .08;
-    for (const [m, q, d] of [[M.frame, w, .02], [M.awn, w - .1, .03]]) axis === 'x' ? put('box', g, m, c, top - h * Math.cos(t), p + o * (.1 - h * Math.sin(t)), q, h, d, 0, t) : put('box', g, m, p + o * (.1 - h * Math.sin(t)), top - h * Math.cos(t), c, d, h, q, 0, 0, -t * o);
+    for (const [m, q, d] of [[M.frame, w, .02], [kit ? M.glass : M.awn, w - .1, .03]]) axis === 'x' ? put('box', g, m, c, top - h * Math.cos(t), p + o * (.1 - h * Math.sin(t)), q, h, d, 0, t) : put('box', g, m, p + o * (.1 - h * Math.sin(t)), top - h * Math.cos(t), c, d, h, q, 0, 0, -t * o);
   }
 }
 // 3~6층 유리벽 한 층. 정면과 골목 쪽이 모서리에서 이어진다
@@ -187,8 +188,8 @@ function ribbon(g, axis, p, a, b, y0, h, n) {
 }
 
 // ---------------------------------------------------------------- 가구와 사람
-function chair(g, x, y, z, r, m = M.black) { const o = at(g, x, y, z, r); o('box', m, 0, .42, 0, .46, .07, .46); o('box', m, 0, .5, -.21, .44, .45, .06); o('cyl', M.steel, 0, 0, 0, .07, .42, .07); o('cyl', M.black, 0, 0, 0, .42, .05, .42); }
-function desk(g, x, y, z, r, scr, cushion = M.black) { const o = at(g, x, y, z, r); o('box', M.white, 0, .7, 0, 1.35, .05, .68); o('box', M.steel, -.6, 0, 0, .05, .7, .6); o('box', M.steel, .6, 0, 0, .05, .7, .6); o('box', M.black, 0, .95, -.16, .72, .42, .04); o('box', scr, 0, .975, -.135, .67, .37, .012); o('box', M.black, 0, .75, -.18, .06, .22, .04); chair(g, x + Math.sin(r) * .72, y, z + Math.cos(r) * .72, r + Math.PI + rnd(-.3, .3), cushion); seated(g, x + Math.sin(r) * .7, y, z + Math.cos(r) * .7, r + Math.PI, scr === M.screen); }
+function chair(g, x, y, z, r, m = M.black) { if (kit) return kit.chair(g, x, y, z, r, m === M.ash); const o = at(g, x, y, z, r); o('box', m, 0, .42, 0, .46, .07, .46); o('box', m, 0, .5, -.21, .44, .45, .06); o('cyl', M.steel, 0, 0, 0, .07, .42, .07); o('cyl', M.black, 0, 0, 0, .42, .05, .42); }
+function desk(g, x, y, z, r, scr, cushion = M.black) { const o = at(g, x, y, z, r); o('box', M.white, 0, .7, 0, 1.35, .05, .68); o('box', M.steel, -.6, 0, 0, .05, .7, .6); o('box', M.steel, .6, 0, 0, .05, .7, .6); o('box', M.black, 0, .95, -.16, .72, .42, .04); o('box', scr, 0, .975, -.135, .67, .37, .012); o('box', M.black, 0, .75, -.18, .06, .22, .04); kit?.desk(g, x, y + .75, z, r); chair(g, x + Math.sin(r) * .72, y, z + Math.cos(r) * .72, r + Math.PI + rnd(-.3, .3), cushion); seated(g, x + Math.sin(r) * .7, y, z + Math.cos(r) * .7, r + Math.PI, scr === M.screen); }
 const crew = []; // 영상에서 살짝 움직이는 사람들 { g, x, y, z, r }
 function person(g0, x0, y0, z0, r0, top = M.purple) {
   if (kit) return kit.person(g0, x0, y0, z0, r0, top, crew);
@@ -213,7 +214,7 @@ function sit(g, x, y, z, r, top = M.purple) { if (kit) return kit.sit(g, x, y, z
 let seat = 0; const seated = (g, x, y, z, r, wy) => { const i = seat++; if (opt.crowd && [0, 2, 3, 5, 7, 8].includes(i % 10)) sit(g, x, y, z, r, wy ? [M.purple, M.purple, M.white, M.purple, M.yellow][i % 5] : [M.white, M.steel, M.denim, M.violet][i % 4]); };
 function island(g, x, y, z, n, scr) { for (let i = 0; i < n; i++) { const dx = (i - (n - 1) / 2) * 1.4; desk(g, x + dx, y, z + .36, 0, scr); desk(g, x + dx, y, z - .36, Math.PI, scr); } box(g, scr === M.screen ? M.violet : M.steel, x, y + .7, z, n * 1.4, .42, .04); }
 function plant(g, x, y, z, s = 1) { if (kit) return kit.plant(g, x, y, z, s); cyl(g, M.white, x, y, z, .5 * s, .5 * s, .5 * s); for (let i = 0; i < 5; i++) put('ico', g, M.shrub, x + rnd(-.2, .2) * s, y + (.75 + i * .16) * s, z + rnd(-.2, .2) * s, .55 * s, .6 * s, .55 * s, rnd(0, 6)); }
-function wing(g, x, y, z, r, m = M.yellow) { const o = at(g, x, y, z, r); o('box', m, 0, .22, 0, .74, .24, .7); o('box', m, 0, .4, -.3, .74, .85, .14, 0, -.12); o('box', m, -.36, .4, -.06, .12, .4, .6); o('box', m, .36, .4, -.06, .12, .4, .6); for (const a of [-.28, .28]) for (const b of [-.26, .26]) o('cyl', M.walnut, a, 0, b, .05, .22, .05); }
+function wing(g, x, y, z, r, m = M.yellow) { if (kit) return kit.wing(g, x, y, z, r, m); const o = at(g, x, y, z, r); o('box', m, 0, .22, 0, .74, .24, .7); o('box', m, 0, .4, -.3, .74, .85, .14, 0, -.12); o('box', m, -.36, .4, -.06, .12, .4, .6); o('box', m, .36, .4, -.06, .12, .4, .6); for (const a of [-.28, .28]) for (const b of [-.26, .26]) o('cyl', M.walnut, a, 0, b, .05, .22, .05); }
 function meeting(g, x0, x1, z0, z1, y, h) { // 검은 프레임의 유리 회의실
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
   box(g, M.clear, cx, y, z1, w, h, .05); box(g, M.clear, x1, y, cz, .05, h, d);
@@ -472,8 +473,10 @@ function exit2(g) {
   }
   box(g, M.granite, x0, 0, zc, .24, .85, z1 - z0); box(g, M.exitGlass, x0, .85, zc, .04, lo - .85, z1 - z0); put('box', g, M.exitGlass, (x0 + x1) / 2, (lo + hi) / 2, zc, L, .05, z1 - z0 + .3, 0, 0, tilt);
   // 내려가는 계단: 안쪽으로 갈수록 어둡게 칠해 깊이를 낸다
+  if (kit) kit.stairs(g, { box, M }); else {
   const st = paint(g, (x0 + x1) / 2, .012 - (z1 - z0 - .24) / 2, zc, x1 - x0 - .1, z1 - z0 - .24, (q, W, H) => { const n = 26; for (let i = 0; i < n; i++) { const k = Math.pow(i / (n - 1), .8), v = c => Math.round(c * (.05 + .95 * k)); R(q, `rgb(${v(214)},${v(208)},${v(200)})`, W * i / n, 0, W / n + 1, H); R(q, `rgb(${v(255)},${v(205)},${v(60)})`, W * (i + 1) / n - 3.5, H * .06, 3.5, H * .88); R(q, `rgba(0,0,0,${.55 - k * .2})`, W * i / n, 0, 7, H); } }, { rx: -Math.PI / 2, px: 80, day: .02, night: .22 }); st.position.y = .02;
   for (const z of [z0 + .3, z1 - .3]) put('cyl', g, M.steel, x1 - 3.1, .5, z, .06, 3.2, .06, 0, 0, -Math.PI / 2 + .28);
+  }
   // 문틀
   for (const z of [z0 - .05, z1 + .05]) box(g, M.awning, x1 + .1, 0, z, .62, 3.7, .36); box(g, M.awning, x1 + .1, 3.12, zc, .62, .62, z1 - z0 + .46);
   box(g, M.black, x1 + .12, 2.62, zc, .5, .5, z1 - z0 - .3); paint(g, x1 + .4, 2.64, zc, z1 - z0 - .36, .46, (q, W, H) => { R(q, '#17131f', 0, 0, W, H); q.fillStyle = '#747f00'; q.beginPath(); q.arc(W * .11, H / 2, 16, 0, 7); q.fill(); T(q, '7', W * .11, H * .53, 21, '#fff'); R(q, '#fabe00', W * .19, H * .2, W * .17, H * .6); T(q, '수인분당', W * .275, H * .53, 10, '#17131f', { max: W * .15 }); T(q, '강남구청', W * .6, H * .53, 28, '#fff', { w: 900 }); R(q, '#ffc629', W * .84, H * .12, W * .13, H * .76); T(q, '2', W * .905, H * .54, 32, '#17131f', { w: 900 }); }, { ry: Math.PI / 2, day: .3, night: 1 });

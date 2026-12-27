@@ -24,17 +24,21 @@ const detail = () => {
 let shared: THREE.DataTexture | null = null;
 export const detailMap = () => (shared ??= detail());
 
-/** 실내 그늘: 건물 안에는 하늘빛이 창 쪽에서만 들어온다. [x0, x1, y0, y1, z0, z1] */
+/** 실내등이 고르게 퍼진 빛 (x: 1층, y: 4층, z: 나머지 층)과 먼 건물의 켜진 창 */
+export const FILL = { value: new THREE.Vector3() }, LAMPS = { value: 0 };
+/** 지하철 계단 구멍 [x0, x1, z0, z1] */
+export const PIT = [-112.88, -102.42, 13.32, 16.08];
+/** 실내 그늘: 건물 안에는 하늘빛이 창 쪽에서만 들어온다. box (x0, x1, z0, z1), top 높이 */
 export const ROOM = { box: new THREE.Vector4(-10.7, 10.7, -8.1, 7.0), top: 26 };
 
-export type Look = { scale?: number; grain?: number; blot?: number; peb?: number; fiber?: number; bump?: number; rough?: number; dirt?: number; joint?: number[]; depth?: number; tint?: number; grid?: number[]; local?: boolean; lane?: boolean; through?: number; seed?: number };
+export type Look = { scale?: number; grain?: number; blot?: number; peb?: number; fiber?: number; bump?: number; rough?: number; dirt?: number; joint?: number[]; depth?: number; tint?: number; grid?: number[]; local?: boolean; lane?: boolean; hole?: boolean; through?: number; seed?: number };
 const f = (n: number) => n.toFixed(4);
 
 /** 재료 m에 알갱이, 얼룩, 줄눈, 울퉁불퉁함을 입힌다 */
 export const surface = (m: THREE.MeshStandardMaterial, o: Look) => {
-  const { scale = 0.7, grain = 0.12, blot = 0.16, peb = 0, fiber = 0, bump = 0.002, rough = 0.12, dirt = 0, joint, depth = 0.004, tint = 0, grid, local = false, lane } = o;
+  const { scale = 0.7, grain = 0.12, blot = 0.16, peb = 0, fiber = 0, bump = 0.002, rough = 0.12, dirt = 0, joint, depth = 0.004, tint = 0, grid, local = false, lane, hole } = o;
   m.onBeforeCompile = (s) => {
-    s.uniforms.tDetail = { value: detailMap() }; s.uniforms.uRoom = { value: ROOM.box };
+    s.uniforms.tDetail = { value: detailMap() }; s.uniforms.uRoom = { value: ROOM.box }; s.uniforms.uFill = FILL; s.uniforms.uLamps = LAMPS;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vQ;varying vec3 vM;varying vec3 vW;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
       vec4 q4=vec4(position,1.);vec3 n4=normal;
@@ -43,9 +47,11 @@ export const surface = (m: THREE.MeshStandardMaterial, o: Look) => {
       #endif
       vW=(modelMatrix*q4).xyz;${local ? "vQ=q4.xyz;" : "vQ=vW;"}vM=normalize(n4);`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
-      varying vec3 vQ;varying vec3 vM;varying vec3 vW;uniform sampler2D tDetail;uniform vec4 uRoom;float hBump=0.,rAdd=0.,isPane=0.;
-      float room(vec3 w){vec2 i=smoothstep(vec2(0.),vec2(.35),min(w.xz-uRoom.xz,uRoom.yw-w.xz));float d=max(0.,uRoom.w-w.z);return (w.y<${f(ROOM.top)}&&w.y>-.02)?i.x*i.y*(.62+.2*smoothstep(1.,9.,d)):0.;}`)
+      varying vec3 vQ;varying vec3 vM;varying vec3 vW;uniform sampler2D tDetail;uniform vec4 uRoom;uniform vec3 uFill;uniform float uLamps;float hBump=0.,rAdd=0.,isPane=0.,isLit=0.;
+      float room(vec3 w){vec2 i=smoothstep(vec2(0.),vec2(.35),min(w.xz-uRoom.xz,uRoom.yw-w.xz));float d=max(0.,uRoom.w-w.z);return (w.y<${f(ROOM.top)}&&w.y>-.02)?i.x*i.y*(.62+.2*smoothstep(1.,9.,d)):(w.y<-.02&&w.x>${f(PIT[0] - 0.3)}&&w.x<${f(PIT[1] + 0.1)}&&w.z>${f(PIT[2] - 0.3)}&&w.z<${f(PIT[3] + 0.3)})?1.-exp(w.y*.62):0.;}
+      vec3 lampFill(vec3 w){vec2 i=step(uRoom.xz,w.xz)*step(w.xz,uRoom.yw+vec2(0.,1.3));return i.x*i.y*vec3(1.,.90,.77)*(w.y<4.3?uFill.x:(w.y>11.5&&w.y<15.2)?uFill.y:w.y<26.?uFill.z:0.);}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
+      ${hole ? `if(vW.x>${f(PIT[0])}&&vW.x<${f(PIT[1])}&&vW.z>${f(PIT[2])}&&vW.z<${f(PIT[3])})discard;` : ""}
       {vec3 a=abs(vM);vec2 p=a.y>.6?vQ.xz:(a.x>a.z?vQ.zy:vQ.xy);
       vec4 d=texture2D(tDetail,p*${f(scale)}),D=texture2D(tDetail,p*${f(scale * 0.13)}+.37);float big=texture2D(tDetail,p*.021+.11).g;
       vec3 c=diffuseColor.rgb;float near=clamp(1.25-max(fwidth(p.x),fwidth(p.y))*${f(scale * 60)},0.,1.);
@@ -58,7 +64,7 @@ export const surface = (m: THREE.MeshStandardMaterial, o: Look) => {
       c*=mix(1.,mix(.5,1.,l)*(1.-${f(joint[3])}*(r-.35)),k);${tint ? `c=mix(c,c*vec3(1.+${f(tint)}*(r2-.5),1.,1.-${f(tint)}*(r2-.5)),k);` : ""}hBump+=l*${f(depth)}*k*(vM.y<-.5?.12:1.);rAdd+=(1.-l)*.2*k+(r-.5)*.1*k;}` : ""}
       ${grid ? `{vec2 sz=vec2(${f(grid[0])},${f(grid[1])});vec2 u=p/sz;vec2 id=floor(u),q=fract(u),m=vec2(${f(grid[2])},${f(grid[3])});float r=fract(sin(dot(id+floor(vQ.xz*.02).x,vec2(12.98,78.23)))*43758.5);
       float w=a.y>.6?0.:smoothstep(m.x-.02,m.x+.02,q.x)*smoothstep(m.x-.02,m.x+.02,1.-q.x)*smoothstep(m.y-.02,m.y+.02,q.y)*smoothstep(.06,.1,1.-q.y);w*=step(${f(grid[4] ?? 3)},p.y);
-      float bar=smoothstep(.015,.03,abs(q.x-.5));c=mix(c,mix(vec3(.05,.07,.085),vec3(.2,.22,.23),step(.62,r)*step(q.y,.35+.6*fract(r*7.)))*(.35+.65*bar),w);isPane=w*bar;}` : ""}
+      float bar=smoothstep(.015,.03,abs(q.x-.5));c=mix(c,mix(vec3(.05,.07,.085),vec3(.2,.22,.23),step(.62,r)*step(q.y,.35+.6*fract(r*7.)))*(.35+.65*bar),w);isPane=w*bar;isLit=w*bar*step(.5,fract(r*131.7));}` : ""}
       ${dirt ? `if(a.y<.6)c*=1.-${f(dirt)}*(1.-smoothstep(0.,1.1,vW.y+(D.g-.5)*.7))-${f(dirt * 0.5)}*smoothstep(.55,.9,texture2D(tDetail,vec2(p.x*.31,p.y*.018)).g);` : ""}
       ${lane ? "{float t=abs(mod(vW.z-18.1,3.3)-1.65)-.8;c*=1.-(.07+.12*big)*exp(-t*t*9.)-.16*smoothstep(.62,.9,texture2D(tDetail,vec2(vW.x*.03,vW.z*.11)).g);}" : ""}
       diffuseColor.rgb=max(c,vec3(0.));}`)
@@ -66,7 +72,8 @@ export const surface = (m: THREE.MeshStandardMaterial, o: Look) => {
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
       {vec3 X=dFdx(-vViewPosition),Yy=dFdy(-vViewPosition);vec3 r1=cross(Yy,normal),r2=cross(normal,X);float det=dot(X,r1);det*=faceDirection;
       vec3 g=sign(det)*(dFdx(hBump)*r1+dFdy(hBump)*r2);normal=normalize(abs(det)*normal-g*(1.-isPane));}`)
-      .replace("#include <lights_fragment_maps>", `#include <lights_fragment_maps>\n{float k=1.-room(vW);iblIrradiance*=k;radiance*=k*(1.+isPane*.8);irradiance*=mix(1.,k,.6);}`);
+      .replace("#include <lights_fragment_maps>", `#include <lights_fragment_maps>\n{float k=1.-room(vW);iblIrradiance*=k;radiance*=k*(1.+isPane*.8);irradiance*=mix(1.,k,.6);irradiance+=lampFill(vW)*(.72+.28*vM.y);}`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=isLit*uLamps*vec3(1.,.72,.42);");
   };
   m.customProgramCacheKey = () => JSON.stringify(o); m.needsUpdate = true; return m;
 };

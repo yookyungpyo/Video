@@ -6,7 +6,7 @@ import { INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
 import { Flight } from "./Flight";
 
 const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
-const GLOW = "0 3px 34px rgba(26,12,58,.55), 0 1px 6px rgba(26,12,58,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
+const GLOW = "0 3px 34px rgba(16,18,24,.55), 0 1px 6px rgba(16,18,24,.45)"; // 밝은 벽 앞에서도 흰 글자가 읽히게
 
 const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
   const f = useCurrentFrame();
@@ -35,7 +35,7 @@ const Title: React.FC = () => {
   if (!TITLE.enabled || f < TITLE.from) return null;
   const rise = (from: number, d: number) => { const k = interpolate(f, [from, from + d], [0, 1], { ...clamp, easing: ease }); return { opacity: k, transform: `translateY(${(1 - k) * 46}px)` }; };
   return (
-    <div style={{ position: "absolute", left: TITLE.left, top: TITLE.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", textShadow: "0 4px 44px rgba(74,48,160,.42)" }}>
+    <div style={{ position: "absolute", left: TITLE.left, top: TITLE.top, color: "#fff", fontWeight: TYPE.weight, whiteSpace: "nowrap", textShadow: "0 3px 40px rgba(24,46,92,.5), 0 1px 8px rgba(24,46,92,.28)" }}>
       <div style={{ display: "flex", fontSize: TITLE.yearSize, lineHeight: 1, letterSpacing: "-0.03em" }}>
         {TITLE.year.split("").map((c, i) => <span key={i} style={rise(TITLE.from + i * 3, 24)}>{c}</span>)}
       </div>
@@ -48,20 +48,20 @@ const Title: React.FC = () => {
 const Shade: React.FC = () => {
   const f = useCurrentFrame();
   const k = Math.max(0, ...LINES.filter((l) => !l.dark).map((l) => interpolate(f, [l.from, l.from + 16, l.to - 12, l.to], [0, 1, 1, 0], clamp)));
-  return k > 0 ? <div style={{ position: "absolute", inset: "0 0 auto", height: 420, opacity: k, background: "linear-gradient(180deg, rgba(26,12,58,.5), rgba(26,12,58,.34) 45%, rgba(26,12,58,0))" }} /> : null;
+  return k > 0 ? <div style={{ position: "absolute", inset: "0 0 auto", height: 420, opacity: k, background: "linear-gradient(180deg, rgba(16,18,24,.46), rgba(16,18,24,.3) 45%, rgba(16,18,24,0))" }} /> : null;
 };
 
 export const IntroFilm: React.FC = () => {
   const f = useCurrentFrame(), { width } = useVideoConfig(), ready = useKoreanFont(SAMPLE);
   return (
-    <AbsoluteFill style={{ backgroundColor: COLORS.daySky, fontFamily: `"${TYPE.fontFamily}"` }}>
+    <AbsoluteFill style={{ backgroundColor: "#e9eff6", fontFamily: `"${TYPE.fontFamily}"` }}>
       {ready && <Flight />}
       <div style={{ position: "absolute", width: INTRO.width, height: INTRO.height, transform: `scale(${width / INTRO.width})`, transformOrigin: "0 0" }}>
         <Shade />
         {ready && LINES.map((l, i) => <Subtitle key={i} l={l} />)}
         {ready && <Title />}
       </div>
-      <AbsoluteFill style={{ background: COLORS.daySky, opacity: interpolate(f, [0, 14], [1, 0], clamp) }} />
+      <AbsoluteFill style={{ background: "#e9eff6", opacity: interpolate(f, [0, 14], [1, 0], clamp) }} />
       {MUSIC.enabled && <Audio src={staticFile(MUSIC.file)} volume={MUSIC.volume} />}
       {SFX.enabled && <Audio src={staticFile(SFX.file)} volume={SFX.volume} />}
     </AbsoluteFill>
