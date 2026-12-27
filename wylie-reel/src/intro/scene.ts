@@ -2,12 +2,13 @@ import * as THREE from "three";
 import { TYPE } from "../config";
 import { Kit, colors, createKit } from "../real/kit";
 import { createLook } from "../real/look";
-import { Paper, paper, paperMap, paperStuff } from "../real/paper";
+import { Paper, crumpled, paper, paperMap, paperStuff } from "../real/paper";
+import { createMist } from "../real/mist";
 import { createRain } from "../real/rain";
 import { Hour, Now, between, makeSky } from "../real/sky";
 import { FILL, LAMPS } from "../real/surface";
 import { Stage, createStage, glowSign } from "../stage";
-import { CAM_DAWN, CAM_RISE, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, RISE_SIZE, Shot, Still, Way } from "./config";
+import { CAM_DAWN, CAM_RISE, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, REFOLD, Shot, Still, Way } from "./config";
 
 type Any = any;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -41,6 +42,7 @@ const makePath = (way: Way[], moving: [boolean, boolean]) => {
 type Path = ReturnType<typeof makePath>;
 const paths = { road: makePath(PATHS.road.way, PATHS.road.moving), rise: makePath(PATHS.rise.way, PATHS.rise.moving), dawn: makePath(PATHS.dawn.way, PATHS.dawn.moving) };
 const hero = Object.fromEntries(Object.entries(HERO).map(([k, v]) => [k, curve(v)])) as Record<keyof typeof HERO, (f: number) => number>;
+const refold = Object.fromEntries(Object.entries(REFOLD).map(([k, v]) => [k, curve(v)])) as Record<keyof typeof REFOLD, (f: number) => number>;
 const gust = curve(GUST), rainAt = curve(RAIN), wetFrom = RAIN[0][0];
 const hourAt = (keys: [number, Hour][], f: number): Now => { let i = 0; while (i < keys.length - 2 && f >= keys[i + 1][0]) i++; const [a, A] = keys[i], [b, B] = keys[i + 1]; return between(A, B, smooth((f - a) / (b - a))); };
 const still = (keys: Still[]) => {
@@ -56,9 +58,9 @@ const camDawn = still(CAM_DAWN), camRoad = follow(CAM_ROAD, paths.road), camRise
 const SLOW = 70, END = INTRO.durationInFrames - 1, clock = (f: number) => { const u = f - (END - SLOW); return u <= 0 ? f : END - SLOW + u - (u * u) / (2 * SLOW); };
 
 /** 비행기의 자리. bank: 기울기(rad) */
-type Pose = { p: THREE.Vector3; dir: THREE.Vector3; bank: number; size: number };
+type Pose = { p: THREE.Vector3; dir: THREE.Vector3; bank: number; size: number; show?: number };
 export type Quality = { w: number; h: number; samples: number };
-export type Set3D = Stage & { samples: number; kit: Kit; look: ReturnType<typeof createLook>; sky: ReturnType<typeof makeSky>; hero: Paper & { g: THREE.Group }; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; lamps: THREE.PointLight[]; rain: ReturnType<typeof createRain>; wetness: { m: Any; c: THREE.Color; r: number; e: number; to: [number, number, number] }[] };
+export type Set3D = Stage & { samples: number; kit: Kit; look: ReturnType<typeof createLook>; sky: ReturnType<typeof makeSky>; hero: Paper & { g: THREE.Group; maps: THREE.Texture[] }; dash: THREE.InstancedMesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; lamps: THREE.PointLight[]; rain: ReturnType<typeof createRain>; mist: ReturnType<typeof createMist>; wetness: { m: Any; c: THREE.Color; r: number; e: number; to: [number, number, number] }[] };
 const DASHES = 220, YELLOW = "#ffc021";
 
 export const build = (width: number, height: number): Set3D => {
@@ -66,11 +68,11 @@ export const build = (width: number, height: number): Set3D => {
   colors(w.M); w.scene.add(sky.dome); for (const [l] of w.glow) l.visible = false;
   // 라운지의 실내등 셋. 나머지 층은 고르게 퍼진 빛으로 대신한다
   const lamps = [[-2, 2.9, 2.5], [4.2, 2.9, -4.2], [-6.6, 2.9, -0.9]].map(([x, y, z]) => { const l = new THREE.PointLight("#ffe6c8", 62, 20, 1.8); l.position.set(x, w.Y["1"] + y, z); w.F["1"].add(l); return l; });
-  const P = paper(paperStuff(YELLOW, paperMap(1), 0.06)), g = new THREE.Group(); g.add(P.mesh); w.scene.add(g);
+  const old = crumpled(5), maps = [paperMap(1), old.map], stuff = paperStuff(YELLOW, maps[0], 0.06), P = paper(stuff), g = new THREE.Group(); g.add(P.mesh); w.scene.add(g); stuff.normalMap = old.bend;
   const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.88, toneMapped: false }), DASHES); dash.frustumCulled = false; w.scene.add(dash);
   w.route.walker.visible = w.route.trail.visible = w.route.wide.visible = false;
   const wetness = ([["road", 0.5, 0.16, 1.7], ["pave", 0.5, 0.2, 1.5], ["court", 0.55, 0.2, 1.5], ["alley", 0.5, 0.2, 1.5], ["line", 0.75, 0.25, 1.3], ["stone", 0.7, 0.45, 1.1]] as [string, number, number, number][]).map(([k, c, r, e]) => { const m = w.M[k]; return { m, c: m.userData.real.clone(), r: m.roughness, e: m.envMapIntensity, to: [c, r, e] as [number, number, number] }; });
-  return { ...s, samples: LOOK.samples, kit, sky, look: createLook(s.gl, width, height), hero: { ...P, g }, dash, lamps, sun: w.sun, hemi: w.hemi, rain: createRain(w.scene), wetness };
+  return { ...s, samples: LOOK.samples, kit, sky, look: createLook(s.gl, width, height), hero: { ...P, g, maps }, dash, lamps, sun: w.sun, hemi: w.hemi, rain: createRain(w.scene), mist: createMist(w.scene), wetness };
 };
 
 /** 경로 위의 비행기: 살랑거리고, 도는 쪽으로 기운다. calm: 흔들림을 줄이는 정도 */
@@ -80,7 +82,10 @@ const fly = (path: Path, f: number, size: number, wob = 1, near = 3): Pose => {
   return { p, dir: path.dir(s), bank: ((a.z * b.x - a.x * b.z) * 1.5 + Math.sin(f * 0.07) * 0.1 * wob) * k, size };
 };
 const heroPose = (f: number, shot: Shot): Pose => {
-  if (shot === "dawn" || shot === "rise") return fly(paths[shot], f, shot === "rise" ? RISE_SIZE : hero.size(f));
+  if (shot === "dawn") return fly(paths.dawn, f, hero.size(f));
+  if (shot === "rise") { // 비바람에 흔들리다가, 떠 있는 동안 카메라 쪽으로 돌아 펴지고 다시 접힌다
+    const o = fly(paths.rise, f, refold.size(f), 1), k = refold.rain(f); o.p.y += (Math.sin(f * 0.37) * 0.05 + Math.sin(f * 0.83) * 0.02) * k; o.bank += (Math.sin(f * 0.31) * 0.26 + Math.sin(f * 0.73 + 1) * 0.12) * k; o.dir.y += Math.sin(f * 0.27) * 0.12 * k; o.dir.normalize(); o.show = refold.show(f); return o;
+  }
   const o = fly(paths.road, f, hero.size(f), 1.2);
   // 어두운 계단: 더듬듯 비틀거리며 오르다가 빛이 보이면서 가라앉는다
   const a = 1 - span(f, 190, 290); o.bank += (Math.sin(f * 0.15) * 0.32 + Math.sin(f * 0.063 + 1) * 0.2) * a; o.p.y += Math.sin(f * 0.1 + 2) * 0.08 * a; o.dir.y += Math.sin(f * 0.12) * 0.16 * a;
@@ -89,9 +94,14 @@ const heroPose = (f: number, shot: Shot): Pose => {
   o.bank += (Math.sin(f * 0.31) * 0.24 + Math.sin(f * 0.73 + 1) * 0.12) * k * (0.5 + q); o.dir.y += (q * 0.34 + Math.sin(f * 0.27) * 0.09) * k; o.dir.x += Math.sin(f * 0.23) * 0.1 * k; o.dir.normalize(); return o;
 };
 const place = (o: THREE.Object3D, P: Pose) => { o.position.copy(P.p); o.scale.setScalar(P.size); o.up.set(0, 1, 0); o.lookAt(P.p.clone().add(P.dir)); o.rotateZ(Math.max(-1.5, Math.min(1.5, P.bank))); o.updateMatrixWorld(); };
+/** 종이의 앞면을 카메라 쪽으로 돌린다. 코는 화면 위쪽 */
+const face = (o: THREE.Object3D, P: Pose, eye: THREE.Vector3, f: number) => {
+  if (!P.show) return; const up = eye.clone().sub(P.p).normalize(), nose = V(0.16 + 0.07 * Math.sin(f * 0.09), 1, 0.05); up.add(V(0.34 + 0.08 * Math.sin(f * 0.13), 0.2 + 0.07 * Math.sin(f * 0.17 + 1), 0)).normalize(); nose.addScaledVector(up, -nose.dot(up)).normalize();
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(nose), up, nose)); o.quaternion.slerp(q, P.show); o.updateMatrixWorld();
+};
 
 
-const D = new THREE.Object3D(), white = new THREE.Color(), base = new THREE.Color(YELLOW), damp = new THREE.Color("#d08c10"), tone = new THREE.Color();
+const D = new THREE.Object3D(), white = new THREE.Color(), base = new THREE.Color(YELLOW), damp = new THREE.Color("#d08c10"), tone = new THREE.Color(), tint = V(), glow = new THREE.Color(1, 0.8, 0.45);
 const camera = (cam: THREE.PerspectiveCamera, f: number, shot: Shot, H: Pose) => {
   const c = shot === "dawn" ? camDawn(f, H.p) : shot === "rise" ? camRise(f) : camRoad(f), q = shot === "dawn" || shot === "rise" ? 0 : span(f, 760, 810) * (1 - span(f, 980, 1040)); c.look.add(V(Math.sin(f * 0.21), Math.sin(f * 0.17 + 1), Math.sin(f * 0.13)).multiplyScalar(0.05 * q)); // 바람에 화면도 조금 흔들린다
   cam.near = shot === "start" ? 0.05 : 0.12; cam.position.copy(c.pos); cam.lookAt(c.look); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -99,10 +109,11 @@ const camera = (cam: THREE.PerspectiveCamera, f: number, shot: Shot, H: Pose) =>
 
 export const draw = (st: Set3D, f: number, shot: Shot) => {
   const { gl, w, cam, cars, dash, sun, hemi, kit, hero: h } = st, t = clock(f) / 30, now = hourAt(HOURS[shot], f), dark = clamp01(now.lamp / 1.3), H = heroPose(f, shot), road = shot === "start" || shot === "street", pos = cam.position;
-  // 노란 비행기의 모양과 색
-  const wet = hero.wet(f), lit = 0.4 * (road ? span(f, 1090, 1140) : 0); h.set({ fold: 3, crumple: hero.crumple(f), droop: hero.droop(f) }); tone.copy(base).lerp(damp, wet * 0.6); tone.r *= 1 - 0.5 * lit; tone.g *= 1 - 0.58 * lit; tone.b *= 1 - 0.8 * lit; // 가까운 흰 불빛에 색이 날아가지 않게
-  h.material.color.copy(tone); h.material.emissive.copy(tone); h.material.roughness = 0.82 - 0.4 * wet; h.material.emissiveIntensity = 0.07 + (shot === "rise" ? 0.5 * span(f, 1800, 1880) : 0.24 * (road ? span(f, 220, 330) : 1)) * now.world; // 햇빛이 비쳐 드는 얇은 종이
-  place(h.g, H); camera(cam, f, shot, H);
+  // 노란 비행기의 모양과 색. 구겨진 만큼 면이 각진다
+  const R = shot === "rise" ? refold : hero, wet = R.wet(f), lit = 0.4 * (road ? span(f, 1090, 1140) : 0), shiver = shot === "rise" ? 0.06 * refold.show(f) * (Math.sin(f * 0.9) + 0.6 * Math.sin(f * 1.7 + 2)) : 0;
+  h.set({ fold: shot === "rise" ? refold.fold(f) : 3, used: shot === "rise" ? refold.used(f) * (1 + shiver * 2.4) : 0, crumple: R.crumple(f) * (shot === "rise" ? 0.42 : 1) + shiver * 0.6, droop: R.droop(f) }); h.material.map = h.maps[road ? 0 : 1]; h.material.normalScale.setScalar(R.crumple(f) * (shot === "rise" ? 2.5 : 1.2)); tone.copy(base).lerp(damp, wet * 0.6); tone.r *= 1 - 0.5 * lit; tone.g *= 1 - 0.58 * lit; tone.b *= 1 - 0.8 * lit; // 가까운 흰 불빛에 색이 날아가지 않게
+  h.material.color.copy(tone); h.material.emissive.copy(tone); if (shot === "rise") h.material.emissive.multiply(glow); h.material.roughness = 0.82 - 0.4 * wet; h.material.emissiveIntensity = 0.07 + (shot === "rise" ? 0.95 * span(f, 2236, 2270) * (1 - span(f, 2296, 2350)) + 0.1 + 0.26 * span(f, 2290, 2370) : 0.24 * (road ? span(f, 220, 330) : 1)) * now.world; // 햇빛이 비쳐 드는 얇은 종이
+  place(h.g, H); camera(cam, f, shot, H); face(h.g, H, cam.position, f);
   // 지나온 길의 점선은 마지막 하늘에서만 그린다
   let n = 0; if (shot === "dawn") for (let i = Math.floor((paths.dawn.s(f) - H.size * 1.1) / 1.7); i > 0 && n < DASHES; i--) { const s = i * 1.7, age = (paths.dawn.s(f) - s) / 80; if (age > 1) break; const p = paths.dawn.at(s), g = 1 - age * age; D.position.copy(p); D.lookAt(p.clone().add(paths.dawn.dir(s))); D.scale.set(0.13 * g, 0.13 * g, 0.78 * g); D.updateMatrix(); dash.setMatrixAt(n++, D.matrix); }
   dash.count = n; dash.instanceMatrix.needsUpdate = true; (dash.material as THREE.MeshBasicMaterial).color.copy(white.setScalar(0.3 + 0.7 * now.world));
@@ -111,7 +122,7 @@ export const draw = (st: Set3D, f: number, shot: Shot) => {
   for (const m of Object.values(w.M) as Any[]) if (m?.userData?.real) { m.color.copy(m.userData.real); m.envMapIntensity = m.userData.env ?? m.envMapIntensity; }
   w.M.purple.emissiveIntensity = 0; w.M.lamp.emissiveIntensity = 5; w.M.warm.emissiveIntensity = 5; w.M.screen.emissiveIntensity = w.M.screen2.emissiveIntensity = 0.62 - 0.27 * dark;
   // 비와 젖은 길
-  const wetK = road ? span(f, wetFrom + 14, wetFrom + 90) : shot === "rise" ? 0.7 : 0, fall = road ? rainAt(f) : 0; for (const { m, c, r, e, to } of st.wetness) { m.color.copy(c).multiplyScalar(1 + (to[0] - 1) * wetK); m.roughness = r + (to[1] - r) * wetK; m.envMapIntensity = e + (to[2] - e) * wetK; } st.rain(fall, t, pos);
+  const wetK = road ? span(f, wetFrom + 14, wetFrom + 90) : shot === "rise" ? 0.7 : 0, fall = road ? rainAt(f) : shot === "rise" ? refold.rain(f) : 0; for (const { m, c, r, e, to } of st.wetness) { m.color.copy(c).multiplyScalar(1 + (to[0] - 1) * wetK); m.roughness = r + (to[1] - r) * wetK; m.envMapIntensity = e + (to[2] - e) * wetK; } st.rain(fall, t, pos); st.mist(shot === "rise" ? refold.mist(f) : 0, t, cam, H.p, tint.copy(now.shade).lerp(now.lit, 0.35 + 0.3 * now.world));
   // 해와 하늘
   if (shot === "start") w.aim(-88, 48); else if (road) w.aim(-34, 66); else if (shot === "rise") w.aim(24, 80); else w.aim(-8, 60);
   sun.color.copy(now.beam); sun.intensity = now.power; sun.position.copy(sun.target.position).addScaledVector(now.sun, 92);

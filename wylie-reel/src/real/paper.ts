@@ -82,6 +82,19 @@ export const paperMap = (used: number, sketch?: (g: CanvasRenderingContext2D, W:
   for (let i = 0; i < Math.max(0, used - 1) * 9; i++) { const a = r() * 6.28, x = (r() - 0.5) * 0.9, y = r() * L, l = 0.12 + r() * 0.5; let p: P2 = [x, y]; for (let j = 0; j < 4; j++) { const q: P2 = [p[0] + (Math.cos(a) * l) / 4 + (r() - 0.5) * 0.03, p[1] + (Math.sin(a) * l) / 4 + (r() - 0.5) * 0.03]; line(p, q, 1, 0.5 + r() * 0.3); p = q; } }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
 };
+/** 한 번 구겨졌던 종이: 각진 면마다 기울기가 다르고, 면이 만나는 자리가 닳아 희끗하다. 그림(접힌 자국 포함)과 기울기 그림을 함께 만든다 */
+export const crumpled = (seed: number) => {
+  const map = paperMap(1), c = map.image as HTMLCanvasElement, W = c.width, H = c.height, g = c.getContext("2d")!, im = g.getImageData(0, 0, W, H), n = document.createElement("canvas"); n.width = W; n.height = H; const h = n.getContext("2d")!, nm = h.createImageData(W, H), r = random(seed * 6151 + 3);
+  // 면의 가운데 점들. 큰 면 위에 작은 면이 겹친다. 점마다 [x, y, 기운 방향 x, y]
+  const level = (nx: number, ny: number, tilt: number) => ({ nx, ny, p: Array.from({ length: nx * ny }, (_, i) => { const a = r() * 6.28, t = tilt * (0.35 + r() * 0.9); return [((i % nx) + 0.08 + r() * 0.84) / nx, (Math.floor(i / nx) + 0.08 + r() * 0.84) / ny, Math.cos(a) * t, Math.sin(a) * t]; }) }), LV = [level(5, 7, 0.3), level(12, 17, 0.17)];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = x / W, v = y / H, i = (y * W + x) * 4; let sx = 0, sy = 0, worn = 0;
+    LV.forEach(({ nx, ny, p }, k) => { const ci = Math.floor(u * nx), cj = Math.floor(v * ny); let d1 = 9, d2 = 9, b = p[0]; for (let j = Math.max(0, cj - 1); j <= Math.min(ny - 1, cj + 1); j++) for (let q = Math.max(0, ci - 1); q <= Math.min(nx - 1, ci + 1); q++) { const e = p[j * nx + q], d = Math.hypot((u - e[0]) * nx, (v - e[1]) * ny); if (d < d1) { d2 = d1; d1 = d; b = e; } else if (d < d2) d2 = d; } sx += b[2]; sy += b[3]; worn = Math.max(worn, (k ? 0.3 : 0.6) * Math.max(0, 1 - (d2 - d1) / (k ? 0.05 : 0.024))); });
+    const l = Math.hypot(sx, sy, 1); nm.data[i] = 128 + (127 * sx) / l; nm.data[i + 1] = 128 + (127 * sy) / l; nm.data[i + 2] = 128 + 127 / l; nm.data[i + 3] = 255;
+    const dark = 1 - 0.13 * worn; for (let k = 0; k < 3; k++) im.data[i + k] = im.data[i + k] * dark;
+  }
+  g.putImageData(im, 0, 0); h.putImageData(nm, 0, 0); map.needsUpdate = true; const bend = new THREE.CanvasTexture(n); bend.anisotropy = 8; return { map, bend };
+};
 /** 종이 재료 */
 export const paperStuff = (color: string, map?: THREE.Texture | null, glow = 0.05) => surface(new THREE.MeshStandardMaterial({ color, map: map ?? null, roughness: 0.82, side: THREE.DoubleSide, emissive: color, emissiveIntensity: glow }), { scale: 2.2, grain: 0.06, blot: 0.05, bump: 0.0009, rough: 0.05, local: true });
 
