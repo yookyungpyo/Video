@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
-import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, SFX, TITLE } from "./config";
+import { ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, REWIND, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
 const SAMPLE = [...LINES.map((l) => plain(l.text)), TITLE.year, TITLE.name, TITLE.sub, ...ENDING.lines.map(plain), "강남구청수인분당와일리SK허브블루강남파라곤Gangnam-gu Office0123456789"].join("");
@@ -67,6 +67,14 @@ const Ending: React.FC = () => {
   );
 };
 
+/** 되감는 동안 거꾸로 넘어가는 연도 */
+const Years: React.FC = () => {
+  const f = useCurrentFrame(), { stops, street } = REWIND, from = stops[0][0] + 2, keys: [number, number][] = [...stops.map(([at, , y]): [number, number] => [at, y]), [street.from, 2023], [street.from + 4, 2018], [street.from + 9, 2009], [street.to - 6, 2006]];
+  if (f < from || f > street.to + 14) return null;
+  const y = Math.round(interpolate(f, keys.map((k) => k[0]), keys.map((k) => k[1]), clamp));
+  return <div style={{ position: "absolute", left: LINE_BOX.left, top: LINE_BOX.top - 8, display: "flex", fontSize: 168, lineHeight: 1, fontWeight: TYPE.weight, letterSpacing: "-0.02em", color: COLORS.mark, textShadow: GLOW, opacity: interpolate(f, [from, from + 4, street.to, street.to + 14], [0, 1, 1, 0], clamp) }}>{String(y).split("").map((c, i) => <span key={i} style={{ width: "0.6em", textAlign: "center" }}>{c}</span>)}</div>;
+};
+
 /** 흰 자막이 떠 있는 동안 그 뒤를 살짝 눌러 뒷자리에서도 읽히게 한다 */
 const Shade: React.FC<{ low: boolean }> = ({ low }) => {
   const f = useCurrentFrame();
@@ -84,6 +92,7 @@ export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
         <Shade low={false} />
         <Shade low />
         {ready && LINES.map((l, i) => <Subtitle key={i} l={l} />)}
+        {ready && <Years />}
         {ready && <Title />}
         {ready && <Ending />}
       </div>

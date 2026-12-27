@@ -8,7 +8,7 @@ import { createRain } from "../real/rain";
 import { Hour, Now, between, makeSky } from "../real/sky";
 import { FILL, LAMPS } from "../real/surface";
 import { Stage, createStage, glowSign } from "../stage";
-import { CAM_DAWN, CAM_RISE, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, CLIMB, Shot, Still, Way } from "./config";
+import { CAM_DAWN, CAM_RISE, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, REWIND, CLIMB, Shot, Still, Way } from "./config";
 
 type Any = any;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -81,14 +81,18 @@ const fly = (path: Path, f: number, size: number, wob = 1, near = 3): Pose => {
   const p = path.at(s).add(V(0, (Math.sin(f * 0.11) * 0.05 + Math.sin(f * 0.043 + 1) * 0.06) * k * wob, 0));
   return { p, dir: path.dir(s), bank: ((a.z * b.x - a.x * b.z) * 1.5 + Math.sin(f * 0.07) * 0.1 * wob) * k, size };
 };
-const heroPose = (f: number, shot: Shot): Pose => {
+const dashTo = REWIND.launch.way.map(([x, y, z]) => V(x, y, z));
+const heroPose = (f: number, shot: Shot, again = 0, go = 0): Pose => {
   if (shot === "dawn") return fly(paths.dawn, f, hero.size(f));
   if (shot === "rise") { // 비바람에 흔들리며 솟다가, 구름을 뚫으면서 가라앉는다
     const o = fly(paths.rise, f, climb.size(f), 1), k = climb.rain(f); o.p.y += (Math.sin(f * 0.37) * 0.05 + Math.sin(f * 0.83) * 0.02) * k; o.bank += (Math.sin(f * 0.31) * 0.26 + Math.sin(f * 0.73 + 1) * 0.12) * k; o.dir.y += Math.sin(f * 0.27) * 0.12 * k; o.dir.normalize(); return o;
   }
+  if (go > 0) { // 되감은 뒤: 화면을 앞질러 출구의 빛 쪽으로 곧게 치고 나간다
+    const o = heroPose(REWIND.first, shot, 1), [b, c] = dashTo, u = 1 - go, d = b.clone().sub(o.p).multiplyScalar(u).addScaledVector(c.clone().sub(b), go).normalize(); o.dir.lerp(d, Math.min(1, go * 6)).normalize(); o.bank *= u ** 4; o.p.multiplyScalar(u * u).addScaledVector(b, 2 * u * go).addScaledVector(c, go * go); return o;
+  }
   const o = fly(paths.road, f, hero.size(f), 1.2);
   // 어두운 계단: 더듬듯 비틀거리며 오르다가 빛이 보이면서 가라앉는다
-  const a = 1 - span(f, 190, 290); o.bank += (Math.sin(f * 0.15) * 0.32 + Math.sin(f * 0.063 + 1) * 0.2) * a; o.p.y += Math.sin(f * 0.1 + 2) * 0.08 * a; o.dir.y += Math.sin(f * 0.12) * 0.16 * a;
+  const a = (1 - span(f, 190, 290)) * (1 - again); o.bank += (Math.sin(f * 0.15) * 0.32 + Math.sin(f * 0.063 + 1) * 0.2) * a; o.p.y += Math.sin(f * 0.1 + 2) * 0.08 * a; o.dir.y += Math.sin(f * 0.12) * 0.16 * a;
   // 비와 맞바람: 밀려나고 흔들린다
   const g = gust(f), k = span(f, 744, 820) * (1 - span(f, 1040, 1120)), q = clamp01(g / 3); o.p.addScaledVector(paths.road.dir(paths.road.s(f)), -g); o.p.y += (Math.sin(f * 0.37) * 0.06 + Math.sin(f * 0.83) * 0.025 - q * 0.22) * k; o.p.z += Math.sin(f * 0.19) * 0.12 * k;
   o.bank += (Math.sin(f * 0.31) * 0.24 + Math.sin(f * 0.73 + 1) * 0.12) * k * (0.5 + q); o.dir.y += (q * 0.34 + Math.sin(f * 0.27) * 0.09) * k; o.dir.x += Math.sin(f * 0.23) * 0.1 * k; o.dir.normalize(); return o;
@@ -101,12 +105,13 @@ const camera = (cam: THREE.PerspectiveCamera, f: number, shot: Shot, H: Pose) =>
   cam.near = shot === "start" ? 0.05 : 0.12; cam.position.copy(c.pos); cam.lookAt(c.look); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 };
 
-export const draw = (st: Set3D, f: number, shot: Shot) => {
-  const { gl, w, cam, cars, dash, sun, hemi, kit, hero: h } = st, t = clock(f) / 30, now = hourAt(HOURS[shot], f), dark = clamp01(now.lamp / 1.3), H = heroPose(f, shot), road = shot === "start" || shot === "street", pos = cam.position;
+/** again: 되감은 뒤 다시 날릴 때(0~1). 비틀거리지 않고, 종이가 환해진다. go: 치고 나간 정도(0~1) */
+export const draw = (st: Set3D, f: number, shot: Shot, again = 0, go = 0) => {
+  const { gl, w, cam, cars, dash, sun, hemi, kit, hero: h } = st, t = clock(f) / 30, now = hourAt(HOURS[shot], f), dark = clamp01(now.lamp / 1.3), H = heroPose(f, shot, again, go), road = shot === "start" || shot === "street", pos = cam.position;
   // 노란 비행기의 모양과 색. 구겨진 만큼 면이 각진다
   const R = shot === "rise" ? climb : hero, wet = R.wet(f), lit = 0.4 * (road ? span(f, 1090, 1140) : 0);
   h.set({ fold: 3, used: 0, crumple: R.crumple(f) * (shot === "rise" ? 0.6 : 1), droop: R.droop(f) }); h.material.map = h.maps[road ? 0 : 1]; h.material.normalScale.setScalar(R.crumple(f) * (shot === "rise" ? 2.5 : 1.2)); tone.copy(base).lerp(damp, wet * 0.6); tone.r *= 1 - 0.5 * lit; tone.g *= 1 - 0.58 * lit; tone.b *= 1 - 0.8 * lit; // 가까운 흰 불빛에 색이 날아가지 않게
-  h.material.color.copy(tone); h.material.emissive.copy(tone); if (shot === "rise") h.material.emissive.multiply(glow); h.material.roughness = 0.82 - 0.4 * wet; h.material.emissiveIntensity = 0.07 + (shot === "rise" ? 0.1 + 0.26 * span(f, 2226, 2280) : 0.24 * (road ? span(f, 220, 330) : 1)) * now.world; // 햇빛이 비쳐 드는 얇은 종이
+  h.material.color.copy(tone); h.material.emissive.copy(tone); if (shot === "rise") h.material.emissive.multiply(glow); h.material.roughness = 0.82 - 0.4 * wet; h.material.emissiveIntensity = 0.07 + (shot === "rise" ? 0.1 + 0.26 * span(f, 2326, 2380) : 0.24 * (road ? span(f, 220, 330) : 1)) * now.world + 0.42 * again; // 햇빛이 비쳐 드는 얇은 종이
   place(h.g, H); camera(cam, f, shot, H);
   // 지나온 길의 점선은 마지막 하늘에서만 그린다
   let n = 0; if (shot === "dawn") for (let i = Math.floor((paths.dawn.s(f) - H.size * 1.1) / 1.7); i > 0 && n < DASHES; i--) { const s = i * 1.7, age = (paths.dawn.s(f) - s) / 80; if (age > 1) break; const p = paths.dawn.at(s), g = 1 - age * age; D.position.copy(p); D.lookAt(p.clone().add(paths.dawn.dir(s))); D.scale.set(0.13 * g, 0.13 * g, 0.78 * g); D.updateMatrix(); dash.setMatrixAt(n++, D.matrix); }
