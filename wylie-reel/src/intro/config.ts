@@ -17,8 +17,8 @@ export const LOOK = { samples: 8, haze: 0.0008 };
 export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "", from: 2575, to: 2669, left: 968, top: 156, yearSize: 248, nameSize: 159, subSize: 54 };
 /** 와일리 로고 색 (공식 홈페이지의 logo_purple.svg). 비행기와 형광펜에 쓴다. on: 형광펜 위의 글자, year: 연도(어두운 배경에서 읽히게 같은 색을 밝힌 것) */
 export const BRAND = { logo: "#7D23F4", on: "#FFFFFF", year: "#E3D5FF" };
-/** 마지막 문구. 이 화면에 멈춘 채 발표로 넘어갑니다. at: 줄마다 뜨는 프레임, **강조** = 로고 색 형광펜 */
-export const ENDING = { enabled: true, lines: ["**Redesign!**", "Go Great"], at: [2675, 2700], left: 968, top: 170, size: 178 };
+/** 마지막 문구. 이 화면에 멈춘 채 발표로 넘어갑니다. at: 줄마다 뜨는 프레임, sizes, indent: 줄마다 글자 크기와 왼쪽 들여쓰기(두 줄의 양 끝이 맞게 잡은 값. 문구를 바꾸면 다시 맞춘다), **강조** = 로고 색 형광펜 */
+export const ENDING = { enabled: true, lines: ["**Redesign!**", "Think Bigger"], at: [2675, 2700], left: 968, top: 170, sizes: [178, 136], indent: [0, 18] };
 
 /** 자막: **강조** = 로고 색 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, low: 화면 아래쪽에 놓기 */
 export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; year?: string };
