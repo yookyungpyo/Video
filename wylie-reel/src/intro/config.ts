@@ -44,10 +44,11 @@ export const LINE_BOX = { left: 112, top: 92, bottom: 84, size: 92, lineHeight: 
 
 /** 장면. from~to 그리는 구간, fade 앞 장면과 겹쳐 넘어가는 길이. photo: 실제 사진 이름(public/photos/, 저장소에는 올리지 않는다) */
 export type Shot = "start" | "street" | "rise" | "dawn";
-export type Layer = { from: number; to: number; fade: number } & ({ shot: Shot } | { rewind: true } | { photo: string; zoom?: [number, number, number, number] } | { photos: [string, number, number][] });
+export type Layer = { from: number; to: number; fade: number } & ({ shot: Shot } | { rewind: true } | { photo: string; zoom?: [number, number, number, number] } | { photos: [string, number, number][] } | { clip: string });
 /** zoom: [처음 배율, 끝 배율, 당겨 보는 곳 x(0~1), y(0~1)]
  *  rewind: 되감기 (REWIND)
  *  photos: 화면을 넷으로 나눠 한 장씩 채운다. [이름, 자리(0 왼쪽 위, 1 오른쪽 위, 2 왼쪽 아래, 3 오른쪽 아래), 나타나는 프레임]
+ *  clip: 실제로 찍은 영상. public/photos/<이름>/0001.jpg부터 from~to만큼 한 장씩 (1920x1080). 저장소에는 올리지 않는다
  *  1140~2190 프레임(도착한 뒤의 와일리)은 실제 사진으로만 채운다. 사진을 바꿀 때는 같은 자리의 이름만 바꾸면 된다. 자막의 연도와 찍은 때가 맞아야 한다 */
 export const LAYERS: Layer[] = [
   { shot: "start", from: 0, to: 476, fade: 0 }, // 어두운 계단 → 넓은 거리

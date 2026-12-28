@@ -7,7 +7,9 @@ export type { Quality } from "./scene";
 
 /** 실제 사진들. 파일이 없으면 그 자리는 비워 둔다 (저장소에는 직원 사진을 올리지 않는다) */
 type Photos = Record<string, HTMLImageElement | null | undefined>;
-const NAMES = [...new Set(LAYERS.flatMap((l) => ("photo" in l ? [l.photo] : "photos" in l ? l.photos.map((p) => p[0]) : [])))];
+/** 영상 장면은 한 장씩 이어진 사진으로 다룬다 */
+const still = (l: Extract<Layer, { photo: string } | { clip: string }>, f: number) => ("photo" in l ? l.photo : `${l.clip}/${String(Math.floor(f) - l.from + 1).padStart(4, "0")}`);
+const NAMES = [...new Set(LAYERS.flatMap((l) => ("photo" in l ? [l.photo] : "photos" in l ? l.photos.map((p) => p[0]) : "clip" in l ? Array.from({ length: l.to - l.from }, (_, i) => still(l, l.from + i)) : [])))];
 const load = (name: string) => new Promise<[string, HTMLImageElement | null]>((ok) => { const im = new Image(); im.onload = () => im.decode().catch(() => {}).then(() => ok([name, im])); im.onerror = () => ok([name, null]); im.src = staticFile(`photos/${name}.jpg`); });
 
 let ready: Set3D | null = null, photos: Photos | null = null;
@@ -25,8 +27,8 @@ export const prepare = async (q: Quality, shadow: number, say: (p: number) => vo
 };
 
 /** 사진을 화면에 꽉 차게, 천천히 다가가며 그린다. 사진 자체는 고치지 않는다 */
-const paste = (out: CanvasRenderingContext2D, im: HTMLImageElement, l: Extract<Layer, { photo: string }>, f: number) => {
-  const { width: W, height: H } = out.canvas, [a, b, cx, cy] = l.zoom ?? [1, 1.05, 0.5, 0.5], z = a + (b - a) * ((f - l.from) / (l.to - l.from)), k = Math.max(W / im.width, H / im.height) * z, w = im.width * k, h = im.height * k;
+const paste = (out: CanvasRenderingContext2D, im: HTMLImageElement, l: Extract<Layer, { photo: string } | { clip: string }>, f: number) => {
+  const { width: W, height: H } = out.canvas, [a, b, cx, cy] = "clip" in l ? [1, 1, 0.5, 0.5] : l.zoom ?? [1, 1.05, 0.5, 0.5], z = a + (b - a) * ((f - l.from) / (l.to - l.from)), k = Math.max(W / im.width, H / im.height) * z, w = im.width * k, h = im.height * k;
   out.imageSmoothingQuality = "high"; out.drawImage(im, (W - w) * cx, (H - h) * cy, w, h);
 };
 /** 넷으로 나눈 화면. 한 칸씩 나타나고, 같은 칸에 다음 사진이 오면 겹쳐 바뀐다 */
@@ -41,9 +43,9 @@ const grid = (out: CanvasRenderingContext2D, pics: Photos, l: Extract<Layer, { p
 const filled = (l: Extract<Layer, { photos: unknown }>, f: number) => smooth((f - Math.max(...[0, 1, 2, 3].map((c) => Math.min(...l.photos.filter((p) => p[1] === c).map((p) => p[2])))) + 1) / (l.fade + 1));
 const compose = (out: CanvasRenderingContext2D, st: Set3D, pics: Photos, f: number, again = 0, go = 0) => {
   const alpha = (l: Layer) => ("photos" in l ? filled(l, f) : l.fade ? smooth((f - l.from + 1) / (l.fade + 1)) : 1);
-  let on = LAYERS.filter((l) => f >= l.from && f < l.to && (!("photo" in l) || pics[l.photo])); const top = on.map((l) => alpha(l) >= 1).lastIndexOf(true); on = on.slice(Math.max(0, top)); // 다 덮인 장면은 그리지 않는다
+  let on = LAYERS.filter((l) => f >= l.from && f < l.to && (!("photo" in l || "clip" in l) || pics[still(l, f)])); const top = on.map((l) => alpha(l) >= 1).lastIndexOf(true); on = on.slice(Math.max(0, top)); // 다 덮인 장면은 그리지 않는다
   out.globalAlpha = 1; out.fillStyle = "#0b0c10"; out.fillRect(0, 0, out.canvas.width, out.canvas.height);
-  for (const l of on) if ("photo" in l) { out.globalAlpha = alpha(l); paste(out, pics[l.photo]!, l, f); } else if ("photos" in l) grid(out, pics, l, f); else if ("rewind" in l) rewind(out, st, pics, f); else { draw(st, f, l.shot, again, go); out.globalAlpha = alpha(l); out.drawImage(st.gl.domElement, 0, 0); }
+  for (const l of on) if ("photo" in l || "clip" in l) { out.globalAlpha = alpha(l); paste(out, pics[still(l, f)]!, l, f); } else if ("photos" in l) grid(out, pics, l, f); else if ("rewind" in l) rewind(out, st, pics, f); else { draw(st, f, l.shot, again, go); out.globalAlpha = alpha(l); out.drawImage(st.gl.domElement, 0, 0); }
   out.globalAlpha = 1;
 };
 /** 되감기: 지나간 장면을 다시 그려, 뒤로 물러나며 겹쳐 지나가게 한다. 빠른 동안은 그 사이의 순간들을 겹쳐 번지게 한다 */
