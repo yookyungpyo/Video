@@ -1,0 +1,8 @@
+node_modules/
+output/*.mp4
+output/*.png
+output/frames/
+output/live/
+
+# 직원 얼굴이 나온 사진은 저장소에 올리지 않는다
+public/photos/
