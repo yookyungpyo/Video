@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// "여기까지, 20년" 와일리 컨버전스본부 2027 사업계획발표 인트로 (가로 16:9, 92.5초, 내레이션 없음)
+// "여기까지, 20년" 와일리 컨버전스본부 2027 사업계획발표 인트로 (가로 16:9, 95.8초, 내레이션 없음)
 // 강남구청역에서 와일리까지 오는 길이 곧 와일리의 20년이다. 날씨가 그 시절의 어려움을, 구겨지면서도 떨어지지 않는 종이비행기가 버텨 온 우리를 보여 준다.
 // 2027년에는 맨 처음 계단으로 되감아 다시 날리고, 구겨진 자국이 남은 채로 비구름을 뚫고 더 크게 날아오른다.
 // 회고 자막은 모두 회사가 공개한 기록에 있는 일이다 (출처는 README). 비행기는 와일리 로고 색 한 대만 난다.
@@ -8,17 +8,17 @@
 // ─────────────────────────────────────────────────────────────
 import type { Hour } from "../real/sky";
 
-export const INTRO = { id: "WylieIntro", width: 1920, height: 1080, fps: 30, durationInFrames: 2775 };
+export const INTRO = { id: "WylieIntro", width: 1920, height: 1080, fps: 30, durationInFrames: 2875 };
 
 /** 화면. samples: 한 장을 겹쳐 그리는 횟수(많을수록 매끈하고 느리다), haze: 먼 곳이 뿌연 정도 */
 export const LOOK = { samples: 8, haze: 0.0008 };
 
 /** 제목. sub: 위에 작게 넣는 발표 이름(빈 글자면 없음), from~to 보이는 동안. enabled: false 면 뜨지 않습니다 */
-export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "", from: 2575, to: 2669, left: 968, top: 156, yearSize: 248, nameSize: 159, subSize: 54 };
+export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "", from: 2675, to: 2769, left: 968, top: 156, yearSize: 248, nameSize: 159, subSize: 54 };
 /** 와일리 로고 색 (공식 홈페이지의 logo_purple.svg). 비행기와 형광펜에 쓴다. on: 형광펜 위의 글자, year: 연도(어두운 배경에서 읽히게 같은 색을 밝힌 것) */
 export const BRAND = { logo: "#7D23F4", on: "#FFFFFF", year: "#E3D5FF" };
 /** 마지막 문구. 이 화면에 멈춘 채 발표로 넘어갑니다. at: 줄마다 뜨는 프레임, sizes, indent: 줄마다 글자 크기와 왼쪽 들여쓰기(두 줄의 양 끝이 맞게 잡은 값. 문구를 바꾸면 다시 맞춘다), **강조** = 로고 색 형광펜 */
-export const ENDING = { enabled: true, lines: ["**Redesign!**", "Think Bigger"], at: [2675, 2700], left: 968, top: 170, sizes: [178, 136], indent: [0, 18] };
+export const ENDING = { enabled: true, lines: ["**Redesign!**", "Think Bigger"], at: [2775, 2800], left: 968, top: 170, sizes: [178, 136], indent: [0, 18] };
 
 /** 자막: **강조** = 로고 색 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, low: 화면 아래쪽에 놓기 */
 export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; year?: string };
@@ -38,7 +38,7 @@ export const LINES: Line[] = [
   { year: "2026", text: "창립 20주년,\n**다시 바꾸기로** 했습니다.", from: 2056, to: 2120, low: true },
   { year: "2027", text: "새로운 모습으로,\n**다시 크게 도전합니다.**", from: 2130, to: 2190 },
   { text: "“아직 닥치지 않은 미래에\n**너무 큰 걱정은** 하지 않았으면 좋겠어요”", from: 2362, to: 2486 },
-  { text: "우리는 늘 **함께**,\n잘 버텨 왔잖아요.", from: 2496, to: 2573 },
+  { text: "우리는 늘 **함께**,\n잘 버텨 왔잖아요.", from: 2496, to: 2673 },
 ];
 export const LINE_BOX = { left: 112, top: 92, bottom: 84, size: 92, lineHeight: 1.3 };
 
@@ -82,8 +82,8 @@ export const LAYERS: Layer[] = [
   { photo: "floor4", from: 2116, to: 2205, fade: 16, zoom: [1, 1.05, 0.45, 0.6] }, // 2027년을 시작할 자리, 4층 일하는 공간
   { rewind: true, from: 2188, to: 2302, fade: 0 }, // 전체를 빠르게 되감아 맨 처음 계단에서 멈추고, 다시 날린다
   { shot: "rise", from: 2287, to: 2510, fade: 13 }, // 빗속에서 와일리 곁을 솟아올라 비구름을 뚫는다
-  { photo: "group", from: 2491, to: 2564, fade: 18, zoom: [1.02, 1.07, 0.5, 0.45] }, // "우리는 늘 함께, 잘 버텨 왔잖아요."
-  { shot: "dawn", from: 2536, to: 2775, fade: 26 }, // 와일리 위의 맑은 하늘. 제목과 마지막 문구
+  { clip: "lounge-clip", from: 2491, to: 2664, fade: 18 }, // "우리는 늘 함께, 잘 버텨 왔잖아요." 월간회의 날의 라운지를 창가에서 계단까지 훑는다
+  { shot: "dawn", from: 2636, to: 2875, fade: 26 }, // 와일리 위의 맑은 하늘. 제목과 마지막 문구
 ];
 /** 되감기. stops: 거꾸로 지나가는 장면 [이 화면의 프레임, 다시 보여 줄 프레임, 연도]. 뒤로 갈수록 빨라진다
  *  street: 거리를 거꾸로 달리는 동안, first: 멈추는 자리(맨 처음 계단), launch: 다시 날아오르는 동안(at 그때 화면이 따라가는 프레임, way 비행기가 화면을 앞질러 빠져나가는 길) */
@@ -99,7 +99,7 @@ export const PATHS: Record<"road" | "rise" | "dawn", { way: Way[]; moving: [bool
   road: { moving: [true, true], way: [[-112.0, -3.95, 14.7, 0], [-110.5, -3.1, 14.5, 58], [-109.3, -2.45, 14.92, 104], [-107.4, -1.4, 14.5, 166], [-105.3, -0.25, 14.8], [-103.2, 0.95, 14.7, 262], [-100.2, 2.0, 14.5, 306], [-96.8, 2.7, 14.3], [-91, 3.3, 14.0], [-82, 3.75, 13.65, 456], [-66, 4.0, 13.2, 580], [-54, 3.85, 13.2], [-42, 3.55, 13.1, 744], [-25, 3.2, 12.9, 884], [-10, 2.6, 12.7, 1006], [-4, 2.25, 12.8], [1.2, 1.9, 12.5], [4, 1.65, 10.4], [4.4, 1.55, 7, 1136], [4.0, 1.5, 5.0, 1160]] },
   // 빗속에서 와일리 곁을 지나 솟는다 → 비구름을 뚫고 햇빛 속으로
   rise: { moving: [true, true], way: [[-8, 10.4, 15.4, 2270], [2, 15.5, 15.2], [12, 21.5, 15.0], [20, 26.5, 14.8, 2336], [34, 34.8, 14.5], [50, 43, 14.2, 2412], [82, 58, 13.6, 2516]] },
-  dawn: { moving: [true, false], way: [[-24, 9, 15, 2522], [-12, 14.5, 17], [-1, 22, 18.5], [6, 29.2, 18.5], [12, 33.8, 17.5], [19, 35.4, 16], [29, 35.8, 14], [40, 36, 12, 2775]] }, // 제목을 가리지 않게 위로 돌아 넘어간다
+  dawn: { moving: [true, false], way: [[-24, 9, 15, 2622], [-12, 14.5, 17], [-1, 22, 18.5], [6, 29.2, 18.5], [12, 33.8, 17.5], [19, 35.4, 16], [29, 35.8, 14], [40, 36, 12, 2875]] }, // 제목을 가리지 않게 위로 돌아 넘어간다
 };
 
 /** 비행기 [프레임, 값]. size 크기, crumple 구겨짐, droop 젖어 처진 날개, wet 젖어 어두워진 정도 */
@@ -125,7 +125,7 @@ export const RAIN: [number, number][] = [[712, 0], [752, 0.5], [806, 1], [1160, 
 
 /** 멈춰 서서 보는 카메라. pos 위치, look 바라보는 점, track 바라보는 점을 비행기 쪽으로 당기는 정도 */
 export type Still = { f: number; pos: [number, number, number]; look: [number, number, number]; track: number; fov: number };
-export const CAM_DAWN: Still[] = [{ f: 2336, pos: [-3, 19.4, 86], look: [18, 18.0, 0], track: 0, fov: 32 }, { f: 2775, pos: [-7.5, 20.2, 77], look: [19.4, 18.9, 0], track: 0, fov: 32 }];
+export const CAM_DAWN: Still[] = [{ f: 2436, pos: [-3, 19.4, 86], look: [18, 18.0, 0], track: 0, fov: 32 }, { f: 2875, pos: [-7.5, 20.2, 77], look: [19.4, 18.9, 0], track: 0, fov: 32 }];
 /** 뒤따르는 카메라. lag 비행기보다 뒤처진 거리(m), off 경로에서 비킨 거리, look 비행기에서 비켜 보는 거리 */
 export type Chase = { f: number; lag: number; off: [number, number, number]; look: [number, number, number]; fov: number };
 export const CAM_ROAD: Chase[] = [
