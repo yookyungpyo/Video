@@ -1,0 +1,35 @@
+{
+  "name": "wylie-reel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "와일리 릴스 2편과 2027 사업계획발표 인트로(95.8초), 실제 동네 틀 (Remotion + Three.js)",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=angle",
+    "render:cpu": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=swangle",
+    "render:route": "remotion render src/index.ts WylieRoute output/wylie-route.mp4 --gl=angle",
+    "render:route:cpu": "remotion render src/index.ts WylieRoute output/wylie-route.mp4 --gl=swangle",
+    "render:intro": "remotion render src/index.ts WylieIntro output/wylie-intro-silent.mp4 --muted --gl=angle",
+    "render:intro:cpu": "remotion render src/index.ts WylieIntro output/wylie-intro-silent.mp4 --muted --gl=swangle",
+    "finish:intro": "python3 scripts/intro_soundtrack.py && python3 scripts/intro_mux.py",
+    "still": "remotion still src/index.ts WylieReel output/still.png --gl=angle",
+    "typecheck": "tsc --noEmit",
+    "build:live": "node scripts/build_live.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-kr": "5.2.9",
+    "@remotion/cli": "4.0.441",
+    "@remotion/layout-utils": "4.0.441",
+    "@remotion/player": "4.0.441",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.441",
+    "three": "0.147.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/three": "0.147.1",
+    "esbuild": "0.25.0",
+    "typescript": "5.6.3"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "note": "로드뷰를 보고 건물 생김새를 적는 곳. 쓸 수 있는 값은 src/place/build.ts 의 LookFile",
+  "buildings": {}
+}
