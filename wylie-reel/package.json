@@ -2,7 +2,7 @@
   "name": "wylie-reel",
   "version": "1.0.0",
   "private": true,
-  "description": "와일리 릴스 2편과 2027 사업계획발표 인트로(92.5초), 실제 동네 틀 (Remotion + Three.js)",
+  "description": "와일리 릴스 2편과 2027 사업계획발표 인트로(95.8초), 실제 동네 틀 (Remotion + Three.js)",
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts WylieReel output/wylie-reel.mp4 --gl=angle",
