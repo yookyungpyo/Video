@@ -58,7 +58,7 @@ const rewind = (out: CanvasRenderingContext2D, st: Set3D, pics: Photos, f: numbe
   // 밝은 사진과 어두운 사진이 번갈아 지나가도 번쩍이지 않게 밝기를 고르게 누른다
   const even = () => { tiny!.drawImage(old.canvas, 0, 0, 16, 9); const d = tiny!.getImageData(0, 0, 16, 9).data; let y = 0; for (let i = 0; i < d.length; i += 4) y += (0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]) / 255 / 144; old.globalAlpha = calm * Math.max(0, 1 - 0.3 / Math.max(y, 0.01)); old.fillStyle = "#07080c"; old.fillRect(0, 0, W, H); old.globalAlpha = 1; };
   if (f < street.from + 3) stops.forEach(([at, src], k) => {
-    const next = stops[k + 1]?.[0] ?? street.from, d = k ? 3 : 1, u = (f - at) / (next + 3 - at); if (u < 0 || u >= 1) return;
+    const next = stops[k + 1]?.[0] ?? street.from, d = k ? 3 : 0, u = (f - at) / (next + 3 - at); if (u < 0 || u >= 1) return;
     compose(old, st, pics, src - (f - at) * (k ? 1 : 0)); even(); const z = k ? 1.01 + 0.3 * (1 - u) ** 1.6 : 1, a = smooth((f - at + 1) / (d + 1)); out.imageSmoothingQuality = "high";
     for (let i = 0; i < 6; i++) { const q = z * (1 + (k ? 0.05 * (1 - u) : 0) * (i / 5)); out.globalAlpha = a / (i * a + 1); out.drawImage(old.canvas, (W * (1 - q)) / 2, (H * (1 - q)) / 2, W * q, H * q); }
   });

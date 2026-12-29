@@ -5,6 +5,7 @@ import { Piece, armchair, deskThings, officeChair, plyChair, screenMap, shellCha
 import { dressLounge } from "./lounge";
 import { bush, leafMaterial, zelkova } from "./plants";
 import { cityWalls, northSide } from "./north";
+import { shops } from "./shops";
 import { Look, PIT, glassy, random, surface } from "./surface";
 
 // 모형(model.js)의 나무, 차, 사람, 재료를 실사 모드로 바꿔 끼운다.
@@ -121,7 +122,7 @@ export const createKit = () => {
       const fence = (a: number, b: number, z: number) => { for (let x = a; x <= b + 0.01; x += 2) cyl(g, M.steel, x, 0, z, 0.055, 0.86, 0.055); for (const y of [0.42, 0.84]) box(g, M.steel, (a + b) / 2, y, z, b - a, 0.045, 0.045); };
       fence(-122, -102, 17.75); fence(-96, -88, 17.75); fence(-66, -52, 17.75); fence(-14, -6, 17.75); fence(10, 24, 17.75);
       for (const x of [-25.4, -23.6, -21.8, -20, -18.2]) cyl(g, M.steel, x, x > -24.5 && x < -17.5 ? -0.06 : 0, 17.2, 0.12, 0.8, 0.12);
-      box(g, M.spandrel, -36.4, 2.7, 15.9, 8.1, 0.02, 1.6); // 정류장 지붕
+      shops(g, api); // 실제 가게의 간판과 앞모습, 정류장
       // 표지판: 제한속도 50
       cyl(g, M.steel, -124, 0, 17.3, 0.08, 3.4, 0.08); paint(g, -123.93, 2.7, 17.3, 0.7, 0.7, (q: CanvasRenderingContext2D, W: number, H: number) => { q.fillStyle = "#c4252e"; q.beginPath(); q.arc(W / 2, H / 2, W * 0.49, 0, 7); q.fill(); q.fillStyle = "#fff"; q.beginPath(); q.arc(W / 2, H / 2, W * 0.38, 0, 7); q.fill(); T(q, "50", W / 2, H * 0.53, 34, "#17181c", { w: 900 }); }, { ry: Math.PI / 2, clear: true, day: 0.05 });
       // 세워 둔 차 (로드뷰처럼 건물 앞마당과 길가). 와일리 앞마당은 비행기가 도착하는 길이라 비워 둔다

@@ -17,7 +17,13 @@
     "build:live": "node scripts/build_live.mjs"
   },
   "dependencies": {
+    "@fontsource/black-han-sans": "5.3.1",
+    "@fontsource/jua": "5.3.1",
+    "@fontsource/kaushan-script": "5.3.1",
+    "@fontsource/libre-baskerville": "5.3.1",
+    "@fontsource/nanum-myeongjo": "5.3.1",
     "@fontsource/noto-sans-kr": "5.2.9",
+    "@fontsource/playfair-display": "5.3.1",
     "@remotion/cli": "4.0.441",
     "@remotion/layout-utils": "4.0.441",
     "@remotion/player": "4.0.441",

@@ -38,15 +38,15 @@ export const CaptionLine: React.FC<{ c: Caption; color: string }> = ({ c, color 
 };
 
 /** 글꼴이 준비되면 true. 준비될 때까지 렌더링을 멈춰 둔다 */
-export const useKoreanFont = (sample: string) => {
+export const useKoreanFont = (sample: string, more?: () => Promise<unknown>) => {
   const [handle] = useState(() => delayRender("Loading Korean fonts"));
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    Promise.all([700, 900].map((w) => document.fonts.load(`${w} 64px "${TYPE.fontFamily}"`, sample)))
+    Promise.all([...[700, 900].map((w) => document.fonts.load(`${w} 64px "${TYPE.fontFamily}"`, sample)), more?.()])
       .then(() => document.fonts.ready)
       .catch((e) => console.error(e))
       .then(() => setReady(true));
-  }, [sample]);
+  }, [sample, more]);
   useEffect(() => { if (ready) continueRender(handle); }, [ready, handle]); // 자막이 화면에 붙은 뒤에 렌더링을 잇는다
   return ready;
 };

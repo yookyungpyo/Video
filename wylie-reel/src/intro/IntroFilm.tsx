@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, TYPE } from "../config";
 import { clamp, ease, plain, useKoreanFont } from "../shared";
+import { signFonts } from "../real/front";
 import { BRAND, ENDING, INTRO, LINES, LINE_BOX, Line, MUSIC, REWIND, SFX, TITLE } from "./config";
 import { Flight, Quality } from "./Flight";
 
@@ -84,7 +85,7 @@ const Shade: React.FC<{ low: boolean }> = ({ low }) => {
 };
 
 export const IntroFilm: React.FC<{ live?: Quality }> = ({ live }) => {
-  const f = useCurrentFrame(), { width } = useVideoConfig(), ready = useKoreanFont(SAMPLE);
+  const f = useCurrentFrame(), { width } = useVideoConfig(), ready = useKoreanFont(SAMPLE, signFonts);
   return (
     <AbsoluteFill style={{ backgroundColor: "#0b0c10", fontFamily: `"${TYPE.fontFamily}"` }}>
       {ready && <Flight live={live} />}

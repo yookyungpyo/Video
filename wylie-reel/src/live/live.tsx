@@ -6,6 +6,7 @@ import { TYPE } from "../config";
 import { INTRO } from "../intro/config";
 import { Quality, prepare } from "../intro/Flight";
 import { IntroFilm } from "../intro/IntroFilm";
+import { signFonts } from "../real/front";
 
 // 렌더링하지 않고 브라우저에서 인트로를 바로 재생하는 페이지. 만들기: npm run build:live
 declare const GLYPHS: string; // 간판과 자막에 쓰인 글자들. 빌드할 때 채운다
@@ -24,7 +25,7 @@ const App: React.FC = () => {
 
   useEffect(() => { (async () => {
     if (!document.createElement("canvas").getContext("webgl2")) throw Error("이 브라우저에서는 3D 화면을 열 수 없습니다. 크롬, 엣지, 사파리의 최신 버전에서 열어 주세요.");
-    const fonts = Promise.all([400, 700, 900].map((w) => document.fonts.load(`${w} 64px "${TYPE.fontFamily}"`, GLYPHS))).catch(() => {});
+    const fonts = Promise.all([...[400, 700, 900].map((w) => document.fonts.load(`${w} 64px "${TYPE.fontFamily}"`, GLYPHS)), signFonts()]).catch(() => {});
     await Promise.race([fonts, new Promise((r) => setTimeout(r, 12000))]); setLoad(0.1);
     const gl = await prepare(STEPS[step], PHONE ? 2048 : 4096, (p) => setLoad(0.1 + p * 0.9));
     gl.domElement.addEventListener("webglcontextlost", () => setError("기기의 그래픽 메모리가 모자라 3D가 멈췄습니다. 새로 고치거나 컴퓨터에서 열어 주세요."));
