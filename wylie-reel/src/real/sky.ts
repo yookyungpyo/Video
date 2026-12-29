@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { DAYLIGHT, MIRROR } from "./surface";
 
 // 하늘: 구름 모양은 한 번만 그려 두고, 해의 높이와 색만 바꿔 낮, 노을, 저녁, 아침을 만든다. 배경과 유리 반사에 함께 쓴다.
 const quad = (frag: string, uniforms: Record<string, THREE.IUniform>) => {
@@ -45,15 +46,15 @@ export const makeSky = (gl: THREE.WebGLRenderer) => {
   const target = (w: number) => new THREE.WebGLRenderTarget(w, w / 2, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, depthBuffer: false });
   const cloud = target(4096); gl.setRenderTarget(cloud); gl.render(quad(CLOUD, {}), CAM); gl.setRenderTarget(null);
   const U = { tCloud: { value: cloud.texture }, uSun: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uWarm: { value: new THREE.Vector3() }, uLit: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() }, uGlow: { value: 1 }, uWorld: { value: 1 }, uLamp: { value: 0 } };
-  const town = target(1024), scene = quad(TOWN, U), pm = new THREE.PMREMGenerator(gl); town.texture.mapping = THREE.EquirectangularReflectionMapping; let env: THREE.WebGLRenderTarget | undefined, last = "";
+  const town = target(1024), clear = target(2048), scene = quad(TOWN, U), pm = new THREE.PMREMGenerator(gl); town.texture.mapping = THREE.EquirectangularReflectionMapping; let env: THREE.WebGLRenderTarget | undefined, last = ""; MIRROR.value = clear.texture;
   const dome = new THREE.Mesh(new THREE.SphereGeometry(440, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `varying vec3 d;uniform float uWorld;${PAINT}void main(){vec3 n=normalize(d);vec2 e=vec2(atan(n.z,n.x)/6.2831853+.5,asin(clamp(n.y,-1.,1.))/3.1415927+.5);vec3 c=heaven(n,e);if(n.y<0.)c=mix(c,vec3(.42,.41,.40)*uWorld,smoothstep(-.06,-.3,n.y));gl_FragColor=vec4(c*1.05,1.);}` }));
   dome.renderOrder = -10; dome.frustumCulled = false;
   /** 지금 시간으로 하늘을 맞추고, 유리와 그늘에 쓰는 둘레 빛을 돌려준다. 시간이 그대로면 다시 그리지 않는다 */
   const set = (n: Now) => {
-    U.uSun.value.copy(n.sun); U.uZen.value.copy(n.zenith); U.uMid.value.copy(n.middle); U.uHor.value.copy(n.horizon); U.uWarm.value.copy(n.warm); U.uLit.value.copy(n.lit); U.uShade.value.copy(n.shade); U.uWorld.value = n.world; U.uLamp.value = n.lamp;
+    U.uSun.value.copy(n.sun); U.uZen.value.copy(n.zenith); U.uMid.value.copy(n.middle); U.uHor.value.copy(n.horizon); U.uWarm.value.copy(n.warm); U.uLit.value.copy(n.lit); U.uShade.value.copy(n.shade); U.uWorld.value = n.world; U.uLamp.value = n.lamp; DAYLIGHT.value = n.world;
     const key = [n.sun, n.zenith, n.horizon, n.lit].map((v) => v.toArray().map((x) => x.toFixed(4))).join(); if (key === last && env) return env.texture; last = key;
-    const auto = gl.autoClear; gl.autoClear = true; gl.setRenderTarget(town); gl.render(scene, CAM); gl.setRenderTarget(null); env = (pm as any).fromEquirectangular(town.texture, env ?? null) as THREE.WebGLRenderTarget; gl.autoClear = auto; return env.texture;
+    const auto = gl.autoClear; gl.autoClear = true; gl.setRenderTarget(town); gl.render(scene, CAM); gl.setRenderTarget(clear); gl.render(scene, CAM); gl.setRenderTarget(null); env = (pm as any).fromEquirectangular(town.texture, env ?? null) as THREE.WebGLRenderTarget; gl.autoClear = auto; return env.texture;
   };
   return { dome, set };
 };

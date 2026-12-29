@@ -434,7 +434,7 @@ function paint(g, x, y, z, w, h, draw, { ry = 0, rx = 0, px = 150, day = .1, nig
   const cv = document.createElement('canvas'); cv.width = Math.round(w * px); cv.height = Math.round(h * px);
   const q = cv.getContext('2d'); q.scale(px / 100, px / 100); q.textBaseline = 'middle'; draw(q, w * 100, h * 100);
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
-  const m = new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: day, roughness: .6, envMapIntensity: .3, transparent: clear, dithering: true });
+  const m = new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: day, roughness: .6, envMapIntensity: .3, transparent: clear, depthWrite: !(clear && kit), dithering: true });
   const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); b.position.set(x, y + h / 2, z); b.rotation.set(rx, ry, 0); b.receiveShadow = true; if (clear) b.renderOrder = 1; g.add(b); boards.push([m, day, night]); return b;
 }
 const R = (q, c, x, y, w, h) => { q.fillStyle = c; q.fillRect(x, y, w, h); };
@@ -493,7 +493,7 @@ function exit2(g) {
 }
 // ---------------------------------------------------------------- 역에서 오는 길 (opt.route)
 // 위치는 OpenStreetMap에서 잰 값: 와일리 정면을 0으로 두고 역 쪽이 -x. 건물 높이는 줄였다.
-const route = opt.route ? {} : null;
+const route = opt.route ? {} : null, caps = []; // caps: 낮은 건물의 지붕 [왼쪽 x, 오른쪽 x, 앞 z, 높이]
 function street(g, plate) {
   const glassy = (day, o) => mat(day, { roughness: .12, metalness: .25, envMapIntensity: .8, ...o }), lit = c => mat(c, { roughness: .3, emissive: '#ffd08a', emissiveIntensity: 0 });
   Object.assign(M, {
@@ -506,6 +506,7 @@ function street(g, plate) {
     signBox: mat('#33353c', { roughness: .5 }), red: mat('#c4252e'), awning: mat('#f6f4ee'), cypress: mat('#2f6b3c', { flatShading: true }), pot: mat('#3c3e45'), green: mat('#1f4a3d'),
     exitGlass: new THREE.MeshStandardMaterial({ color: '#4f8f80', roughness: .08, metalness: .3, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1 }),
   });
+  if (kit) Object.assign(M, { curb: mat('#a19d95'), gutter: mat('#85827b'), tower: mat('#b9a392'), blueWall: mat('#2b3138'), sideWall: mat('#303236') }); // 영상에서만 쓰는 재료
   route.panes = [[M.mint, '#a5c8c4', '#1c2850'], [M.blue, '#5f9ad4', '#182349']]; route.lits = [M.mintLit, M.blueLit];
   const A0 = -146.7, A1 = -82.4, B0 = -68.5, B1 = -27.1, S0 = -184, S1 = -160, G0 = -24.5, G1 = -17.5, Q0 = 44.4, Q1 = 52.4, NZ = 38.2; // 342동, 338동, 선릉로, 학동로50길, 학동로48길, 북쪽 보도
   plate(E0, S0, PZa, 18, M.pave); plate(S1, G0, PZa, 18, M.pave); plate(G1, -10.65, -14.5, 18, M.pave);
@@ -513,8 +514,8 @@ function street(g, plate) {
   if (opt.open) { plate(10.65, Q0, -14.5, 18, M.pave); plate(Q0, Q1, PZa, 18, M.alley, -.06, SL - .06); plate(Q1, PL, PZa, 18, M.pave); } else plate(10.65, PL, -14.5, 18, M.pave);
   plate(E0, PL, 18, NZ, M.road, -.14, SL - .14); plate(S0, S1, PZa, 18, M.road, -.14, SL - .14); plate(S0, S1, NZ, PZb, M.road, -.14, SL - .14); plate(G0, G1, PZa, 18, M.alley, -.06, SL - .06);
   plate(E0, S0, NZ, PZb, M.pave); plate(S1, PL, NZ, PZb, M.pave);
-  for (const [a, b] of [[E0, S0], [S1, G0], ...(opt.open ? [[G1, Q0], [Q1, PL]] : [[G1, PL]])]) box(g, M.white, (a + b) / 2, -.14, 18.08, b - a, .15, .18);
-  for (const [a, b] of [[E0, S0], [S1, PL]]) { box(g, M.white, (a + b) / 2, -.14, NZ - .08, b - a, .15, .18); for (const z of [27.95, 28.25]) box(g, M.yline, (a + b) / 2, -.139, z, b - a, .012, .12); }
+  for (const [a, b] of [[E0, S0], [S1, G0], ...(opt.open ? [[G1, Q0], [Q1, PL]] : [[G1, PL]])]) { if (kit) { box(g, M.curb, (a + b) / 2, -.14, 18.13, b - a, .152, .3); box(g, M.gutter, (a + b) / 2, -.139, 18.53, b - a, .009, .5); box(g, M.yline, (a + b) / 2, -.139, 19.02, b - a, .012, .13); } else box(g, M.white, (a + b) / 2, -.14, 18.08, b - a, .15, .18); }
+  for (const [a, b] of [[E0, S0], [S1, PL]]) { if (kit) { box(g, M.curb, (a + b) / 2, -.14, NZ - .13, b - a, .152, .3); box(g, M.gutter, (a + b) / 2, -.139, NZ - .53, b - a, .009, .5); box(g, M.yline, (a + b) / 2, -.139, NZ - 1.02, b - a, .012, .13); } else box(g, M.white, (a + b) / 2, -.14, NZ - .08, b - a, .15, .18); for (const z of [27.95, 28.25]) box(g, M.yline, (a + b) / 2, -.139, z, b - a, .012, .12); }
   for (let x = E0 + 3; x < PL; x += 6.2) if (!(x > S0 - 3 && x < S1 + 3) && Math.abs(x + 141) > 4.5) for (const z of [21.4, 24.6, 31.6, 34.8]) box(g, M.line, x, -.139, z, 3, .012, .13);
   for (let i = 0; i < 19; i++) box(g, M.line, -141, -.138, 18.8 + i * 1.02, 4, .013, .52);
   for (let i = 0; i < 23; i++) box(g, M.line, S0 + 1 + i * 1.02, -.138, 14.6, .52, .013, 3.6);
@@ -523,18 +524,23 @@ function street(g, plate) {
 
   const span = (m, x0, x1, y, h, z0, z1) => box(g, m, (x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, h, z1 - z0);
   const board = (x0, x1, y, h, z, draw, { d = .24, side = M.signBox, ...o } = {}) => { span(side, x0, x1, y, h, z, z + d); paint(g, (x0 + x1) / 2, y, z + d + .02, x1 - x0, h, draw, o); };
-  const face = (x0, x1, y, h, z, o, opts) => { const b = paint(g, (x0 + x1) / 2, y, z, x1 - x0, h, typeof o === 'function' ? o : (q, W, H) => shop(q, W, H, o), opts); kit?.shopfront(g, b, x0, x1, y, h, z); return b; };
+  const face = (x0, x1, y, h, z, o, opts) => { const b = paint(g, (x0 + x1) / 2, y, z, x1 - x0, h, typeof o === 'function' ? o : (q, W, H) => shop(q, W, H, o), kit ? { day: .26, ...opts } : opts); kit?.shopfront(g, b, x0, x1, y, h, z); return b; };
   const wordsOn = (x0, x1, y, h, z, s, c, o) => paint(g, (x0 + x1) / 2, y, z, x1 - x0, h, typeof s === 'function' ? s : letters(s, c, o), { clear: true });
   const pane = (m, m2, x0, x1, y, h, z, nx, ny, frame, bright) => { span(bright ? m2 : m, x0, x1, y, h, z, z + .06); for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx; span(frame, x - .035, x + .035, y, h, z, z + .12); } for (let i = 0; i <= ny; i++) span(frame, x0, x1, y + (h - .07) * i / ny, .07, z, z + .12); };
   const cypress = (x, z) => { cyl(g, M.pot, x, 0, z, .56, .5, .56); put('cone', g, M.cypress, x, .45, z, .74, 1.25, .74); };
 
   // ---- 342 SK허브블루: 짙은 회색 석재 기둥, 연한 초록 유리, 유리 차양
   {
-    const zf = 7.9, h = 31, P = [A0 + .4, -136.6, -127.4, -119.3, -111.6, -103.75, -96.05, -88.2, A1 - .4], E = [[-136.2, -127.8], [-95.65, -88.6]];
-    span(M.granite, A0, A1, 0, h, -14.7, zf - .6); span(M.spandrel, A0 + .5, A1 - .5, h, .5, -14, zf - 1); span(M.granite, -122, -108, h, 3, -9, 0);
+    const zf = 7.9, h = kit ? 19.2 : 31, P = [A0 + .4, -136.6, -127.4, -119.3, -111.6, -103.75, -96.05, -88.2, A1 - .4], E = [[-136.2, -127.8], [-95.65, -88.6]];
+    span(M.granite, A0, A1, 0, h, -14.7, zf - .6); span(M.spandrel, A0 + .5, A1 - .5, h, .5, -14, zf - 1); if (!kit) span(M.granite, -122, -108, h, 3, -9, 0);
+    if (kit) { span(M.blueWall, A0 + .8, A1 - 1, h + .3, 34, -13.4, zf - 1.7); span(M.granite, A0 + 1.4, A1 - 1.6, h + 34.3, .9, -12.8, zf - 2.3); span(M.granite, -122, -108, h + 34, 4.4, -9, 0); for (const x of [-146, -128.6, -111, -96, -83.6]) span(M.granite, x - .5, x + .5, h + .3, 34, zf - 2, zf - 1.5); }
     for (const x of P) span(M.granite, x - .4, x + .4, 0, h, zf - .6, zf);
     for (let f = 0; 4.6 + f * 3.4 + 3.2 < h; f++) { const y = 4.6 + f * 3.4; span(M.spandrel, A0, A1, y, .9, zf - .6, zf - .25);
-      for (let i = 0; i < P.length - 1; i++) pane(M.mint, M.mintLit, P[i] + .4, P[i + 1] - .4, y + .9, 2.5, zf - .6, 5, 2, M.alum, (i * 7 + f * 5) % 11 < 4);
+      for (let i = 0; i < P.length - 1; i++) { const a = P[i] + .4, b = P[i + 1] - .4, lit2 = (i * 7 + f * 5) % 11 < 4; if (!kit) { pane(M.mint, M.mintLit, a, b, y + .9, 2.5, zf - .6, 5, 2, M.alum, lit2); continue; }
+        // 양 끝의 여닫이창, 가운데 넓은 유리 세 장, 아래의 어두운 유리
+        const w = Math.min(1.02, (b - a) * .14), z = zf - .56, yb = y + 1.34, ht = 2.06; span(lit2 ? M.mintLit : M.mint, a, b, yb, ht, z - .04, z); span(M.spandrel, a, b, y + .9, .44, z - .04, z - .01); span(M.alum, a, b, yb - .04, .07, z - .02, z + .07); span(M.alum, a, b, y + 3.33, .07, z - .02, z + .07);
+        for (const x of [a, a + w, a + w + (b - a - 2 * w) / 3, b - w - (b - a - 2 * w) / 3, b - w, b]) span(M.alum, x - .035, x + .035, y + .9, 2.5, z - .02, z + .07);
+        for (const [c, d] of [[a, a + w], [b - w, b]]) { span(M.alum, c, d, yb + 1.02, .07, z - .02, z + .07); span(M.frame, c + .06, d - .06, yb + .04, .05, z, z + .05); span(M.frame, c + .06, d - .06, yb + .95, .05, z, z + .05); for (const x of [c + .06, d - .11]) span(M.frame, x, x + .05, yb + .04, .96, z, z + .05); } }
       for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const x = s < 0 ? A0 : A1; box(g, (i * 5 + f * 3) % 9 < 3 ? M.mintLit : M.mint, x, y + .9, -11.8 + i * 4, .08, 2.3, 2.6); } }
     // 1층 바닥은 두세 계단 높다
     span(M.court, A0, A1, 0, .5, zf - .6, 9.2); span(M.court, A0, A1, 0, .02, 9.2, 13);
@@ -556,18 +562,45 @@ function street(g, plate) {
     face(-87.8, A1 - .8, .5, 3.9, zf - .52, (q, W, H) => { shop(q, W, H, { wall: '#7fa39d', floor: '#3d514f', frame: '#a9adb6', m: [.25, .5, .75], lamps: 0, base: '#3a3c43' }); for (const y of [.33, .66]) R(q, '#a9adb6', 0, H * y, W, 5); T(q, '한진관광', W * .32, H * .24, 34, '#ffffff', { w: 900 }); });
     face(P[0] + .4, P[1] - .4, .5, 3.9, zf - .52, (q, W, H) => { shop(q, W, H, { wall: '#93a8a6', floor: '#4d5a5a', frame: '#a9adb6', m: [.25, .5, .75], lamps: 0, base: '#3a3c43' }); [['치과', '#ffffff', '#1c5fb0'], ['피부과', '#ffe14a', '#7a1010'], ['한의원', '#ffffff', '#1f6b3a'], ['증명·여권', '#f26a1b', '#ffffff'], ['필라테스', '#ffffff', '#b81c5a'], ['약국', '#e03131', '#ffffff'], ['안경', '#ffe14a', '#17181c'], ['네일', '#f7c8d4', '#7a1040']].forEach(([s, bg, fg], i) => { const x = W * (.29 + (i % 4) * .115), y = H * (.08 + Math.floor(i / 4) * .42); R(q, bg, x, y, W * .105, H * .37); [...s].forEach((c, k) => T(q, c, x + W * .0525, y + H * (.05 + k * .07), 22, fg, { w: 900 })); }); });
     // 3층 간판 띠
-    for (const [a, b, s, c] of [[-122.6, -118, '오쥬드한의원', '#e9ecf2'], [-117, -112.4, '서울바른치과의원', '#ffe9a8'], [-110.4, -106.6, '요가미학', '#ffffff'], [-105, -99.2, '증명·여권', '#ff9a3c'], [-95, -89.4, '전자담배', '#ffe14a'], [-87.6, -83, '으뜸50안경', '#ffffff']]) wordsOn(a, b, 8.03, .82, zf - .2, s, c, { size: 64 });
+    for (const [a, b, s, c] of kit ? [] : [[-122.6, -118, '오쥬드한의원', '#e9ecf2'], [-117, -112.4, '서울바른치과의원', '#ffe9a8'], [-110.4, -106.6, '요가미학', '#ffffff'], [-105, -99.2, '증명·여권', '#ff9a3c'], [-95, -89.4, '전자담배', '#ffe14a'], [-87.6, -83, '으뜸50안경', '#ffffff']]) wordsOn(a, b, 8.03, .82, zf - .2, s, c, { size: 64 });
+    // 실제 간판: 층 사이의 띠마다 병원과 가게 이름이 이어진다. [왼쪽, 오른쪽, [글자, 색, 크기]...]
+    const row = (y, l) => { span(M.spandrel, A0, A1, y - .06, .98, zf - .2, zf + .04); for (const [a, b, ...w] of l) { const px = 110; paint(g, (a + b) / 2, y, zf + .07, b - a, .86, (q, W, H) => { let n = 0; const ws = w.map(([t, c, k = 1]) => { q.font = `900 ${H * .84 * k}px ${FONT}`; const m = q.measureText(t).width + 8; n += m; return [t, c, k, m]; }), z = Math.min(1, W / n); let x = (W - n * z) / 2; for (const [t, c, k, m] of ws) { q.save(); q.translate(x + m * z / 2, H * (.5 + (1 - k) * .1)); q.scale(z, 1); q.font = `900 ${H * .84 * k}px ${FONT}`; q.textAlign = 'center'; q.fillStyle = '#0007'; q.fillText(t, 2.5, 3); q.fillStyle = c; q.fillText(t, 0, 0); q.restore(); x += m * z; } }, { clear: true, px, day: .16, night: 1.1 }); } };
+    if (kit) {
+      const Wh = '#eef0f2', Ye = '#ffc928', Gr = '#5fd08a', Re = '#e8604c', Or = '#ff8f3a';
+      row(14.86, [[-126, -119.4, ['에스제이', Re], ['의원 산부인과', Wh, .62]], [-118.6, -110.2, ['●', '#7e9bd0'], ['루시아치과', Ye], ['의원 4F', Ye, .56]], [-109.3, -102.2, ['신 내 과', Gr], ['의원', Ye, .56]], [-101.5, -95.2, ['마음수련', '#c9ccd2']], [-94, -88.6, ['●', Wh], ['순백의원', Wh]], [-87.6, -83, ['✚', Re], ['웰팜약국', Or]]]);
+      row(11.46, [[-126, -119, ['오혜연', '#7fc6b0'], ['산부인과', Re]], [-117.8, -108.8, ['류', Wh], ['소아 청소년', Wh, .56], ['정신과', Wh]], [-107.6, -101.8, ['연세', Ye], ['✿', '#f2a0b4'], ['피부과', Ye]], [-101.3, -95.2, ['비타민', '#7fd3bd'], ['의원', Wh, .8], ['내과·이비인후과', Or, .5]], [-94, -89.4, ['수기 연구소', Wh]], [-87.6, -82.9, ['두피', Wh], ['탈모', Re], ['비듬', Wh]]]);
+      row(8.06, [[-124.4, -118.6, ['●', '#9aa0a8'], ['오쥬드한의원', '#c3c7cd']], [-113.4, -105, ['서울바른치과의원', '#ffe08a'], ['치과교정과', Ye, .6]], [-104.2, -100.8, ['요가미학', Wh]], [-100.1, -95.6, ['증명 · 여권', Or]], [-94.4, -89, ['전자담배', Ye], ['B1', Re, .8]], [-87.6, -82.9, ['으뜸50안경', Wh]]]);
+      // 창에 붙인 글자
+      for (const [a, b, y, t, c] of [[-124.6, -120.6, 9.6, '치  과', '#f2f6f5'], [-117.2, -113, 9.35, '자동차보험 · 산재보험', '#eaf3ef'], [-109.6, -105.6, 9.35, '추나 · 약침', '#eaf3ef'], [-101.8, -98.4, 9.5, '이비인후과', '#eaf3ef']]) paint(g, (a + b) / 2, y, zf - .5, b - a, .9, (q, W, H) => { if (t.length > 6) { R(q, '#e9efec', 0, 0, W, H); T(q, t, W / 2, H * .5, H * .36, '#4f7f74', { w: 700, max: W * .9 }); } else T(q, t, W / 2, H / 2, H * .85, c, { w: 900 }); }, { clear: true, px: 90, day: .02, night: .3 });
+      wordsOn(-88, -83, 6, .7, zf - .46, '세무사', '#e6e8ea', { size: 46 });
+      // 서쪽 모서리에 튀어나온 세로 간판, 실외기, 배수관
+      const flag = [['#c4252e', '#fff', '피부과'], ['#e9ebee', '#1c4f9e', '치과'], ['#c4252e', '#ffe14a', '산부인과'], ['#f2c21a', '#17181c', '내과'], ['#d8402c', '#fff', '정신과'], ['#efeff0', '#c4252e', '약국'], ['#f2c21a', '#17181c', '안경'], ['#1f5e3f', '#fff', '한의원']];
+      span(M.alum, -82.44, -82.34, 4.4, 14.2, zf - .3, zf - .2); flag.forEach(([bg, fg, t], i) => { const y = 16.9 - i * 1.62; for (const s of [-1, 1]) paint(g, -82.3 + s * .13, y, zf + .5, 1.3, 1.5, (q, W, H) => { R(q, bg, 0, 0, W, H); T(q, t, W / 2, H / 2, t.length > 3 ? 30 : 42, fg, { w: 900, max: W * .9 }); }, { ry: s * Math.PI / 2, px: 90 }); span(M.signBox, -82.42, -82.18, y, 1.5, zf - .15, zf + 1.15); });
+      for (const [x, y] of [[-94.6, 5.5], [-120.4, 5.5], [-104.6, 5.5]]) { span(M.white, x - .45, x + .45, y, .7, zf - .3, zf + .06); paint(g, x - .12, y + .04, zf + .07, .6, .6, (q, W, H) => { q.fillStyle = '#3a3d42'; q.beginPath(); q.arc(W / 2, H / 2, W * .48, 0, 7); q.fill(); q.strokeStyle = '#8b8f95'; q.lineWidth = 1.4; for (let r = 6; r < W * .48; r += 4) { q.beginPath(); q.arc(W / 2, H / 2, r, 0, 7); q.stroke(); } }, { clear: true, px: 120, day: 0, night: 0 }); }
+      put('cyl', g, M.steel, A1 - .15, 4, zf + .05, .13, 15, .13);
+    }
     for (const x of [-126, -121.6, -117.2, -113.2, -109.2, -105.2, -100.8, -97, -87, -83.4]) cypress(x, 10.5);
   }
 
   // ---- 338 강남파라곤: 붉은 갈색 석재와 파란 유리, 검은 돌기둥 정문
   {
     const zf = 7.8, h = 27.5, zb = zf - .4;
+    if (kit) { // 실제 모습: 갈색 화강석 5개 층 위로 베이지색 탑이 솟아 있다. 서쪽 끝 칸은 4층부터 베이지색
+      const BX = -37.1, up = 20.4, top = 58; span(M.brown, B0, BX, 0, up, -15, zb); span(M.brown, BX, B1, 0, 13, -15, zb); span(M.brown2, BX, B1, 13, up - 13, -15, zb - .02);
+      span(M.brown2, B0 - .1, B1 + .1, 12.9, .34, -15, zb + .22); span(M.brown2, B0 - .15, B1 + .15, up, .6, -15.1, zb + .3); span(M.brown2, B0, BX, 16.6, .22, -15, zb + .14);
+      span(M.tower, B0 + .9, B1 - .9, up + .6, top - up, -14, zb - .8); for (const x of [-64.6, -55.4, -40.4, -31.2]) span(M.tower, x - 2.6, x + 2.6, up + .6, top - up - 2, zb - .8, zb - .2); span(M.brown2, B0 + .6, B1 - .6, top + .6, .7, -14.3, zb - .5); span(M.brown2, -56, -40, top + 1.2, 5, -10, 1);
+      for (let f = 0; f < 2; f++) for (const [a, b] of [[-66.9, -64], [-63.4, -60.5], [-59.6, -56.8], [-55.6, -53], [-51, -48.4], [-47.6, -45], [-43.4, -41], [-40.3, -37.9], [-36.4, -33.5], [-32.7, -29.8]]) { const y = 13.75 + f * 3.4, z = zb - .02; span(M.awning, a - .1, b + .1, y - .1, 2.2, z, z + .05); span((a * 3 + f * 5 | 0) % 3 ? M.blue : M.blueLit, a, b, y, 2, z, z + .07); for (const u of [0, .5, 1]) span(M.awning, a + (b - a) * u - .045, a + (b - a) * u + .045, y, 2, z, z + .13); for (const v of [0, .66, 1.94]) span(M.awning, a, b, y + v, .07, z, z + .13); span(M.brown2, a - .2, b + .2, y - .24, .16, z, z + .2); }
+      for (const [a, b, y, t, c, k] of [[-43.4, -38.4, 12.0, '포낙보청기', '#59b98a', 62], [-36.3, -30, 12.0, '청담지온유의원', '#eceae4', 58], [-43.2, -38, 8.42, '전당포', '#efe6d6', 60], [-36.4, -29.9, 8.42, '강남연정신건강의학과의원', '#eceae4', 50]]) wordsOn(a, b, y, .74, zb + .16, (q, W, H) => { T(q, t, W / 2 + 2, H / 2 + 3, k, '#0006', { w: 900, max: W * .96 }); T(q, t, W / 2, H / 2, k, c, { w: 900, max: W * .96 }); });
+      for (const [a, b, y, w] of [[-43.36, -41.04, 7.0, ['전당포']], [-55.5, -53.1, 9.2, ['보청기']], [-40.2, -37.9, 9.2, ['보청기']]]) paint(g, (a + b) / 2, y, zb + .1, b - a, 1.2, (q, W, H) => { R(q, '#e8ebea', 0, 0, W, H); w.forEach((t, i) => T(q, t, W / 2, H * (i + .5) / w.length, Math.min(64, H / w.length * .56), '#33383d', { w: 900, max: W * .86 })); for (const u of [.333, .666]) R(q, '#2b2d32', W * u - 3, 0, 6, H); }, { px: 90, day: .02, night: .4 });
+      put('cyl', g, M.frame, -37.25, 0, zb + .12, .11, 20, .11); put('cyl', g, M.frame, B1 - .2, 0, zb + .1, .11, 20, .11);
+      span(M.signBox, B1 - .1, B1 + .06, 3, 9.6, zb + .3, zb + 1.3); [['헬스', '#17181c', '#ffe14a'], ['PT', '#17181c', '#ffffff'], ['보청기', '#e9ebee', '#1f6b3a'], ['정신과', '#e9ebee', '#33383d'], ['의원', '#e9ebee', '#1c4f9e'], ['전당포', '#c4252e', '#ffffff']].forEach(([t, bg, fg], i) => { for (const s of [-1, 1]) paint(g, B1 - .02 + s * .1, 3.1 + i * 1.58, zb + .8, .96, 1.5, (q, W, H) => { R(q, bg, 0, 0, W, H); T(q, t, W / 2, H / 2, 32, fg, { w: 900, max: W * .88 }); }, { ry: s * Math.PI / 2, px: 90 }); });
+    } else {
     span(M.brown, B0, B1, 0, 13, -15, zb); span(M.brown2, B0 + .3, B1 - .3, 13, h - 13, -14.6, zb - .3); span(M.brown2, B0, B1, 13, .4, -15, zf); span(M.brown2, B0 + 1.2, B1 - 1.2, h, .5, -13.6, zb - 1.4); span(M.brown2, -52, -44, h + .5, 2.4, -8, 0);
+    }
     const bays = [[-66.9, -64], [-63.4, -60.5], [-59.6, -56.8], [-55.6, -53], [-43.4, -41], [-40.3, -37.6], [-36.4, -33.5], [-32.7, -29.8]];
-    bays.forEach(([a, b], i) => { for (let f = 0; f < 2; f++) pane(M.blue, M.blueLit, a, b, 5.2 + f * 3.9, 3.1, zb, 3, 2, M.frame, (i * 5 + f * 3) % 7 < 2); });
+    bays.forEach(([a, b], i) => { for (let f = 0; f < 2; f++) pane(M.blue, M.blueLit, a, b, 5.2 + f * 3.9, 3.1, zb, 3, 2, kit ? M.alum : M.frame, (i * 5 + f * 3) % 7 < 2); });
     for (const x of [-68, -60.05, -56.2, -40.65, -37.1, -29.3, -27.6]) span(M.brown, x - .38, x + .38, 0, 13, zb, zf);
-    for (let f = 0; 14.2 + f * 3.2 + 2 < h; f++) for (let i = 0; i < 13; i++) { const x = B0 + 2.4 + i * 3.05; box(g, M.white, x, 14.1 + f * 3.2, zb - .3, 2, 1.9, .14); box(g, (i * 7 + f * 5) % 11 < 4 ? M.blueLit : M.blue, x, 14.2 + f * 3.2, zb - .28, 1.8, 1.7, .16); }
+    if (!kit) for (let f = 0; 14.2 + f * 3.2 + 2 < h; f++) for (let i = 0; i < 13; i++) { const x = B0 + 2.4 + i * 3.05; box(g, M.white, x, 14.1 + f * 3.2, zb - .3, 2, 1.9, .14); box(g, (i * 7 + f * 5) % 11 < 4 ? M.blueLit : M.blue, x, 14.2 + f * 3.2, zb - .28, 1.8, 1.7, .16); }
     for (const x of [B0, B1]) for (let i = 0; i < 6; i++) for (let f = 0; f < 6; f++) box(g, (i * 5 + f * 3) % 9 < 3 ? M.blueLit : M.blue, x, 5.4 + f * 3.6, -12.6 + i * 3.5, .1, 2, 2);
     span(M.court, B0, B1, 0, .16, zb, 9.4); span(M.court, B0, B1, 0, .02, 9.4, 13);
     // 정문
@@ -579,7 +612,7 @@ function street(g, plate) {
     face(-67, -60.6, .16, 3.2, zb + .05, { wall: '#fffaf2', floor: '#d9cbb6', frame: '#ffffff', base: '#ffffff', m: [.12, .3, .5, .7, .88], door: [.51, .69], goods: ['#e7d7c4', '#ffffff', '#cdb79c', '#a98f78'], rows: 2, from: .42, posters: [[.15, .42, .12, .3, '#ffffff', '#555555', ''], [.72, .42, .13, .3, '#f3e4dc', '#8a5a48', '']] });
     board(-67, -60.6, 3.45, .9, zb, (q, W, H) => { R(q, '#fbfaf7', 0, 0, W, H); T(q, 'JOOYOUNG BEAUTY HOUSE', W / 2, H * .44, 34, '#22242a', { sp: 2, max: W * .9 }); T(q, '주영미용실', W / 2, H * .78, 13, '#55585f'); }, { side: M.awning });
     for (let i = 0; i < 24; i++) span(M.white, -66.6 + i * .26, -66.5 + i * .26, .16, .72, 9.5, 9.56); span(M.white, -66.7, -60.5, .74, .08, 9.48, 9.58);
-    face(-59.4, -56.7, .5, 2.7, zb + .05, { wall: '#5d6a78', floor: '#333b45', frame: '#2b2d33', m: [.5], lamps: 3, posters: [[.08, .3, .34, .3, '#ffffff', '#1c5fb0', '매매'], [.58, .3, .34, .3, '#ffffff', '#c4252e', '임대']] }); wordsOn(-59.6, -56.5, 3.5, .62, zb + .06, '강남파라곤 부동산', '#fff1d8', { size: 44 });
+    face(-59.4, -56.7, .5, 2.7, zb + .05, { wall: '#5d6a78', floor: '#333b45', frame: '#2b2d33', m: [.5], lamps: 3, posters: [[.08, .3, .34, .3, '#ffffff', '#1c5fb0', '매매'], [.58, .3, .34, .3, '#ffffff', '#c4252e', '임대']] }); wordsOn(kit ? -59.5 : -59.6, kit ? -56.4 : -56.5, 3.5, .62, kit ? zf : zb + .06, '강남파라곤 부동산', '#fff1d8', { size: 44 });
     face(-55.9, -52.7, .16, 2.9, zb + .05, { wall: '#ffd893', floor: '#8a5a34', menu: { n: 3, bg: '#22304f', fg: '#ffffff' }, counter: '#b0774a', frame: '#f2efe8', base: '#d8cdbd', m: [.58], door: [.6, .95], lamps: 7 });
     board(-55.9, -52.7, 3.4, 1.05, zb, (q, W, H) => { R(q, '#f6f4ee', 0, 0, W, H); R(q, '#1d3767', W * .16, H * .16, W * .68, H * .62); T(q, 'Slow Cali', W / 2, H * .47, 42, '#ffffff', { w: 700 }); }, { side: M.awning }); box(g, M.awning, -54.3, 2.95, zf + .45, 3.2, .06, 1.5, 0, .42);
     face(-43.4, -41, .16, 3.1, zb + .05, { wall: '#e9f0f4', floor: '#a9b2b8', frame: '#3b3e46', m: [.55], door: [.57, .95], lamps: 3, posters: [[.08, .24, .18, .2, '#ffffff', '#1c5fb0', '전세'], [.3, .24, .18, .2, '#ffffff', '#c4252e', '매매'], [.08, .5, .18, .2, '#ffffff', '#c4252e', '임대'], [.3, .5, .18, .2, '#ffffff', '#1c5fb0', '월세']] }); wordsOn(-43.7, -40.9, 3.55, .8, zb + .06, (q, W, H) => { T(q, '금성', W * .24, H / 2, 66, '#ff6a2a', { w: 900 }); T(q, '부동산', W * .72, H / 2, 40, '#fff1c4', { w: 900 }); });
@@ -597,7 +630,7 @@ function street(g, plate) {
 
   // ---- 와일리 서쪽: 인트로 마지막 장면의 오른쪽. 제목을 가리지 않게 2층까지만 세운다. 걷기 화면에는 바로 옆 334만 세운다
   {
-    const cap = (x0, x1, z1, h, m) => { span(m, x0, x1, 0, h, -11, z1); span(M.white, x0 - .1, x1 + .1, h, .22, -11.1, z1 + .1); };
+    const cap = (x0, x1, z1, h, m) => { caps.push([x0, x1, z1, h]); span(m, x0, x1, 0, h, -11, z1); span(M.white, x0 - .1, x1 + .1, h, .22, -11.1, z1 + .1); };
     // 334: 흰 타일 건물, 어두운 개구부와 셔터
     cap(19.6, 33.2, 7.4, 8.4, M.tileW); for (let i = 0; i < 4; i++) { const a = 20.2 + i * 3.25, b = a + 2.7; pane(M.blue, M.blueLit, a, b, 5, 1.9, 7.4, 2, 1, M.frame, i === 2); face(a, b, .1, 3.3, 7.46, i < 2 ? (q, W, H) => { R(q, '#8d9096', 0, 0, W, H); for (let y = 0; y < H; y += 9) R(q, '#777a80', 0, y, W, 3); if (!i) { R(q, '#3a3027', W * .55, H * .26, W * .4, H * .74); R(q, '#c9ccd2', W * .6, H * .6, 4, 22); } } : { wall: '#4b4238', floor: '#2b2622', frame: '#2b2622', m: [.33, .66], lamps: 3 }); } span(M.tileW, 19.6, 33.2, 3.9, .5, 7.4, 7.8);
     if (opt.open) {
@@ -706,7 +739,7 @@ const PL = opt.open ? 104 : 34, PZa = -21, PZb = opt.route ? 45 : 31, E0 = opt.r
   person(g, -4.6, 0, 13.6, 1.6); person(g, -5.5, 0, 13.9, 1.6); person(g, opt.open ? 15.2 : 3.4, .02, opt.open ? 11.2 : 11.6, 3.1); if (opt.open) thrower('start', g, -100.9, 0, 14.5, Math.PI / 2, M.purple); if (!opt.route) person(g, -19, 0, 14, -1.4, M.white); person(g, 15.6, 0, 14.4, 1.3, M.yellow); if (!opt.route) person(g, -25.6, 0, 12.4, 2, M.black);
   carAt(g, 5, -.06, -17.8, 0, M.car2); carAt(g, -13, -.06, -17.8, 0, M.car);
 }
-kit?.street(F[1], { box, cyl, put, paint, R, T, M, tree, carAt, person, PL, E0 });
+kit?.street(F[1], { box, cyl, put, paint, R, T, M, tree, carAt, person, PL, E0, caps });
 // 땅속: 지하층 둘레를 채운 블록
 {
   const top = -SL, bot = -7.9, h = top - bot, b = (x0, x1, z0, z1, y = bot, hh = h) => box(earth, M.soil, (x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, hh, z1 - z0);

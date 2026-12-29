@@ -6,6 +6,7 @@ import { Paper, crumpled, paper, paperMap, paperStuff } from "../real/paper";
 import { createMist } from "../real/mist";
 import { createRain } from "../real/rain";
 import { Hour, Now, between, makeSky } from "../real/sky";
+import { makeStuff } from "../real/stuff";
 import { FILL, LAMPS } from "../real/surface";
 import { Stage, createStage, glowSign } from "../stage";
 import { BRAND, CAM_DAWN, CAM_RISE, CAM_ROAD, Chase, GUST, HERO, HOURS, INTRO, LOOK, PATHS, RAIN, REWIND, CLIMB, Shot, Still, Way } from "./config";
@@ -64,14 +65,14 @@ export type Set3D = Stage & { samples: number; kit: Kit; look: ReturnType<typeof
 const DASHES = 220;
 
 export const build = (width: number, height: number): Set3D => {
-  const kit = createKit(), s = createStage(document.createElement("canvas"), width, height, 45, { route: true, open: true, font: `"${TYPE.fontFamily}"`, kit }), w = s.w, sky = makeSky(s.gl);
+  const kit = createKit(), s = createStage(document.createElement("canvas"), width, height, 45, { route: true, open: true, font: `"${TYPE.fontFamily}"`, kit }), w = s.w, sky = makeSky(s.gl); makeStuff(s.gl);
   colors(w.M); w.scene.add(sky.dome); for (const [l] of w.glow) l.visible = false;
   // 라운지의 실내등 셋. 나머지 층은 고르게 퍼진 빛으로 대신한다
   const lamps = [[-2, 2.9, 2.5], [4.2, 2.9, -4.2], [-6.6, 2.9, -0.9]].map(([x, y, z]) => { const l = new THREE.PointLight("#ffe6c8", 62, 20, 1.8); l.position.set(x, w.Y["1"] + y, z); w.F["1"].add(l); return l; });
   const old = crumpled(5), maps = [paperMap(1), old.map], stuff = paperStuff(BRAND.logo, maps[0], 0.06), P = paper(stuff), g = new THREE.Group(); g.add(P.mesh); w.scene.add(g); stuff.normalMap = old.bend;
   const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.88, toneMapped: false }), DASHES); dash.frustumCulled = false; w.scene.add(dash);
   w.route.walker.visible = w.route.trail.visible = w.route.wide.visible = false;
-  const wetness = ([["road", 0.5, 0.16, 1.7], ["pave", 0.5, 0.2, 1.5], ["court", 0.55, 0.2, 1.5], ["alley", 0.5, 0.2, 1.5], ["line", 0.75, 0.25, 1.3], ["stone", 0.7, 0.45, 1.1]] as [string, number, number, number][]).map(([k, c, r, e]) => { const m = w.M[k]; return { m, c: m.userData.real.clone(), r: m.roughness, e: m.envMapIntensity, to: [c, r, e] as [number, number, number] }; });
+  const wetness = ([["road", 0.5, 0.16, 1.7], ["pave", 0.5, 0.2, 1.5], ["court", 0.55, 0.2, 1.5], ["alley", 0.5, 0.2, 1.5], ["gutter", 0.55, 0.22, 1.5], ["curb", 0.65, 0.3, 1.2], ["line", 0.75, 0.25, 1.3], ["stone", 0.7, 0.45, 1.1]] as [string, number, number, number][]).map(([k, c, r, e]) => { const m = w.M[k]; return { m, c: m.userData.real.clone(), r: m.roughness, e: m.envMapIntensity, to: [c, r, e] as [number, number, number] }; });
   return { ...s, samples: LOOK.samples, kit, sky, look: createLook(s.gl, width, height), hero: { ...P, g, maps }, dash, lamps, sun: w.sun, hemi: w.hemi, rain: createRain(w.scene), mist: createMist(w.scene), wetness };
 };
 
@@ -121,7 +122,7 @@ export const draw = (st: Set3D, f: number, shot: Shot, again = 0, go = 0) => {
   // 간판, 가로등, 창의 불은 어두워질수록 켜지고, 재료 색은 실제 색 그대로 둔다
   w.light(dark, {}, 1); glowSign(st, dark); kit.night(dark); LAMPS.value = dark * 0.9;
   for (const m of Object.values(w.M) as Any[]) if (m?.userData?.real) { m.color.copy(m.userData.real); m.envMapIntensity = m.userData.env ?? m.envMapIntensity; }
-  w.M.purple.emissiveIntensity = 0; w.M.lamp.emissiveIntensity = 5; w.M.warm.emissiveIntensity = 5; w.M.screen.emissiveIntensity = w.M.screen2.emissiveIntensity = 0.62 - 0.27 * dark;
+  w.M.purple.emissiveIntensity = 0; w.M.lamp.emissiveIntensity = 0.12 + 5 * dark; w.M.warm.emissiveIntensity = 5; w.M.screen.emissiveIntensity = w.M.screen2.emissiveIntensity = 0.62 - 0.27 * dark;
   // 비와 젖은 길
   const wetK = road ? span(f, wetFrom + 14, wetFrom + 90) : shot === "rise" ? 0.7 : 0, fall = road ? rainAt(f) : shot === "rise" ? climb.rain(f) : 0; for (const { m, c, r, e, to } of st.wetness) { m.color.copy(c).multiplyScalar(1 + (to[0] - 1) * wetK); m.roughness = r + (to[1] - r) * wetK; m.envMapIntensity = e + (to[2] - e) * wetK; } st.rain(fall, t, pos); st.mist(shot === "rise" ? climb.mist(f) : 0, t, cam, H.p, tint.copy(now.shade).lerp(now.lit, 0.35 + 0.3 * now.world));
   // 해와 하늘
