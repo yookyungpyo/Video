@@ -34,6 +34,7 @@ const Subtitle: React.FC<{ l: Line }> = ({ l }) => {
   return (
     <div style={{ position: "absolute", left: LINE_BOX.left, ...(l.low ? { top: INTRO.height - LINE_BOX.bottom - LINE_BOX.size * (0.62 * 1.2 + 2 * LINE_BOX.lineHeight) } : { top: LINE_BOX.top }), whiteSpace: "nowrap", fontSize: LINE_BOX.size, lineHeight: LINE_BOX.lineHeight, fontWeight: TYPE.weight, letterSpacing: "-0.03em", color,
       textShadow: l.dark ? "none" : GLOW, opacity: k * out, transform: `translateY(${(1 - k) * 18}px)` }}>
+      {l.deep && <div style={{ position: "absolute", inset: "-150px -190px -130px -260px", zIndex: -1, background: "radial-gradient(closest-side, rgba(12,14,20,.7), rgba(12,14,20,.62) 45%, rgba(12,14,20,.3) 75%, rgba(12,14,20,0))" }} />}
       {l.year && <div style={{ fontSize: LINE_BOX.size * 0.62, lineHeight: 1.2, letterSpacing: "0.01em", color: BRAND.year, margin: "0 0 4px 4px" }}>{l.year}</div>}
       {l.text.split("\n").map((ln, i) => (
         <div key={i} style={{ minHeight: "1.3em" }}>

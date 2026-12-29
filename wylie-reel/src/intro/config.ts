@@ -18,17 +18,17 @@ export const TITLE = { enabled: true, year: "2027", name: "컨버전스", sub: "
 /** 와일리 로고 색 (공식 홈페이지의 logo_purple.svg). 비행기와 형광펜에 쓴다. on: 형광펜 위의 글자, year: 연도(어두운 배경에서 읽히게 같은 색을 밝힌 것) */
 export const BRAND = { logo: "#7D23F4", on: "#FFFFFF", year: "#E3D5FF" };
 /** 마지막 문구. 이 화면에 멈춘 채 발표로 넘어갑니다. at: 줄마다 뜨는 프레임, sizes, indent: 줄마다 글자 크기와 왼쪽 들여쓰기(두 줄의 양 끝이 맞게 잡은 값. 문구를 바꾸면 다시 맞춘다), **강조** = 로고 색 형광펜 */
-export const ENDING = { enabled: true, lines: ["**Redesign!**", "Think Bigger"], at: [2775, 2800], left: 968, top: 170, sizes: [178, 136], indent: [0, 18] };
+export const ENDING = { enabled: true, lines: ["**Refounding!**", "Think Bigger"], at: [2775, 2800], left: 968, top: 188, sizes: [144, 136], indent: [0, 18] };
 
-/** 자막: **강조** = 로고 색 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, low: 화면 아래쪽에 놓기 */
-export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; year?: string };
+/** 자막: **강조** = 로고 색 형광펜, \n = 줄바꿈. year: 위에 붙는 연도, low: 화면 아래쪽에 놓기, deep: 글자 뒤를 더 눌러 간판 글자와 섞이지 않게 하기 */
+export type Line = { text: string; from: number; to: number; dark?: boolean; low?: boolean; deep?: boolean; year?: string };
 export const LINES: Line[] = [
   { text: "“창업할 줄은 꿈에도 몰랐고,\n**계획도 없었어요**”", from: 20, to: 142 },
   { text: "어둠 속을, **하나하나 더듬으며**\n올라왔습니다.", from: 150, to: 268 },
   { year: "2006", text: "**Wylie**는 이렇게 시작되었습니다.", from: 296, to: 446 },
-  { year: "2009", text: "스마트폰 도입 시기,\n누구보다 App 구축에\n**빠르게 도전**했습니다.", from: 462, to: 660 },
-  { year: "2018", text: "우리는 항상 낯선 곳에\n**도전**해 왔습니다.", from: 738, to: 862 },
-  { year: "2020", text: "첫 연매출 100억까지, **15년.**", from: 870, to: 984 },
+  { year: "2009", text: "스마트폰 도입 시기,\n누구보다 App 구축에\n**빠르게 도전**했습니다.", from: 462, to: 660, deep: true },
+  { year: "2018", text: "우리는 항상 낯선 곳에\n**도전**해 왔습니다.", from: 738, to: 862, deep: true },
+  { year: "2020", text: "첫 연매출 100억까지, **15년.**", from: 870, to: 984, deep: true },
   { year: "2020 – 2023", text: "어려운 코로나도,\n**함께** 견뎌 왔습니다.", from: 1008, to: 1142, low: true },
   { year: "2023", text: "**함께였기에** 버텼습니다.", from: 1160, to: 1268 },
   { year: "2025", text: "“단순 대행으로는 더 이상\n**살아남기 어렵습니다**”", from: 1540, to: 1626 },
