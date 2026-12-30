@@ -27,13 +27,14 @@ export const Scene03: React.FC<{ f: number }> = ({ f }) => {
         <SpeedLines x={90} y={OY + 372 * S} w={330} h={44 * S} travel={travel * 2.2} n={3} sw={13} />
         <Panel x={OX} y={OY} s={S}>
           <Cut panel="03" name="mill" />
+          <Cut panel="03" name="console" />
           <g stroke={WHITE} strokeWidth={3} strokeLinecap="round">{Array.from({ length: 9 }, (_, i) => { const x = 28 + ((((i * 26 - travel * 0.5) % 234) + 234) % 234); return <line key={i} x1={x} y1={453} x2={x - 9} y2={453} />; })}</g>
-          <Cut panel="03" name="legB" transform={tf(104, 316, -36 * c, 1, 1, 0, bob * 0.5)} />
-          <g transform={ride}><Cut panel="03" name="torso" /></g>
-          <Cut panel="03" name="legF" transform={tf(118, 318, 30 * c, 1, 1, 0, bob * 0.5)} />
-          <g transform={`${ride} ${tf(200, 250, 1.6 * Math.sin(2 * phase - 0.9), 1, 1, 0, 2.2 * Math.cos(2 * phase - 0.9))}`}><Cut panel="03" name="papers" /></g>
-          <g transform={`${ride} ${tf(116, 188, 2.2 * Math.sin(phase - 0.5))}`}><Cut panel="03" name="head" /></g>
-          <Cut panel="03" name="ticks" transform={`${ride} ${tf(160, 100, 0, 0.92 + 0.1 * Math.abs(Math.sin(phase)))}`} />
+          <Cut panel="03" name="legB" transform={tf(86, 318, -28 * c, 1, 1, 0, bob * 0.5)} />
+          <Cut panel="03" name="legF" transform={tf(112, 306, 22 * c, 1, 1, 0, bob * 0.5)} />
+          <g transform={`${ride} ${tf(120, 300, 1.2 * Math.sin(phase - 0.4))}`}>
+            <Cut panel="03" name="upper" />
+            <Cut panel="03" name="ticks" transform={tf(160, 100, 0, 0.92 + 0.1 * Math.abs(Math.sin(phase)))} />
+          </g>
         </Panel>
       </WhipPan>
     </WhipPan>

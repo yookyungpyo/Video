@@ -40,8 +40,7 @@ export const Scene09: React.FC<{ f: number }> = ({ f }) => {
       <g transform={`translate(${C9[0]} ${C9[1]}) scale(${z.toFixed(4)})`}>
         {back.map(pile)}
         <g transform={`translate(0 -50) scale(${SD}) translate(${-DB.cx} ${-DB.cy})`}>
-          <Cut panel="09" name="desk" transform={`translate(0 ${(typing * 0.5 * Math.sin(t * 1.4)).toFixed(2)})`} />
-          <Cut panel="09" name="head" transform={tf(116, 230, -9 * up + typing * 1.5 * Math.sin(t / 3), 1, 1, 0, -1.5 * up)} />
+          <Cut panel="09" name="desk" transform={tf(150, 340, -2.2 * up, 1, 1, 0, typing * 0.5 * Math.sin(t * 1.4))} />
         </g>
         {PILES.map((p, i) => { const u = clamp((t - (p.at - 6)) / 6); return u > 0 && u < 1 ? <Document key={i} x={mix(star[0], p.x, u)} y={mix(star[1], p.y - 150, u) - 110 * Math.sin(Math.PI * u)} size={mix(70, 150, u)} rot={-30 + 30 * u} /> : null; })}
         <AICharacter x={star[0]} y={star[1]} size={150} f={t} k={1 + 0.14 * PILES.reduce((m, p) => Math.max(m, swell(t, p.at - 6, 2)), 0)} />

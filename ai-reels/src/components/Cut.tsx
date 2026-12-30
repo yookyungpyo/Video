@@ -4,8 +4,9 @@ import { BLACK, BLUE, WHITE } from "../config/colors";
 
 /** The storyboard's art as paper cut-outs. Every layer of a panel (scripts/layers.py) is three shapes — a white body,
  *  its blue, its black — in the panel's own coordinates. Layers are rigid: they are moved, turned and scaled, never bent. */
-type Layer = { n: string; k: string; b: string; w?: string; box: number[] };
-const ART = raw as unknown as Record<string, { w: number; h: number; layers: Layer[] }>;
+type Layer = { n: string; k: string; b: string; w?: string; s?: string; box: number[] };
+const ART = raw as unknown as Record<string, { w: number; h: number; layers: Layer[]; rows?: number[][] }>;
+export const rowsOf = (panel: string) => ART[panel].rows ?? [];
 export const layer = (panel: string, name: string): Layer => {
   const l = ART[panel].layers.find((x) => x.n === name);
   if (!l) throw new Error(`no layer ${panel}/${name}`);
@@ -22,6 +23,8 @@ export const Cut: React.FC<{ panel: string; name: string; body?: boolean; blue?:
     </g>
   );
 };
+/** the shape of a screen or a lens (a clip path for what is shown in it) */
+export const ScreenClip: React.FC<{ id: string; panel: string; name: string }> = ({ id, panel, name }) => <defs><clipPath id={id}><path d={layer(panel, name).s ?? ""} /></clipPath></defs>;
 /** several layers of one panel, back to front */
 export const Cuts: React.FC<{ panel: string; names: string[] }> = ({ panel, names }) => <>{names.map((n) => <Cut key={n} panel={panel} name={n} />)}</>;
 /** turn / scale about a point, then move: the transform of a cut-out part (angles in degrees) */

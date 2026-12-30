@@ -35,8 +35,8 @@ export const Scene05: React.FC<{ f: number }> = ({ f }) => {
     <g>
       <g transform={tf(ph[0], ph[1], 0, zout)}>
         <Panel x={0} y={OY} s={S}>
-          <Cut panel="05" name="designer" transform={`translate(0 ${(0.7 * Math.sin(f / 9)).toFixed(2)})`} />
-          <Cut panel="05" name="tablet" />
+          <Cut panel="05" name="set" />
+          <Smartphone t={f - GAME_T0} rabbit={f >= GAME_T0} />
           {f < 398 ? (
             <g fill="none" stroke={BLACK} strokeWidth={ART.width} strokeLinecap="round" strokeLinejoin="round">
               {ART.rabbit.map((s, i) => {
@@ -54,8 +54,7 @@ export const Scene05: React.FC<{ f: number }> = ({ f }) => {
             </g>
           ) : null}
           <Cut panel="05" name="tticks" transform={tf(130, 430, 0, step(f, 398, 1.6, 0.5))} />
-          <Cut panel="05" name="penhand" transform={tf(40, 380, busy * 3.2 * Math.sin(f * 1.1), 1, 1, busy * 3 * Math.sin(f * 0.83) + 5 * smooth(seg(f, 400, 410)), busy * 2.4 * Math.cos(f * 1.27) - 7 * smooth(seg(f, 400, 410)))} />
-          <Smartphone t={f - GAME_T0} rabbit={f >= GAME_T0} />
+          <Cut panel="05" name="penhand" transform={tf(26, 386, busy * 2.2 * Math.sin(f * 1.1) - 3 * smooth(seg(f, 400, 410)), 1, 1, busy * 1.2 * Math.sin(f * 0.83), busy * 1.0 * Math.cos(f * 1.27))} />
           <Cut panel="05" name="ticks" transform={tf(136, 44, 0, step(f, GAME_T0, 1.5, 0.45))} />
           {f >= 413 && f < GAME_T0 + 8 ? <path d={`M${P0[0]} ${P0[1]}Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`} fill="none" stroke={BLUE} strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray={`${Math.max(0.001, u - seg(f, 420, GAME_T0 + 8))} 2`} strokeDashoffset={-seg(f, 420, GAME_T0 + 8)} /> : null}
           {f >= 413 && f < GAME_T0 ? <RabbitCharacter x={jx} y={jy} size={mix(96, 52, u)} rot={mix(-38, -8, u)} sx={1 + 0.1 * Math.sin(Math.PI * u)} sy={1 - 0.06 * Math.sin(Math.PI * u)} /> : null}

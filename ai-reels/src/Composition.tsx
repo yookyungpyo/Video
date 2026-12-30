@@ -15,11 +15,11 @@ import { Scene08 } from "./scenes/Scene08";
 import { Scene09 } from "./scenes/Scene09";
 import { Scene10 } from "./scenes/Scene10";
 
-export const Film: React.FC<{ sound?: boolean; captions?: boolean }> = ({ sound = true, captions: show = true }) => {
+export const Film: React.FC<{ sound?: boolean; captions?: boolean; bg?: string }> = ({ sound = true, captions: show = true, bg = WHITE }) => {
   const f = useCurrentFrame();
   captions.on = show;
   return (
-    <AbsoluteFill style={{ background: WHITE }}>
+    <AbsoluteFill style={{ background: bg }}>
       <style>{fontCss}</style>
       {sound ? <Audio src={staticFile("audio/sfx.m4a")} /> : null}
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
@@ -34,7 +34,7 @@ export const Film: React.FC<{ sound?: boolean; captions?: boolean }> = ({ sound 
         <Scene10 f={f} />
         <Scene04 f={f} />
         {/* Reels: the top 350 px stay empty, whatever the camera does */}
-        <rect x={0} y={0} width={W} height={350} fill={WHITE} />
+        <rect x={0} y={0} width={W} height={350} fill={bg} />
       </svg>
     </AbsoluteFill>
   );

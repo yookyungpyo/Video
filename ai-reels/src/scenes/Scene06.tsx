@@ -1,7 +1,7 @@
 import React from "react";
-import { Cut, Panel, tf } from "../components/Cut";
+import { Cut, Panel, ScreenClip, tf } from "../components/Cut";
 import { KineticText } from "../components/KineticText";
-import { GameScreen } from "../components/Smartphone";
+import { Game } from "../components/Smartphone";
 import { outCubic, seg, smooth, step, swell } from "../components/motion";
 import { K } from "../config/timeline";
 import { GAME_T0 } from "./Scene05";
@@ -23,17 +23,15 @@ export const Scene06: React.FC<{ f: number }> = ({ f }) => {
     <g>
       <g transform={tf(PH[0] * K, OY + PH[1] * K, 0, z)}>
         <Panel x={0} y={OY} s={K}>
-          <Cut panel="06" name="body" />
           <Cut panel="06" name="designer" transform={`translate(0 ${(0.5 * Math.sin(t / 10)).toFixed(2)})`} />
-          <g transform={tf(60, 305, 4 - 6.5 * turn, 1, 1, 0, -hop)}>
-            <Cut panel="06" name="head" />
-            <Cut panel="06" name="pupilL" transform={tf(71, 216, 0, wide, wide, 1 + 3.5 * turn, 4 - 4.5 * turn)} />
-            <Cut panel="06" name="pupilR" transform={tf(112, 220, 0, wide, wide, 1 + 3 * turn, 4 - 4.5 * turn)} />
-            <Cut panel="06" name="mouth" transform={tf(71, 270, 0, 0.7 + 0.3 * turn, 0.5 + 0.5 * step(t, 506, 1.8, 0.5))} />
+          <g transform={tf(40, 519, 1.6 - 2.6 * turn, 1, 1, 2.5 * jab, -hop)}>
+            <Cut panel="06" name="man" />
+            <ScreenClip id="scr06" panel="06" name="screen" />
+            <g clipPath="url(#scr06)"><g transform={`translate(${PH[0]} ${PH[1]}) rotate(11.5) scale(0.56)`}><Game t={t - GAME_T0} /></g></g>
+            <Cut panel="06" name="pupilL" transform={tf(71, 216, 0, wide, wide, 1 + 2.5 * turn, 3 - 3.5 * turn)} />
+            <Cut panel="06" name="pupilR" transform={tf(112, 220, 0, wide, wide, 1 + 2 * turn, 3 - 3.5 * turn)} />
+            <Cut panel="06" name="mouth" transform={tf(71, 270, 0, 0.75 + 0.25 * turn, 0.55 + 0.45 * step(t, 506, 1.8, 0.5))} />
           </g>
-          <Cut panel="06" name="phone" />
-          <g transform={`translate(${PH[0]} ${PH[1]}) rotate(11.5) scale(0.5 0.535)`}><GameScreen t={t - GAME_T0} clipId="g06" round={20} /></g>
-          <Cut panel="06" name="point" transform={`translate(${(7 * jab).toFixed(2)} ${(-1.5 * jab).toFixed(2)})`} />
           <Cut panel="06" name="ticks" transform={tf(105, 110, 0, step(t, 509, 1.6, 0.45))} />
         </Panel>
       </g>

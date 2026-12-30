@@ -1,9 +1,9 @@
 import React from "react";
-import { Cut, Panel, tf } from "../components/Cut";
+import { Cut, Panel, ScreenClip, tf } from "../components/Cut";
 import { Document } from "../components/Document";
 import { KineticText } from "../components/KineticText";
 import { Burst } from "../components/MotionLines";
-import { GameScreen } from "../components/Smartphone";
+import { Game } from "../components/Smartphone";
 import { inCubic, seg, step, swell } from "../components/motion";
 import { BLUE } from "../config/colors";
 import { K } from "../config/timeline";
@@ -27,20 +27,17 @@ export const Scene08: React.FC<{ f: number }> = ({ f }) => {
       <g transform={`${tf(PIE8[0], PIE8[1], 0, zin)} ${tf(540, 1380, 0, punch)}`}>
         <Panel x={0} y={OY} s={K}>
           <g transform={`translate(${(3 * side).toFixed(2)} 0)`}>
-            <defs>
-              <clipPath id="lensL"><circle cx={L.x} cy={L.y} r={L.r + 1.5} /></clipPath>
-              <clipPath id="lensR"><circle cx={R.x} cy={R.y} r={R.r + 1.5} /></clipPath>
-            </defs>
+            <Cut panel="08" name="face" />
+            <ScreenClip id="lensL" panel="08" name="lensL" />
+            <ScreenClip id="lensR" panel="08" name="lensR" />
             <g clipPath="url(#lensL)">
-              <circle cx={L.x} cy={L.y} r={L.r + 2} fill={BLUE} />
-              <g transform={`translate(${L.x + 6} ${L.y - 6}) scale(1.36)`}><GameScreen t={t - GAME_T0} clipId="g08" round={0} /></g>
+              <g transform={`translate(${L.x + 6} ${L.y - 6}) scale(1.36)`}><Game t={t - GAME_T0} /></g>
             </g>
             <g clipPath="url(#lensR)">
-              <circle cx={R.x} cy={R.y} r={R.r + 2} fill={BLUE} />
+              <rect x={R.x - 120} y={R.y - 120} width={240} height={240} fill={BLUE} />
               {[4, 3, 2, 1, 0].map((i) => <Document key={i} x={R.x - 2 + ((n + i) % 2 ? 2.5 : -2) + i * 0.6} y={R.y + 10 + i * 4.2} size={84} rot={8 + ((n + i) % 3) * 2 - 2} />)}
               <Document x={R.x - 1} y={R.y + 8 - 130 * (1 - inCubic(Math.min(1, drop * 1.5)))} size={84} rot={8 - 10 * (1 - drop)} sy={drop > 0.67 ? 1 - 0.1 * Math.sin(Math.PI * (drop - 0.67) / 0.33) : 1} />
             </g>
-            <Cut panel="08" name="face" />
             <Cut panel="08" name="browL" transform={`translate(0 ${(-3.5 * Math.max(0, -side) - 4 * swell(f, HIT, 2)).toFixed(2)})`} />
             <Cut panel="08" name="browR" transform={`translate(0 ${(-3.5 * Math.max(0, side) - 4 * swell(f, HIT, 2)).toFixed(2)})`} />
             <Cut panel="08" name="mouth" transform={tf(140, 412, 0, 0.82 + 0.18 * step(f, HIT, 1.4, 0.5))} />

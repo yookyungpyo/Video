@@ -10,7 +10,7 @@ import { WhipPan } from "../transitions/WhipPan";
 
 /** SCENE 04 · 00:06.6–00:11.6 · the trap of productivity. He types, the star helps, and plans pile up: one, three, ten,
  *  thirty — faster and faster, until the camera has to climb after the pile. Every sheet carries the same blue pie chart. */
-const OY = 117, BASE = 462 * K + OY, TB = boxOf("04", "tile"), TH = TB.h * K * 0.95, PILE_X = TB.cx * K;
+const OY = 117, BASE = 462 * K + OY, TB = boxOf("04", "tile"), TH = TB.h * K * 0.9, PILE_X = TB.cx * K + 14;
 /** height of the pile in tiles: slow at first, then it runs away */
 const KEYS: [number, number][] = [[206, 0], [228, 1], [250, 2], [270, 3.2], [288, 4.4], [304, 5.4], [320, 7.2], [338, 10.5], [352, 14]];
 const pile = (f: number) => { let i = 0; while (i < KEYS.length - 2 && f > KEYS[i + 1][0]) i++; const [a, b] = [KEYS[i], KEYS[i + 1]]; return mix(a[1], b[1], clamp((f - a[0]) / (b[0] - a[0]))); };
@@ -34,15 +34,15 @@ export const Scene04: React.FC<{ f: number }> = ({ f }) => {
             {Array.from({ length: n }, (_, i) => {
               const y = BASE - (i + 1) * TH;
               if (y + cam > 1960 || y + cam < 300) return null;
-              return <g key={i} transform={`translate(${(i % 2 ? 6 : -4)} ${(y - TB.y0 * K).toFixed(1)}) scale(${K})`}><Cut panel="04" name="tile" /></g>;
+              return <g key={i} transform={`translate(${14 + (i % 2 ? 4 : 0)} ${(y - TB.y0 * K).toFixed(1)}) scale(${K})`}><Cut panel="04" name="tile" /></g>;
             })}
           </g>
           <Panel x={0} y={OY} s={K}>
-            <Cut panel="04" name="body" />
-            <g transform={tf(64, 360, 1.6 * Math.sin(f / 3.3) - 2 * happy)}><Cut panel="04" name="head" /></g>
-            <Cut panel="04" name="laptop" />
-            <Cut panel="04" name="hands" transform={`translate(${(0.8 * Math.sin(f * 1.3)).toFixed(2)} ${(f % 4 < 2 ? -1.4 : 1.2).toFixed(2)})`} />
-            <Cut panel="04" name="ticks" transform={tf(130, 258, 0, 0.9 + 0.15 * Math.abs(Math.sin(f / 2.5)))} />
+            <g transform={tf(40, 519, 0.5 * Math.sin(f / 3.3) - 0.8 * happy)}>
+              <Cut panel="04" name="man" />
+              <Cut panel="04" name="hands" transform={`translate(${(0.6 * Math.sin(f * 1.3)).toFixed(2)} ${(f % 4 < 2 ? -1.3 : 1.1).toFixed(2)})`} />
+              <Cut panel="04" name="ticks" transform={tf(130, 258, 0, 0.9 + 0.15 * Math.abs(Math.sin(f / 2.5)))} />
+            </g>
           </Panel>
         </g>
         <Document x={PILE_X - 6} y={top - 34} size={318} rot={-7 + 2 * swell(h % 1 * 9, 0, 2)} sy={1 - 0.1 * Math.exp(-(h % 1) * 5)} />
