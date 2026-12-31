@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { CLAUDE_ITEMS, GPT_ITEMS, Item, QUESTION } from "./data";
+import { Backdrop, Seasons } from "./Backdrop";
 import { loadFonts } from "./fonts";
 import { Ask, Breadth, Frame, GP, Share, Speed } from "./graphics/Claude";
 import { Boundary, Future, Pipeline, Quotes, Stairs } from "./graphics/Gpt";
@@ -35,7 +36,7 @@ const ItemBody: React.FC<{ item: Item; t: number; D: number; c: Theme }> = ({ it
 };
 
 /** five answers of one model: who is answering, which of the five, how far along */
-const Section: React.FC<{ f: number; starts: number[]; items: Item[]; c: Theme; name: string }> = ({ f, starts, items, c, name }) => {
+const Section: React.FC<{ f: number; starts: number[]; items: Item[]; c: Theme; name: string; seasons?: boolean }> = ({ f, starts, items, c, name, seasons }) => {
   const a = starts[0], b = starts[starts.length - 1];
   if (f < a || f >= b) return null;
   let i = 0; while (f >= starts[i + 1]) i++;
@@ -51,6 +52,7 @@ const Section: React.FC<{ f: number; starts: number[]; items: Item[]; c: Theme; 
         {i > 0 ? <div style={{ position: "absolute", left: 0, top: 0, transform: `translateY(${(-roll * 105).toFixed(2)}%)` }}>{items[i - 1].num}</div> : null}
         <div style={{ position: "absolute", left: 0, top: 0, transform: `translateY(${((1 - roll) * 105 - go * 105).toFixed(2)}%)` }}>{items[i].num}</div>
       </div>
+      {seasons ? <Seasons f={f} c={c} show={Math.min(1, come) * (1 - go)} /> : null}
       <ItemBody key={i} item={items[i]} t={t} D={D} c={c} />
     </>
   );
@@ -116,7 +118,7 @@ const Bridge: React.FC<{ f: number }> = ({ f }) => {
 /** both lists once more, and what they add up to */
 const Outro: React.FC<{ f: number }> = ({ f }) => {
   if (f < T.outro[0]) return null;
-  const c = GPT, t = f - T.outro[0], warm = "#EE8259";
+  const c = GPT, t = f - T.outro[0], warm = CLAUDE.accent;
   const groups: [string, string, Item[]][] = [["Claude의 실제 답변", warm, CLAUDE_ITEMS], ["GPT의 실제 답변", c.accent, GPT_ITEMS]];
   const line = outExpo(seg(t, 92, 116));
   let n = 0;
@@ -146,20 +148,20 @@ const Grid: React.FC<{ f: number; c: Theme }> = ({ f, c }) => (
   <AbsoluteFill style={{ backgroundImage: `radial-gradient(${c.soft} 2.6px, transparent 3.2px)`, backgroundSize: "60px 60px", backgroundPosition: `${(30 + f * 0.12).toFixed(2)}px ${(30 - f * 0.2).toFixed(2)}px`, opacity: 0.55 }} />
 );
 
-export const Film: React.FC<{ sound?: boolean }> = ({ sound = true }) => {
+export const Film: React.FC<{ sound?: boolean; photos?: boolean }> = ({ sound = true, photos = true }) => {
   const f = useCurrentFrame();
   const wipe = 2500 * outExpo(seg(f, T.bridge[0] - 1, T.bridge[0] + 30));
   return (
     <AbsoluteFill style={{ background: CLAUDE.bg, fontFamily: FONT }}>
-      <Grid f={f} c={CLAUDE} />
+      {photos ? <Backdrop f={f} c={CLAUDE} half={0} /> : <Grid f={f} c={CLAUDE} />}
       {sound ? <Audio src={staticFile("sfx/mix.m4a")} /> : null}
       <Intro f={f} />
-      <Section f={f} starts={T.claude} items={CLAUDE_ITEMS} c={CLAUDE} name="Claude의 실제 답변" />
+      <Section f={f} starts={T.claude} items={CLAUDE_ITEMS} c={CLAUDE} name="Claude의 실제 답변" seasons={photos} />
       {f >= T.bridge[0] - 1 ? (
         <AbsoluteFill style={{ background: GPT.bg, clipPath: f < T.bridge[0] + 30 ? `circle(${wipe.toFixed(1)}px at ${W / 2}px ${H - 350}px)` : undefined }}>
-          <Grid f={f} c={GPT} />
+          {photos ? <Backdrop f={f} c={GPT} half={1} /> : <Grid f={f} c={GPT} />}
           <Bridge f={f} />
-          <Section f={f} starts={T.gpt} items={GPT_ITEMS} c={GPT} name="GPT의 실제 답변" />
+          <Section f={f} starts={T.gpt} items={GPT_ITEMS} c={GPT} name="GPT의 실제 답변" seasons={photos} />
           <Outro f={f} />
         </AbsoluteFill>
       ) : null}

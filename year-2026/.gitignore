@@ -5,3 +5,4 @@ __pycache__/
 work/
 output/*.mp4
 public/sfx/*.wav
+public/photos/

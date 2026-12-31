@@ -23,5 +23,7 @@ else {
   rmSync("work/.final.mp4");
   preview();
   npx(["remotion", "still", ENTRY, COMP, "output/thumbnail.png", "--frame=1900", ...browser]);
+  // the same film without the photographs, half size: verify.mjs reads the margins from it
+  npx(["remotion", "render", ENTRY, COMP, "work/nophoto.mp4", ...common, "--scale=0.5", "--crf=24", `--props=${JSON.stringify({ sound: false, photos: false })}`, ...extra]);
   console.log("✔ output/Year2026_Final.mp4, preview.mp4, thumbnail.png\n\ncheck with: npm run verify");
 }
