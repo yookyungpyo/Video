@@ -45,7 +45,7 @@ def fields(panel, bleed):
     """how black and how blue every point is (0 … 1), at UP times the size; `bleed` repeats the edge columns/rows outwards"""
     a = np.asarray(panel).astype(float)
     l, r, t, b = (bleed.get(k, 0) for k in ("left", "right", "top", "bottom"))
-    if l or r or t or b: a = np.pad(a, ((t, b), (l, r), (0, 0)), mode="edge")
+    if l or r or t or b: a = np.pad(a, ((t, b), (l, r), (0, 0)), mode="constant", constant_values=255) if bleed.get("white") else np.pad(a, ((t, b), (l, r), (0, 0)), mode="edge")
     im = Image.fromarray(a.astype(np.uint8)).resize((a.shape[1] * UP, a.shape[0] * UP), Image.BICUBIC)
     a = np.asarray(im).astype(float)
     mx = a.max(axis=2)
@@ -123,6 +123,8 @@ def trace(panel, key):
         if not (l.get("poly") and l.get("comp")): continue
         inside = np.bincount(lab[raster(l["poly"], shape, off)], minlength=n + 1)
         take = (inside > 0.5 * size) & (np.arange(n + 1) > 0) & (comp_owner < 0)
+        if l.get("only") == "blue": take &= np.arange(n + 1) > nk          # only the blue pieces (a splash inside a black outline)
+        if l.get("only") == "black": take &= np.arange(n + 1) <= nk
         comp_owner[take] = i
     claimed = comp_owner[lab] >= 0
     owner[claimed] = comp_owner[lab][claimed]
@@ -140,8 +142,18 @@ def trace(panel, key):
         wide = ndi.binary_dilation(mine, iterations=l.get("grow", 3))           # neighbours of one colour overlap by a hair: no seam between cut-outs
         if not l.get("comp") and not l.get("copy"): wide &= ~ndi.binary_dilation(claimed & (owner != i), iterations=6)   # … but never the rim of a whole piece that belongs to someone else
         k = np.where(wide, black, 0.0); b = np.where(wide, np.maximum(blue, bext.astype(float) * 0.75), 0.0)
+        if l.get("fillb"): b = np.maximum(b, raster(l["fillb"], shape, off).astype(float))
         if l.get("fillk"): k = np.maximum(k, raster(l["fillk"], shape, off).astype(float))   # black that was hidden under another layer
         if l.get("noblue"): b = b * 0.0
+        if l.get("blue_inside"):                                                # a figure standing on a blue ground: only the blue its own outline encloses
+            kk = ndi.binary_closing(np.pad(k > 0.5, 12, constant_values=False), iterations=3)[12:-12, 12:-12]
+            ww = np.zeros_like(kk); bl = spec.get("bleed", {})
+            for side in l.get("open", spec.get("open", [])):
+                if side == "bottom": ww[-15:, :] = True
+                if side == "top": ww[:15, :] = True
+                if side == "left": ww[:, max(0, bl.get("left", 0) * UP - 15): max(15, bl.get("left", 0) * UP)] = True
+                if side == "right": ww[:, kk.shape[1] - bl.get("right", 0) * UP: kk.shape[1] - bl.get("right", 0) * UP + 15] = True
+            b = np.where(ndi.binary_fill_holes(kk | ww), b, 0.0)
         if l.get("noblack"): k = k * 0.0
         ink = (k > 0.5) | (b > 0.5)
         if not ink.any() and not l.get("body"): continue
@@ -151,12 +163,13 @@ def trace(panel, key):
             src = ink.copy()
             if l.get("closed"): src |= raster_lines(l["closed"], shape, off)   # lines that only close the body where its outline is open
             shut = ndi.binary_closing(np.pad(src, 12, constant_values=False), iterations=l.get("close", 3))[12:-12, 12:-12]
-            wall = np.zeros_like(shut); T = 15                                  # the panel edges that cut the thing close it: a wall 2.5 px thick
+            wall = np.zeros_like(shut); T = 15                                  # the panel edges that cut the thing close it: a wall 2.5 px thick, just outside the panel
+            bl = spec.get("bleed", {}); x0 = bl.get("left", 0) * UP; x1 = shut.shape[1] - bl.get("right", 0) * UP; y0 = bl.get("top", 0) * UP; y1 = shut.shape[0] - bl.get("bottom", 0) * UP
             for side in l.get("open", spec.get("open", [])):
-                if side == "bottom": wall[-T:, :] = True
-                if side == "top": wall[:T, :] = True
-                if side == "left": wall[:, :T] = True
-                if side == "right": wall[:, -T:] = True
+                if side == "bottom": wall[y1 - T if y1 == shut.shape[0] else y1: y1 if y1 == shut.shape[0] else y1 + T, :] = True
+                if side == "top": wall[0 if y0 == 0 else y0 - T: T if y0 == 0 else y0, :] = True
+                if side == "left": wall[:, 0 if x0 == 0 else x0 - T: T if x0 == 0 else x0] = True
+                if side == "right": wall[:, x1 - T if x1 == shut.shape[1] else x1: x1 if x1 == shut.shape[1] else x1 + T] = True
             inner = ndi.binary_fill_holes(shut | wall) & ~wall
             body = inner | (ndi.binary_dilation(inner, iterations=T + 2) & wall)   # … and of the wall only what lies against the thing
             if not l.get("comp") and l.get("poly"): body &= (wide | ink)

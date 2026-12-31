@@ -17,12 +17,10 @@ export const Scene06: React.FC<{ f: number }> = ({ f }) => {
   if (f < 277 || f >= 375) return null;
   const talk = mix(0.5, 1.5, seg(f, 292, 350)) * (1 - seg(f, 352, 360));
   const lift = step(f, 344, 3, 0.6), thrown = f >= T.launch;
-  const u = inCubic(seg(f, T.launch, 375));
-  const from = at(P, 236, 236);
   return (
     <g>
       <In p={P}>
-        <g transform={tf(230, 480, -1.5 * lift + 5 * swell(f, T.launch - 1, 2), 1, 1, 0, -5 * lift)}><Cut panel="06" name="second" />{thrown ? <path d="M186 249L282 216L262 247L246 254L232 270L224 288L214 266L203 260Z" fill={BLACK} stroke={BLACK} strokeWidth={3} strokeLinejoin="round" /> : null}</g>
+        <g transform={tf(230, 495, 0, 1, 1 + 0.012 * lift + 0.03 * swell(f, T.launch - 1, 2))}><Cut panel="06" name="second" />{thrown ? <path d="M186 249L282 216L262 247L246 254L232 270L224 288L214 266L203 260Z" fill={BLACK} stroke={BLACK} strokeWidth={3} strokeLinejoin="round" /> : null}</g>
         <g transform={tf(80, 480, talk * 2.4 * Math.sin(f / 2.7), 1 + 0.012 * talk * Math.sin(f / 1.9), 1 - 0.012 * talk * Math.sin(f / 1.9), 0, -2 * talk * Math.abs(Math.sin(f / 2.7)))}><Cut panel="06" name="man" /></g>
         <Cut panel="06" name="ticks" transform={tf(136, 100, 0, step(f, 294, 1.8, 0.5) * (1 + 0.12 * Math.sin(f / 2)))} />
         {SIGNS.map((s0, i) => {
@@ -37,7 +35,6 @@ export const Scene06: React.FC<{ f: number }> = ({ f }) => {
           );
         })}
       </In>
-      {thrown ? <PaperPlane x={mix(from[0], 560, u)} y={mix(from[1], 1050, u) - 240 * Math.sin(Math.PI * outCubic(u)) * (1 - u)} size={mix(150, 9000, u)} rot={mix(-10, 24, u)} /> : null}
       <KineticText f={f} out={T.launch + 2} outDur={4} lines={[
         { at: 291, words: [{ t: "심지어", size: 76 }] },
         { at: 304, words: [{ t: "해본", size: 96, fx: "slide" }, { t: "사람보다", size: 96, fx: "slide", d: 2 }] },
@@ -45,4 +42,11 @@ export const Scene06: React.FC<{ f: number }> = ({ f }) => {
       ]} />
     </g>
   );
+};
+
+/** the plane he throws: at the camera, until it covers everything (drawn over the whole frame, above the scene) */
+export const Scene06Plane: React.FC<{ f: number }> = ({ f }) => {
+  if (f < T.launch || f >= 375) return null;
+  const u = inCubic(seg(f, T.launch, 375)), from = at(P, 236, 236);
+  return <PaperPlane x={mix(from[0], 560, u)} y={mix(from[1], 1050, u) - 240 * Math.sin(Math.PI * outCubic(u)) * (1 - u)} size={mix(150, 9000, u)} rot={mix(-10, 24, u)} />;
 };

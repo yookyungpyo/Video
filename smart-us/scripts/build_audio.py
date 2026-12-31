@@ -211,7 +211,7 @@ def sfx():
     P(484, click(0.012, 2500, 7000), 0.1); P(493, click(0.012, 2500, 7000), 0.1)
     P(NOTHING + 6, thump(62, 0.2), 0.8); P(NOTHING + 6, click(0.03, 300, 1500), 0.3)
     # 09 · the sheet; four folds; a line through the excuse
-    P(562, whoosh(0.25, 400, 6000), 0.24)
+    P(554, rustle(0.22, 1200, 6000), 0.3); P(555, whoosh(0.26, 400, 6000), 0.26)
     for i, f in enumerate(FOLD): P(f, rustle(0.2, 1800 + 300 * i, 8000), 0.34, -0.3 + 0.2 * i); P(f + 6, click(0.02, 2000 + 400 * i, 9000), 0.42, -0.3 + 0.2 * i); P(f + 6, thump(200 + 30 * i, 0.03), 0.2)
     P(581, whoosh(0.2, 1500, 8000), 0.3)
     P(590, sweep(180, 520, 0.75, 2.0), 0.07); P(601, pop(380, 0.08), 0.4)

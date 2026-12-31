@@ -10,7 +10,7 @@ import { SAFE, widthOf } from "../config/typography";
 /** SCENE 09 · 555–615 · not the reasons why not. The sheet from the desk fills the frame — and gets folded: corner,
  *  corner, both edges to the middle, in half. With every fold the view changes, and a blue line snaps along the new
  *  crease. Then his hands, opening the wings. */
-const HANDS = { s: 3.75, ox: 0, oy: 130 };
+const HANDS = { s: 3.76, ox: -1, oy: -8 };
 const TOP = 372, STRIKE_Y = TOP + 0.5 * 100;
 
 export const Scene09: React.FC<{ f: number }> = ({ f }) => {
@@ -21,22 +21,15 @@ export const Scene09: React.FC<{ f: number }> = ({ f }) => {
   const rot = mix(0, -24, inOut(seg(f, T.fold[2] - 2, T.fold[2] + 6))) + mix(0, -40, inOut(seg(f, T.fold[3], T.fold[3] + 8)));
   const tilt = mix(1, 0.78, inOut(seg(f, T.fold[2] - 2, T.fold[2] + 6)));
   const arrive = outExpo(seg(f, 562, 570));
-  const hands = f >= 601, pop = land(seg(f, 601, 610), 0.06);
+  const hands = f >= 601;
   const w = widthOf("안 되는 이유", 100), strike = outExpo(seg(f, 581, 587)), leave = inCubic(seg(f, 592, 600));
   return (
     <g>
       {!hands ? (
-        <g transform={`translate(540 ${1180 + 30 * (1 - arrive)}) rotate(${rot.toFixed(2)}) scale(${(view * arrive).toFixed(4)} ${(view * arrive * tilt).toFixed(4)})`}>
-          <PaperFolding p={p} sw={15 / view} />
+        <g transform={`translate(540 1180) rotate(${rot.toFixed(2)}) scale(${(view * mix(9, 1, arrive)).toFixed(4)} ${(view * mix(9, 1, arrive) * tilt).toFixed(4)})`}>
+          <PaperFolding p={p} sw={15 / view / mix(2.2, 1, arrive)} />
         </g>
-      ) : (
-        <g transform={`translate(540 1100) scale(${(0.9 + 0.1 * pop).toFixed(4)}) translate(-540 -1100)`}>
-          <g transform={`translate(${HANDS.ox} ${HANDS.oy}) scale(${HANDS.s})`}>
-            <Cut panel="09" name="hands" />
-            <Cut panel="09" name="ticks" transform={tf(26, 306, 0, step(f, 604, 1.8, 0.5))} />
-          </g>
-        </g>
-      )}
+      ) : null}
       <KineticText f={f} out={597} outDur={3} top={TOP} lines={[
         { at: 564, words: [{ t: "안", size: 100 }, { t: "되는", size: 100 }, { t: "이유", size: 100 }] },
         { at: 581, words: [{ t: "말고,", size: 136, blue: true, fx: "punch" }] },
@@ -46,3 +39,17 @@ export const Scene09: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 void outCubic;
+
+/** the two hands with the finished plane: panel 09 from edge to edge (the sleeves come in over the top of the frame) */
+export const Scene09Hands: React.FC<{ f: number }> = ({ f }) => {
+  if (f < 601 || f >= 615) return null;
+  const pop = land(seg(f, 601, 610), 0.06);
+  return (
+    <g transform={`translate(540 1920) scale(${(1.1 - 0.1 * pop).toFixed(4)}) translate(-540 -1920)`}>
+      <g transform={`translate(${HANDS.ox} ${HANDS.oy}) scale(${HANDS.s})`}>
+        <Cut panel="09" name="hands" />
+        <Cut panel="09" name="ticks" transform={tf(26, 306, 0, step(f, 604, 1.8, 0.5))} />
+      </g>
+    </g>
+  );
+};

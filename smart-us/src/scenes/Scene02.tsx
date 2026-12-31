@@ -2,7 +2,7 @@ import React from "react";
 import { Cut, tf } from "../components/Cut";
 import { KineticText } from "../components/KineticText";
 import { In, PLACE, at, zoom } from "../components/Stage";
-import { BLUE } from "../config/colors";
+import { BLACK, BLUE } from "../config/colors";
 import { inCubic, mix, outCubic, rnd, seg, step } from "../config/motion";
 
 /** SCENE 02 · 60–105 · before even starting. A blank sheet on the desk; he does not touch it. His eyes go left and
@@ -23,6 +23,7 @@ export const Scene02: React.FC<{ f: number }> = ({ f }) => {
         <g transform={`translate(0 ${up.toFixed(1)})`}>
         <In p={P}>
           <Cut panel="02" name="man" />
+          <rect x={-70} y={364.1} width={71.5} height={4.3} fill={BLACK} /><rect x={287.5} y={358.3} width={70} height={5} fill={BLACK} />
           <Cut panel="02" name="eyeL" transform={`translate(${look.toFixed(2)} 0)`} />
           <Cut panel="02" name="eyeR" transform={`translate(${(look * 0.8).toFixed(2)} 0)`} />
           <Cut panel="02" name="paper" />

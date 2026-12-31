@@ -24,9 +24,9 @@ export const Scene01: React.FC<{ f: number }> = ({ f }) => {
         <defs><clipPath id="open01"><circle cx={mid[0]} cy={mid[1]} r={open * 1900} /></clipPath></defs>
         <g clipPath={open < 1 ? "url(#open01)" : undefined}>
           <In p={P}>
-            <g transform={tf(145, 492, -1.2 * push + 0.25 * nod, 1, 1, 0, -5 * push)}>
+            <g transform={tf(145, 492, 0, 1 + 0.012 * push, 1 + 0.012 * push, 0, -5 * push + 0.5 * nod)}>
               <Cut panel="01" name="man" />
-              <Cut panel="01" name="spark" transform={tf(252, 92, 40 * (1 - step(f, 30, 3, 0.5)) + 6 * Math.sin(f / 4), step(f, 30, 2, 0.45) * (1 + 0.25 * swell(f, 31, 2)))} />
+              <Cut panel="01" name="spark" transform={`translate(-12 0) ${tf(252, 92, 40 * (1 - step(f, 30, 3, 0.5)) + 6 * Math.sin(f / 4), step(f, 30, 2, 0.45) * (1 + 0.2 * swell(f, 31, 2)))}`} />
             </g>
             <Cut panel="01" name="ticks" transform={tf(70, 60, 0, step(f, 15, 1.8, 0.5))} />
           </In>

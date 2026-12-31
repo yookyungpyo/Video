@@ -48,7 +48,8 @@ export const KineticText: React.FC<{ f: number; lines: Line[]; out: number; top?
               else if (fx === "land") { const u = Math.min(1, t / 11), k = u < 0.62 ? 1.15 - 0.165 * (u / 0.62) : 0.985 + 0.015 * ((u - 0.62) / 0.38); tr = `translate(${cx} ${ty}) scale(${k.toFixed(4)}) translate(${-cx} ${-ty})`; track = 0.07 * (1 - Math.min(1, t / 10)); blur = 6 * Math.max(0, 1 - t / 8); opacity = Math.min(1, t / 2); }
               const yy = y + dy - leave * big * 1.25;
               return (
-                <g key={wi} clipPath={clip || leave > 0 ? `url(#${id})` : undefined}>
+                <g key={wi} clipPath={fx === "slide" && t < 7 && leave <= 0 ? `url(#${id}w${wi})` : clip || leave > 0 ? `url(#${id})` : undefined}>
+                  {fx === "slide" && t < 7 ? <defs><clipPath id={`${id}w${wi}`}><rect x={x0 - 8} y={clipTop} width={1200} height={y + big * 0.3 - clipTop} /></clipPath></defs> : null}
                   <text x={x0 - (track * w.size * (w.t.length - 1)) / 2} y={yy} fontSize={w.size} transform={tr || undefined} fill={w.blue ? BLUE : w.white ? PURE : BLACK} stroke={ground} strokeWidth={halo} strokeLinejoin="round" paintOrder="stroke" opacity={opacity < 1 ? opacity : undefined} style={{ letterSpacing: track ? `${(TRACK + track).toFixed(4)}em` : undefined, filter: blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : undefined }}>{w.t}</text>
                 </g>
               );

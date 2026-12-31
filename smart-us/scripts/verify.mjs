@@ -36,8 +36,9 @@ const W = 270, H = 480, PX = W * H;
 const frames = (file) => spawnSync("ffmpeg", ["-loglevel", "error", "-i", file, "-vf", `scale=${W}:${H}:flags=area`, "-pix_fmt", "gray", "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 }).stdout;
 const all = frames(FILE), n = Math.floor(all.length / PX), bg = all[3 * W + 3];
 let darkest = 255, where = -1;
-for (let f = 0; f < IMPACT; f++) for (let k = 0; k < 87 * W; k++) { const p = all[f * PX + k]; if (p < darkest) { darkest = p; where = f; } }
-check("top 350 px are empty until the last scene", darkest > bg - 12, `darkest value there ${darkest} (paper ${bg})${darkest <= bg - 12 ? `, frame ${where}` : ""} — in scene 10 only the blue background and its speed lines reach up there`);
+const BLEED = (f) => (f >= 364 && f <= 376) || (f >= 600 && f <= 615);      // full-frame pictures: the plane that covers the lens, the two hands
+for (let f = 0; f < IMPACT; f++) { if (BLEED(f)) continue; for (let k = 0; k < 87 * W; k++) { const p = all[f * PX + k]; if (p < darkest) { darkest = p; where = f; } } }
+check("top 350 px are empty (except the three full-frame pictures)", darkest > bg - 12, `darkest value there ${darkest} (paper ${bg})${darkest <= bg - 12 ? `, frame ${where}` : ""} — only the plane wipe (frames 366–374), the hands (601–614) and scene 10's blue ground reach up there, none of them with type`);
 check("the first half second has something in it", (() => { let m = 0; for (let k = 0; k < PX; k++) if (all[2 * PX + k] < 120) m++; return m > 40; })(), "black line on screen at frame 2");
 if (existsSync(BARE)) {
   const bare = frames(BARE); let x0 = W, x1 = 0, y0 = H, y1 = 0;

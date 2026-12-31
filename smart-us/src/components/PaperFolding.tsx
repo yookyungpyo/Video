@@ -1,5 +1,5 @@
 import React from "react";
-import { BLACK, BLUE, WHITE } from "../config/colors";
+import { BLACK, BLUE, PAPER } from "../config/colors";
 
 /** A sheet of paper folded into a dart, seen from above — the real sequence: corner, corner, both edges to the middle,
  *  then in half. The sheet is five faces between its creases; a fold turns some of them over a crease (seen from above
@@ -22,8 +22,8 @@ export const PaperFolding: React.FC<{ p: [number, number, number, number]; sw?: 
   return (
     <g strokeLinejoin="round">
       {faces.map((fc, i) => <path key={"o" + i} d={d(fc.pts)} fill={BLACK} stroke={BLACK} strokeWidth={sw * 2.6} />)}
-      {faces.map((fc, i) => <path key={"w" + i} d={d(fc.pts)} fill={WHITE} stroke={WHITE} strokeWidth={sw * 0.6} />)}
-      {[...faces].filter((fc) => fc.on > 0.02).sort((a, b) => a.z - b.z).map((fc, i) => <path key={"f" + i} d={d(fc.pts)} fill={WHITE} stroke={BLACK} strokeWidth={sw} />)}
+      {faces.map((fc, i) => <path key={"w" + i} d={d(fc.pts)} fill={PAPER} stroke={PAPER} strokeWidth={sw * 0.6} />)}
+      {[...faces].filter((fc) => fc.on > 0.02).sort((a, b) => a.z - b.z).map((fc, i) => <path key={"f" + i} d={d(fc.pts)} fill={PAPER} stroke={BLACK} strokeWidth={sw} />)}
       {p[3] < 0.5 ? [crease(T, L1, p[0] * (p[2] > 0.3 ? 0 : 1), "c1"), crease(T, R1, p[1] * (p[2] > 0.3 ? 0 : 1), "c2"), crease(T, half(f3l(BLm)), p[2], "c3"), crease(T, half(f3r(BRm)), p[2], "c4")] : crease(T, B0, p[3], "c5")}
     </g>
   );
