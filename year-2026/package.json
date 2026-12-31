@@ -1,0 +1,14 @@
+{
+  "name": "year-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2026년 잘한 것 5가지 — the same question put to two AIs, as a 65 s typographic motion graphic (1080×1920, 30 fps)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python scripts/build_audio.py",
+    "render": "node scripts/render.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": { "@remotion/cli": "4.0.441", "react": "^18.2.0", "react-dom": "^18.2.0", "remotion": "4.0.441" },
+  "devDependencies": { "@types/react": "^18.2.0", "typescript": "^5.3.0" }
+}
