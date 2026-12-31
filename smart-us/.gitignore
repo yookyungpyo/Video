@@ -1,0 +1,7 @@
+node_modules/
+.remotion/
+.cache/
+__pycache__/
+work/
+output/*.mp4
+public/sfx/*.wav
