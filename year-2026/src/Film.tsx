@@ -73,6 +73,15 @@ const Dots: React.FC<{ t: number; c: Theme; top: number; on: number }> = ({ t, c
   </div>
 );
 
+/** a rubber stamp: these are the answers that really came back */
+const Stamp: React.FC<{ t: number; at: number; c: Theme; hide: number }> = ({ t, at, c, hide }) => {
+  if (t < at) return null;
+  const k = outExpo(seg(t, at, at + 7)), s = mix(1.42, 1, k) * (1 + 0.04 * swell(t, at + 7, 3));
+  return (
+    <div style={{ position: "absolute", left: 536, top: 846, transformOrigin: "50% 50%", transform: `rotate(-7deg) scale(${s.toFixed(3)})`, opacity: Math.min(1, k * 1.6) * (1 - hide), border: `7px solid ${c.accent}`, borderRadius: 18, padding: "6px 28px", fontSize: 62, lineHeight: "86px", fontWeight: 900, color: c.accent, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>실제 답변</div>
+  );
+};
+
 const Intro: React.FC<{ f: number }> = ({ f }) => {
   if (f >= T.intro[1]) return null;
   const c = CLAUDE, t = f, hide = inCubic(seg(t, 126, 134)), up = inOut(seg(t, 52, 74));
@@ -84,6 +93,7 @@ const Intro: React.FC<{ f: number }> = ({ f }) => {
         <Rise t={t} at={66} out={126} h={108}>{rich("[Claude]에게 물었다.", c.accent, 900)}</Rise>
       </div>
       <Dots t={t} c={c} top={868} on={step(t, 80, 4) * (1 - hide)} />
+      <Stamp t={t} at={86} c={c} hide={hide} />
     </>
   );
 };
@@ -98,6 +108,7 @@ const Bridge: React.FC<{ f: number }> = ({ f }) => {
         <Rise t={t} at={15} out={57} h={108}>{rich("[GPT]에게도 물었다.", c.accent, 900)}</Rise>
       </div>
       <Dots t={t} c={c} top={868} on={step(t, 26, 4) * (1 - hide)} />
+      <Stamp t={t} at={30} c={c} hide={hide} />
     </>
   );
 };
@@ -106,7 +117,7 @@ const Bridge: React.FC<{ f: number }> = ({ f }) => {
 const Outro: React.FC<{ f: number }> = ({ f }) => {
   if (f < T.outro[0]) return null;
   const c = GPT, t = f - T.outro[0], warm = "#EE8259";
-  const groups: [string, string, Item[]][] = [["Claude", warm, CLAUDE_ITEMS], ["GPT", c.accent, GPT_ITEMS]];
+  const groups: [string, string, Item[]][] = [["Claude의 실제 답변", warm, CLAUDE_ITEMS], ["GPT의 실제 답변", c.accent, GPT_ITEMS]];
   const line = outExpo(seg(t, 92, 116));
   let n = 0;
   return (
@@ -143,12 +154,12 @@ export const Film: React.FC<{ sound?: boolean }> = ({ sound = true }) => {
       <Grid f={f} c={CLAUDE} />
       {sound ? <Audio src={staticFile("sfx/mix.m4a")} /> : null}
       <Intro f={f} />
-      <Section f={f} starts={T.claude} items={CLAUDE_ITEMS} c={CLAUDE} name="Claude의 답" />
+      <Section f={f} starts={T.claude} items={CLAUDE_ITEMS} c={CLAUDE} name="Claude의 실제 답변" />
       {f >= T.bridge[0] - 1 ? (
         <AbsoluteFill style={{ background: GPT.bg, clipPath: f < T.bridge[0] + 30 ? `circle(${wipe.toFixed(1)}px at ${W / 2}px ${H - 350}px)` : undefined }}>
           <Grid f={f} c={GPT} />
           <Bridge f={f} />
-          <Section f={f} starts={T.gpt} items={GPT_ITEMS} c={GPT} name="GPT의 답" />
+          <Section f={f} starts={T.gpt} items={GPT_ITEMS} c={GPT} name="GPT의 실제 답변" />
           <Outro f={f} />
         </AbsoluteFill>
       ) : null}

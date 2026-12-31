@@ -215,6 +215,7 @@ def sfx():
     for i in range(19): P(5 + 1.9 * i, click(0.012, 1400 + 600 * rng.random(), 6000), 0.2 + 0.08 * rng.random(), 0.3 * rng.standard_normal())
     P(47, thump(130, 0.05), 0.5); P(47, click(0.03, 700, 4000), 0.45); P(52, whoosh(0.5, 400, 5000), 0.26)
     P(61, thump(100, 0.07), 0.3); P(66, blip(72, 0.12), 0.1)
+    P(86 + 6, thump(82, 0.1), 0.62); P(86 + 6, click(0.04, 500, 3000), 0.4)                                # the stamp: real answers
     def item(s, D, last=False):
         P(s, whoosh(0.3, 500, 6000), 0.2); P(s + 5, thump(105, 0.06), 0.34); P(s + 5, click(0.02, 1500, 7000), 0.2)
         P(D + s - 9, whoosh(0.28, 5000, 500), 0.14)
@@ -227,6 +228,7 @@ def sfx():
     for i in range(10): P(c[4] + 54 + ((i * 7) % 10) * 4, blip(79 + (i % 5) * 2, 0.05), 0.05, 0.6 * np.cos(i))
     # asked again
     P(BR[0] - 1, whoosh(0.7, 300, 5000), 0.4); P(BR[0] + 18, thump(130, 0.05), 0.5); P(BR[0] + 18, click(0.03, 700, 4000), 0.45); P(BR[0] + 10, thump(95, 0.07), 0.3)
+    P(BR[0] + 30 + 6, thump(82, 0.1), 0.62); P(BR[0] + 30 + 6, click(0.04, 500, 3000), 0.4)
     g = GP
     for k in range(5): P(g[0] + 22 + 13 * (k + 1), blip(60 + [0, 2, 4, 7, 9][k], 0.1), 0.14, -0.4 + 0.2 * k); P(g[0] + 22 + 13 * (k + 1), thump(160, 0.03), 0.16)       # 01: steps
     P(g[1] + 46, thump(80, 0.1), 0.5); P(g[1] + 46, rustle(0.25, 1200, 6000), 0.24)                                                                                       # 02: the box gives way
