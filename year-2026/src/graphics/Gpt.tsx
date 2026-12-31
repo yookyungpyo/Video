@@ -43,13 +43,13 @@ export const Boundary: React.FC<GP> = ({ t, h, c }) => {
   );
 };
 
-/** 03 · 회사의 미래 먹거리 — five things with a name, and the line from this year's revenue to being here later */
+/** 03 · 회사의 미래 먹거리 — eight things with a name, and the line from this year's revenue to being here later */
 export const Future: React.FC<GP> = ({ t, h, c }) => {
   const y = h - 66, p = inOut(seg(t, 84, 124));
   return (
     <>
       <div style={{ position: "absolute", left: 0, top: 0, width: 850, display: "flex", flexWrap: "wrap", gap: 14 }}>
-        {FUTURE.map((n, i) => { const s = step(t, 20 + i * 9, 4, 0.62); return <div key={i} style={{ transform: `scale(${s})`, transformOrigin: "0 50%", opacity: Math.min(1, s * 2), border: `3px solid ${c.accent}`, borderRadius: 999, padding: "13px 26px", fontSize: 37, fontWeight: 700, color: c.ink, lineHeight: "46px", whiteSpace: "nowrap" }}>{n}</div>; })}
+        {FUTURE.map((n, i) => { const s = step(t, 20 + i * 7, 4, 0.62); return <div key={i} style={{ transform: `scale(${s})`, transformOrigin: "0 50%", opacity: Math.min(1, s * 2), visibility: s < 0.1 ? "hidden" : "visible", border: `3px solid ${c.accent}`, borderRadius: 999, padding: "10px 24px", fontSize: 34, fontWeight: 700, color: c.ink, lineHeight: "42px", whiteSpace: "nowrap" }}>{n}</div>; })}
       </div>
       <svg width={850} height={h} viewBox={`0 0 850 ${h}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
         <line x1={14} y1={y} x2={836} y2={y} stroke={c.soft} strokeWidth={6} strokeLinecap="round" opacity={step(t, 76, 4)} />

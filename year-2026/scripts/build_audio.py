@@ -231,7 +231,7 @@ def sfx():
     for k in range(5): P(g[0] + 22 + 13 * (k + 1), blip(60 + [0, 2, 4, 7, 9][k], 0.1), 0.14, -0.4 + 0.2 * k); P(g[0] + 22 + 13 * (k + 1), thump(160, 0.03), 0.16)       # 01: steps
     P(g[1] + 46, thump(80, 0.1), 0.5); P(g[1] + 46, rustle(0.25, 1200, 6000), 0.24)                                                                                       # 02: the box gives way
     for i in range(4): P(g[1] + 62 + i * 8, pop(380 + 50 * i, 0.07), 0.3, 0.3)
-    for i in range(5): P(g[2] + 20 + i * 9, pop(360 + 40 * i, 0.06), 0.26, -0.3 + 0.15 * i)                                                                               # 03: five names
+    for i in range(8): P(g[2] + 20 + i * 7, pop(360 + 28 * i, 0.06), 0.24, -0.3 + 0.09 * i)                                                                               # 03: five names
     P(g[2] + 84, whoosh(1.2, 600, 3000), 0.1); P(g[2] + 118, blip(84, 0.2), 0.12, 0.4)
     for k in range(4): P(g[3] + 40 + 60 * k, thump(95, 0.08), 0.4); P(g[3] + 40 + 60 * k, whoosh(0.25, 800, 5000), 0.14); P(g[3] + 40 + 60 * k + 4, blip(64 + [0, 3, 5, 7][k], 0.2), 0.08)   # 04: four sentences
     for i in range(5): P(g[4] + 18 + 52 * (0.5 - 0.5 * np.cos(np.pi * i / 4)) ** 0.75, blip(64 + [0, 3, 5, 7, 10][i], 0.1), 0.13, -0.5 + 0.25 * i)                      # 05: the way through

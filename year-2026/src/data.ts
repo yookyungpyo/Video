@@ -33,5 +33,5 @@ export const QUOTES: string[][] = [
   ["내가 틀릴 수도 있다는", "[Low Ego.]"],
   ["조직의 속도는", "[병목]에서 결정된다."],
 ];
-export const FUTURE = ["AI-Ready Web", "AI-Native UX와 A2UI", "Goldwiki", "주택연금 AI-Native 전환", "AX 혁신센터 전략"];
+export const FUTURE = ["AI-Ready Web", "AI-Native UX와 A2UI", "Goldwiki", "AX 혁신센터 전략", "Generative UI", "Web for AI", "Vertical AI", "GEO"];
 export const QUESTION = "2026년, 내가 잘한 것 5가지는?";
