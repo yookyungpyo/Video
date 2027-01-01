@@ -1,7 +1,7 @@
 // Render the film.   node scripts/render.mjs [preview|all] [extra remotion args]
 //
 //   preview  output/preview.mp4      540×960, fast — look at this first
-//   all      output/Year2026_Final.mp4        1080×1920, 30 fps, 1941 frames (64.7 s), H.264 yuv420p (Rec.709) + AAC 48 kHz, CRF 17, faststart
+//   all      output/Year2026_Final.mp4        1080×1920, 30 fps, 1779 frames (59.3 s), H.264 yuv420p (Rec.709) + AAC 48 kHz, CRF 17, faststart
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 
@@ -22,7 +22,7 @@ else {
   ff(["-i", "work/.final.mp4", "-c", "copy", "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1", "-movflags", "+faststart", "output/Year2026_Final.mp4"]);
   rmSync("work/.final.mp4");
   preview();
-  npx(["remotion", "still", ENTRY, COMP, "output/thumbnail.png", "--frame=1900", ...browser]);
+  npx(["remotion", "still", ENTRY, COMP, "output/thumbnail.png", "--frame=1760", ...browser]);
   // the same film without the photographs, half size: verify.mjs reads the margins from it
   npx(["remotion", "render", ENTRY, COMP, "work/nophoto.mp4", ...common, "--scale=0.5", "--crf=24", `--props=${JSON.stringify({ sound: false, photos: false })}`, ...extra]);
   console.log("✔ output/Year2026_Final.mp4, preview.mp4, thumbnail.png\n\ncheck with: npm run verify");
