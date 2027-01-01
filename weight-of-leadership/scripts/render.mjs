@@ -15,24 +15,32 @@ const browser = [...(existsSync(shell) ? [`--browser-executable=${shell}`] : [])
 const common = [...browser, "--codec=h264", "--pixel-format=yuv420p", "--color-space=bt709", "--audio-codec=aac", "--audio-bitrate=256k", "--crf=16"];
 const ff = (args) => npx(["remotion", "ffmpeg", "-loglevel", "error", "-y", ...args]);
 const META = ["-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1", "-movflags", "+faststart"];
-const film = (out, props) => {
+const film = async (out, props) => {
   if (!is3d) {
     npx(["remotion", "render", ENTRY, COMP, "work/.tmp.mp4", ...common, `--props=${JSON.stringify(props)}`, ...extra]);
     ff(["-i", "work/.tmp.mp4", "-c", "copy", ...META, out]); rmSync("work/.tmp.mp4"); return;
   }
   // The 3D picture is rendered in parts, each in a fresh browser: software WebGL holds on to memory frame after frame,
   // and a 900-frame run ends with the tab killed. The parts are joined without re-encoding; the sound (the same mix)
-  // is taken from the 2D film, so render that one first.
+  // is taken from the 2D film, so render that one first. (The renderer is called directly: the CLI's progress bar
+  // throws when a frame is rendered twice.)
   if (!existsSync("output/Leadership_Final.mp4")) throw new Error("render the 2D film first (npm run render): the 3D edition takes its sound track from output/Leadership_Final.mp4");
-  const parts = [];
-  for (let a = 0; a < 900; a += PART) { const p = `work/.part${String(a).padStart(3, "0")}.mp4`; npx(["remotion", "render", ENTRY, COMP, p, ...common, "--muted", `--frames=${a}-${Math.min(899, a + PART - 1)}`, `--props=${JSON.stringify(props)}`, ...extra]); parts.push(p); }
+  const { bundle } = await import("@remotion/bundler"), { renderMedia, selectComposition } = await import("@remotion/renderer");
+  serveUrl ??= await bundle({ entryPoint: ENTRY });
+  const chrome = { browserExecutable: existsSync(shell) ? shell : undefined, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 300000, logLevel: "error" }, conc = Number((extra.find((a) => a.startsWith("--concurrency=")) ?? "=2").split("=")[1]), parts = [];
+  for (let a = 0; a < 900; a += PART) {
+    const p = `work/.part${String(a).padStart(3, "0")}.mp4`, t0 = Date.now(), composition = await selectComposition({ serveUrl, id: COMP, inputProps: props, ...chrome });
+    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: p, inputProps: props, frameRange: [a, Math.min(899, a + PART - 1)], muted: true, crf: 16, pixelFormat: "yuv420p", colorSpace: "bt709", concurrency: conc, ...chrome });
+    console.log(`  frames ${a}–${Math.min(899, a + PART - 1)}: ${((Date.now() - t0) / 1000).toFixed(0)} s`); parts.push(p);
+  }
   writeFileSync("work/.parts.txt", parts.map((p) => `file '${p.replace("work/", "")}'`).join("\n") + "\n");
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "work/.parts.txt", "-i", "output/Leadership_Final.mp4", "-map", "0:v", "-map", "1:a", "-c", "copy", ...META, out], { stdio: "inherit" });
   for (const p of [...parts, "work/.parts.txt"]) rmSync(p);
 };
+let serveUrl;
 mkdirSync("output", { recursive: true }); mkdirSync("work", { recursive: true });
-film(`${NAME}_Final.mp4`, { sound: true, text: true, cover: false });
+await film(`${NAME}_Final.mp4`, { sound: true, text: true, cover: false });
 ff(["-i", `${NAME}_Final.mp4`, "-c:v", "copy", "-an", "-movflags", "+faststart", `${NAME}_Silent.mp4`]);
-film(`${NAME}_NoText.mp4`, { sound: true, text: false, cover: false });
+await film(`${NAME}_NoText.mp4`, { sound: true, text: false, cover: false });
 npx(["remotion", "still", ENTRY, COMP, `${NAME}_Thumbnail.png`, "--frame=784", `--props=${JSON.stringify({ sound: false, text: false, cover: true })}`, ...browser]);
 console.log(`✔ ${NAME}_Final.mp4, _NoText.mp4, _Silent.mp4, _Thumbnail.png\n\ncheck with: npm run verify${is3d ? " -- --3d" : ""}`);
