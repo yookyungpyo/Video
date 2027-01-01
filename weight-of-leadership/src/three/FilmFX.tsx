@@ -33,9 +33,10 @@ const POINT_V = /* glsl */ `
 attribute float aSize, aAlpha, aRed; uniform float uScale, uFocus, uAper, uGain, uQuiet; uniform vec3 uW, uR; uniform vec4 uBox; varying float vA; varying vec3 vC;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float z = max(0.05, -mv.z), px = aSize * uScale / z, base = max(px, 1.7), coc = abs(1.0 / uFocus - 1.0 / z) * uAper * uScale * 0.02, s = min(base + coc, 90.0);
+  // the last two factors of vA keep a mote right in front of the lens faint
   vec2 scr = vec2(gl_Position.x / gl_Position.w * 0.5 + 0.5, 0.5 - gl_Position.y / gl_Position.w * 0.5) * vec2(1080.0, 1920.0);   // the cloud parts around the words
   float inside = smoothstep(uBox.x - 70.0, uBox.x, scr.x) * (1.0 - smoothstep(uBox.z, uBox.z + 70.0, scr.x)) * smoothstep(uBox.y - 70.0, uBox.y, scr.y) * (1.0 - smoothstep(uBox.w, uBox.w + 70.0, scr.y));
-  vA = aAlpha * uGain * min(1.0, px / 1.7) * pow(base / s, 1.55) * (1.0 - 0.9 * inside * uQuiet) * step(0.0, -mv.z); vC = mix(uW, uR, aRed); gl_PointSize = s;
+  vA = aAlpha * uGain * min(1.0, px / 1.7) * pow(base / s, 1.55) * (1.0 - 0.9 * inside * uQuiet) * step(0.0, -mv.z) * smoothstep(0.5, 2.5, z) / (1.0 + (px / 26.0) * (px / 26.0)); vC = mix(uW, uR, aRed); gl_PointSize = s;
 }`;
 const POINT_F = /* glsl */ `varying float vA; varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = smoothstep(1.0, 0.5, d) * vA; gl_FragColor = vec4(vC * a, a); }`;
 const QUAD_V = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -170,7 +171,7 @@ const build = (canvas: HTMLCanvasElement) => {
       leader(B, 36000, NW, Lp.x, 0.03 * Math.abs(Math.sin(sL * 5.2)), Lp.z, -dz / dl, dx / dl);   // the card keeps facing the lens
       for (let n = 0; n < 12000; n++) { const d = 2.7 + 95 * Math.pow(RA[n], 0.72) + 0.16 * Math.sin(f * 0.05 + RD[n] * 6.28), s = sL - d, x = X6(s) + (RB[n] + RC[n] - 1) * HW6(d) + 0.12 * Math.sin(f * 0.04 + RD[n] * 10.7), v = 0.86 + 0.28 * RD[n], bob = 0.05 * Math.abs(Math.sin(RC[n] * 6.28 + f * 0.42 * v)); for (let k = 0; k < 3; k++) set(B, n * 3 + k, x, (0.35 + 0.6 * k) * v + bob, -s, k === 2 ? 0.85 : 0.22, k === 2 ? 0.1 : 0.05); }
       for (let j = 0; j < 5400; j++) { const i = 41000 + j; set(B, i, -60 + 120 * RA[i], 0, -70 + 180 * RB[i], 0.1, 0.06); }
-      const grow = 30 * c.side; for (let j = 0; j < 3000; j++) { const i = NW + 5000 + j, s = sL + 0.6 + grow * RA[i], tip = clamp(1 - (grow * (1 - RA[i])) / 2); set(B, i, X6(s) + (RB[i] - 0.5) * 0.12, 0.05 + 0.3 * tip * RC[i], -s, 0.95, 0.05 + 0.07 * tip); }
+      const grow = 30 * c.side; for (let j = 0; j < 3000; j++) { const i = NW + 5000 + j, s = sL + 0.6 + grow * RA[i], tip = clamp(1 - (grow * (1 - RA[i])) / 2); set(B, i, X6(s) + (RB[i] - 0.5) * 0.12, 0.05 + 0.3 * tip * RC[i], -s, 0.95 * clamp(grow / 6), 0.05 + 0.07 * tip * clamp(grow / 6)); }   // nothing while the line has no length yet
       dust(B, 46400, 2500, [Lp.x, 6, Lp.z + 20], [90, 14, 120], f, 0.18, 0.09);
     },
     cam: cam6,
