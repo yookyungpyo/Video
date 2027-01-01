@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, rmSync } from "node:fs";
 const is3d = process.argv.includes("--3d"), ENTRY = "src/index.ts", COMP = is3d ? "Leadership3D" : "Leadership", NAME = `output/${COMP}`, extra = process.argv.slice(2).filter((a) => a !== "--3d");
 const npx = (args) => execFileSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" });
 const shell = process.env.CHROME ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
-const browser = [...(existsSync(shell) ? [`--browser-executable=${shell}`] : []), ...(is3d ? ["--gl=swangle"] : [])];
+const browser = [...(existsSync(shell) ? [`--browser-executable=${shell}`] : []), ...(is3d ? ["--gl=swangle", "--timeout=300000"] : [])];   // software WebGL keeps every core busy: give a fresh tab time to load its fonts
 const common = [...browser, "--codec=h264", "--pixel-format=yuv420p", "--color-space=bt709", "--audio-codec=aac", "--audio-bitrate=256k", "--crf=16"];
 const ff = (args) => npx(["remotion", "ffmpeg", "-loglevel", "error", "-y", ...args]);
 const film = (out, props) => {
