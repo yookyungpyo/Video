@@ -8,15 +8,18 @@ No music, no voice, no samples. Four rooms, one per chapter, each cut dead at it
   river    210–420  marbles rolling and dropping over the edge, the gate slamming shut, the river running on, brighter
   chain    420–630  one clack, then a clack for every domino that falls: the tree's own rhythm
   arch     630–810  stone creaking, the keystone whistling down, its impact, three loads landing
-and the two words of the ending. From 28.0 s on every sample is zero."""
+the two lines of the naming, and the conclusion: the needles gathering into one arrow and locking.
+From 32.0 s on every sample is zero."""
 import math, subprocess
 from pathlib import Path
 import numpy as np
 import synth as S
 import build_audio as B
 
-SR, N, F, rng = S.SR, B.N, B.F, np.random.default_rng(21)
-SETTLE, TURN, GATE, TIP, KEY, LOADS, END = 40, 150, 291, 438, 690, (716, 738, 758), 810
+TOTAL = 1020                                   # 34 s: this film is longer than the one build_audio was written for
+SR, F, rng = S.SR, B.F, np.random.default_rng(21)
+N = B.N = SR * TOTAL // 30
+SETTLE, TURN, GATE, TIP, KEY, LOADS, END, CLOSE, LOCK = 40, 150, 291, 438, 690, (716, 738, 758), 810, 872, 938
 
 def grains(d, lo, hi, rate=60.0, seed=1):
     """many small hard things touching: band noise whose loudness is itself noise"""
@@ -77,16 +80,21 @@ def arch():
 
 def ending():
     b = np.zeros((2, N)); B.put(b, 816, B.sub(60, 0.25), 0.55); B.put(b, 831, B.sub(46, 0.5), 1.0); B.put(b, 831, S.click(0.04, 500, 3000), 0.3)
-    return B.cut(S.hall(b, 0.12, 1.0), 839, 0.05)
+    P = lambda f, s, g=1.0, p=0.0: B.put(b, f, s, g, p)
+    for t in CLOSE + 8 + (LOCK - CLOSE - 8) * np.sqrt(rng.random(300)): P(t, S.click(0.012 + 0.012 * rng.random(), 2000, 9000), 0.05 + 0.05 * rng.random(), rng.uniform(-0.85, 0.85))      # the needles coming in
+    P(CLOSE + 6, B.air(F(LOCK - CLOSE - 6), 700, 5000), 0.16); P(CLOSE + 10, fade(B.rumble(F(LOCK - CLOSE - 10), 40, 140, 1.6), 0.5, 0.03), 0.4); P(LOCK - 12, S.riser(0.4), 0.35)
+    P(898, B.sub(64, 0.2), 0.35); P(914, B.sub(56, 0.25), 0.45)
+    P(LOCK, S.impact(), 1.5); P(LOCK, B.sub(42, 0.7), 1.8); P(LOCK, S.click(0.05, 600, 4000), 0.8); P(LOCK + 1, B.ring(58, 1.2), 0.2)
+    return B.cut(S.hall(b, 0.16, 1.4), 959, 0.06)
 
 def main():
     out = B.ROOT / "public/audio"; out.mkdir(parents=True, exist_ok=True)
     mix = needles() + river() + chain() + arch() + ending(); wav = out / "flow.wav"; g = 0.5 / np.abs(mix).max()
     for _ in range(3):                                          # loudness first, then the ceiling; repeated until both hold
-        total = np.tanh(mix * g / 0.82) * 0.82; total[:, int(27.97 * SR):] = 0.0
+        total = np.tanh(mix * g / 0.82) * 0.82; total[:, int((TOTAL / 30 - 2.03) * SR):] = 0.0
         S.save(wav, total); i, p = S.lufs(wav); g *= 10 ** ((-14.0 - i) / 20)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-c:a", "aac", "-b:a", "256k", str(out / "flow.m4a")], check=True)
-    print(f"flow: {i:.1f} LUFS integrated, true peak {p:.1f} dBTP; last 2 s: max |x| = {np.abs(total[:, int(28 * SR):]).max():.1f}")
+    print(f"flow: {i:.1f} LUFS integrated, true peak {p:.1f} dBTP; last 2 s: max |x| = {np.abs(total[:, int((TOTAL / 30 - 2) * SR):]).max():.1f}")
     wav.unlink()
 
 if __name__ == "__main__":

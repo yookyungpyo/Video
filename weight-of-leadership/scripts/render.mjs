@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 const ED = process.argv.includes("--flow") ? "Flow" : process.argv.includes("--fx") ? "FX" : process.argv.includes("--3d") ? "3D" : "", is3d = ED !== "", ENTRY = "src/index.ts", COMP = ED === "Flow" ? "LeaderFlow" : `Leadership${ED}`, NAME = `output/${COMP}`, extra = process.argv.slice(2).filter((a) => !["--3d", "--fx", "--flow"].includes(a));
-const SOUND = ED === "Flow" ? "public/audio/flow.m4a" : "output/Leadership_Final.mp4", COVER = ED === "Flow" ? 704 : 784;   // where the WebGL editions take their sound from; the cover frame
+const SOUND = ED === "Flow" ? "public/audio/flow.m4a" : "output/Leadership_Final.mp4", COVER = ED === "Flow" ? 704 : 784, FRAMES = ED === "Flow" ? 1020 : 900;   // where the WebGL editions take their sound from; the cover frame
 const PART = 150;   // frames per browser in the 3D render
 const npx = (args) => execFileSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" });
 const shell = process.env.CHROME ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
@@ -31,13 +31,13 @@ const film = async (out, props) => {
   const { bundle } = await import("@remotion/bundler"), { renderMedia, selectComposition } = await import("@remotion/renderer");
   serveUrl ??= await bundle({ entryPoint: ENTRY });
   const chrome = { browserExecutable: existsSync(shell) ? shell : undefined, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 300000, logLevel: "error" }, conc = Number((extra.find((a) => a.startsWith("--concurrency=")) ?? "=2").split("=")[1]), parts = [];
-  for (let a = 0; a < 900; a += PART) {
+  for (let a = 0; a < FRAMES; a += PART) {
     const p = `work/.part${String(a).padStart(3, "0")}.mp4`, t0 = Date.now(), composition = await selectComposition({ serveUrl, id: COMP, inputProps: props, ...chrome });
-    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: p, inputProps: props, frameRange: [a, Math.min(899, a + PART - 1)], muted: true, crf: 16, pixelFormat: "yuv420p", colorSpace: "bt709", concurrency: conc, ...chrome });
-    console.log(`  frames ${a}–${Math.min(899, a + PART - 1)}: ${((Date.now() - t0) / 1000).toFixed(0)} s`); parts.push(p);
+    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: p, inputProps: props, frameRange: [a, Math.min(FRAMES - 1, a + PART - 1)], muted: true, crf: 16, pixelFormat: "yuv420p", colorSpace: "bt709", concurrency: conc, ...chrome });
+    console.log(`  frames ${a}–${Math.min(FRAMES - 1, a + PART - 1)}: ${((Date.now() - t0) / 1000).toFixed(0)} s`); parts.push(p);
   }
   writeFileSync("work/.parts.txt", parts.map((p) => `file '${p.replace("work/", "")}'`).join("\n") + "\n");
-  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "work/.parts.txt", "-i", SOUND, "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", "30", ...META, out], { stdio: "inherit" });
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "work/.parts.txt", "-i", SOUND, "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", String(FRAMES / 30), ...META, out], { stdio: "inherit" });
   for (const p of [...parts, "work/.parts.txt"]) rmSync(p);
 };
 let serveUrl;

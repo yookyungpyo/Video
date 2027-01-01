@@ -10,10 +10,11 @@ import { clamp, inCubic, inOut, mix, outCubic, outExpo, ring, rnd, seg, smooth }
  *    2  a river of marbles pouring over an edge, until one red gate swings across and the whole river bends
  *    3  one red domino, and a fall that forks and forks until it is two and a half thousand
  *    4  an arch closing in on itself, until a red keystone drops in — and then carries everything that lands on it
+ *  and the conclusion: the needles again, coming to stand behind the red one until they are a single arrow.
  *  Glazed white pieces on a midnight floor, a low key light with real shadows, reflections from an environment map,
  *  haze, a lens with a focal plane. Everything is a function of the frame number. */
 export const NAVY = "#0A0F1E", FLOOR = "#172038", WHITE = "#EEF1F6", RED = "#E8391F";
-export const CH = { needles: 0, flow: 210, chain: 420, arch: 630, end: 810 }, TM = { settle: 40, turn: 150, gate: 291, tip: 438, key: 690, loads: [716, 738, 758] };
+export const FLOW_TOTAL = 1020, CH = { needles: 0, flow: 210, chain: 420, arch: 630, end: 810, close: 872 }, TM = { settle: 40, turn: 150, gate: 291, tip: 438, key: 690, loads: [716, 738, 758], lock: 938 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), col = (c: string) => new THREE.Color(c), inExpo = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, 10 * t - 10));
 const wrap = (a: number) => a - 6.283185 * Math.round(a / 6.283185);
 
@@ -54,7 +55,7 @@ const build = (canvas: HTMLCanvasElement) => {
   const redM = () => glaze(RED, { roughness: 0.28, emissive: col("#7A1408"), emissiveIntensity: 0.5 }), floorM = new THREE.MeshStandardMaterial({ color: FLOOR, roughness: 0.55, metalness: 0.15 });
   const sh = <T extends THREE.Object3D>(o: T, cast = true, recv = true) => { o.traverse((m) => { m.castShadow = cast; m.receiveShadow = recv; }); return o; };
   const floor = sh(new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), floorM), false, true); scene.add(floor);
-  const G = Array.from({ length: 4 }, () => { const g = new THREE.Group(); scene.add(g); return g; });
+  const G = Array.from({ length: 5 }, () => { const g = new THREE.Group(); scene.add(g); return g; });
   const look = (p: THREE.Vector3, t: THREE.Vector3, fov = 32) => { cam.position.copy(p); cam.fov = fov; cam.up.set(0, 1, 0); cam.lookAt(t); cam.updateProjectionMatrix(); };
   const fog = (near: number, far: number) => { scene.fog = new THREE.Fog(NAVY, near, far); };
   const m4 = new THREE.Matrix4(), mB = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), cW = col(WHITE), cR = col(RED), cT = new THREE.Color();
@@ -162,11 +163,30 @@ const build = (canvas: HTMLCanvasElement) => {
     return [D, mix(0.9, 0.35, o)];
   };
 
-  const STARTS = [CH.needles, CH.flow, CH.chain, CH.arch], fn = [c1, c2, c3, c4];
+  // ── the conclusion: one arrow ────────────────────────────────────────────────────────────────────────────────
+  const AR: { x: number; z: number; row: number; sx: number; sz: number; a0: number; w: number; j: number }[] = [];
+  { const add = (x: number, z: number, row: number) => { const i = AR.length; AR.push({ x, z, row, sx: (rnd(i, 41) - 0.5) * 74, sz: -26 + rnd(i, 42) * 96, a0: rnd(i, 43) * 6.283, w: (rnd(i, 44) - 0.5) * 0.12, j: rnd(i, 45) }); };
+    for (let r = 1; r <= 38; r++) for (let k = 0; k <= r; k++) add((k - r / 2) * 0.5, r * 0.5, r); for (let r = 39; r <= 112; r++) for (let k = 0; k < 11; k++) add((k - 5) * 0.5, r * 0.5, r); }
+  const flock = new THREE.InstancedMesh(dart, glaze("#D3DAE8", { flatShading: true }), AR.length); flock.frustumCulled = false; flock.castShadow = flock.receiveShadow = true;
+  const tipN = sh(new THREE.Mesh(dart.clone().scale(2.6, 2.6, 2.6), Object.assign(redM(), { flatShading: true }))); tipN.position.set(0, 0.32, -0.75); tipN.rotation.y = Math.PI; G[4].add(flock, tipN);
+  const c5 = (f: number) => {
+    fog(70, 240); floor.visible = true; key.intensity = 2.6;
+    AR.forEach((n, i) => { const ta = 884 + n.row * 0.42 + 9 * n.j, e = inOut(seg(f, ta - 26, ta)), es = smooth(seg(f, ta - 14, ta)), t = f - ta, tp = f - (TM.lock + 2 + n.row * 0.12), arc = Math.sin(Math.PI * e) * 2.2 * (n.j - 0.5);
+      const a = Math.PI + wrap(n.a0 + n.w * f - Math.PI) * (1 - es) + (t > 0 ? 0.5 * (n.j - 0.5) * Math.exp(-t / 4) * Math.cos(0.7 * t) : 0), hop = (t > 0 ? 0.13 * Math.exp(-t / 3.5) * Math.abs(Math.sin(0.55 * t)) : 0) + (tp > 0 ? 0.12 * Math.exp(-tp / 3) * Math.abs(Math.sin(0.6 * tp)) : 0);
+      flock.setMatrixAt(i, m4.compose(V(mix(n.sx, n.x, e) + arc, 0.1 + hop, mix(n.sz, n.z, e)), q4.setFromEuler(e4.set(0, a, 0)), V(1, 1, 1))); });
+    flock.instanceMatrix.needsUpdate = true;
+    const lk = Math.max(0, Math.min(f, 962) - TM.lock); lamp.position.set(0, 1.4, -0.4); lamp.intensity = 22 + (f >= TM.lock ? 70 * Math.exp(-lk / 6) : 0);
+    (tipN.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.6 + (f >= TM.lock ? 1.2 * Math.exp(-lk / 7) : 0);
+    const k = inOut(seg(f, CH.close, 952)), az = mix(0.34, 0, k), D = mix(46, 74, k), t = V(0, 0, mix(6, 1.3, k)), p = V(Math.sin(az) * 7, D, t.z + Math.cos(az) * 7);
+    look(p, t, 32); sun(V(0, 0, 10), 48);
+    return [D, 0.1];
+  };
+
+  const STARTS = [CH.needles, CH.flow, CH.chain, CH.arch, CH.close], fn = [c1, c2, c3, c4, c5];
   return (f: number) => {
-    let i = 3; while (i > 0 && f < STARTS[i]) i--;
+    let i = 4; while (i > 0 && f < STARTS[i]) i--;
     G.forEach((g, k) => (g.visible = k === i));
-    const [focus, aper] = fn[i](Math.min(f, CH.end - 1)); post.uniforms.focus.value = focus; post.uniforms.aper.value = aper;
+    const [focus, aper] = fn[i](i < 4 ? Math.min(f, CH.end - 1) : f); post.uniforms.focus.value = focus; post.uniforms.aper.value = aper;
     R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(pScene, pCam);
   };
 };
