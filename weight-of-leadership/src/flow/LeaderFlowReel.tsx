@@ -55,8 +55,8 @@ export const LeaderFlowReel: React.FC<{ sound?: boolean; text?: boolean; cover?:
           {text && !cover ? (
             <div style={{ position: "absolute", left: 80, top: 790, color: PAPER }}>
               <div style={{ fontSize: 96, lineHeight: "120px", letterSpacing: "-0.05em", opacity: clamp((f - 816) / 3), transform: `translateY(${((1 - outExpo((f - 816) / 8)) * 24).toFixed(1)}px)` }}>우리는 그를</div>
-              <div style={{ fontSize: 164, lineHeight: "190px", letterSpacing: "-0.055em", whiteSpace: "nowrap", opacity: f >= 830 ? 1 : 0, transform: `translateY(${(f < 836 ? (1 - inCubic((f - 830) / 6)) * -60 : 0).toFixed(1)}px)` }}>
-                <span style={{ color: RED }}>리더</span>라 부른다<span style={{ display: "inline-block", width: 34, height: 34, borderRadius: 17, background: RED, marginLeft: 10, transform: `scale(${f >= 846 ? 1 : 0})` }} />
+              <div style={{ fontSize: 146, lineHeight: "172px", letterSpacing: "-0.055em", whiteSpace: "nowrap", opacity: f >= 830 ? 1 : 0, transform: `translateY(${(f < 836 ? (1 - inCubic((f - 830) / 6)) * -60 : 0).toFixed(1)}px)` }}>
+                <span style={{ color: RED }}>리더</span>라 부른다<span style={{ display: "inline-block", width: 30, height: 30, borderRadius: 15, background: RED, marginLeft: 9, transform: `scale(${f >= 846 ? 1 : 0})` }} />
               </div>
             </div>) : null}
         </AbsoluteFill>) : null}
