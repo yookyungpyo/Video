@@ -5,18 +5,30 @@
 //   output/Leadership_Silent.mp4     the final picture without its sound
 //   output/Leadership_Thumbnail.png  the cover (the last scene, "한 사람의 힘")
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 const is3d = process.argv.includes("--3d"), ENTRY = "src/index.ts", COMP = is3d ? "Leadership3D" : "Leadership", NAME = `output/${COMP}`, extra = process.argv.slice(2).filter((a) => a !== "--3d");
+const PART = 150;   // frames per browser in the 3D render
 const npx = (args) => execFileSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" });
 const shell = process.env.CHROME ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
 const browser = [...(existsSync(shell) ? [`--browser-executable=${shell}`] : []), ...(is3d ? ["--gl=swangle", "--timeout=300000"] : [])];   // software WebGL keeps every core busy: give a fresh tab time to load its fonts
 const common = [...browser, "--codec=h264", "--pixel-format=yuv420p", "--color-space=bt709", "--audio-codec=aac", "--audio-bitrate=256k", "--crf=16"];
 const ff = (args) => npx(["remotion", "ffmpeg", "-loglevel", "error", "-y", ...args]);
+const META = ["-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1", "-movflags", "+faststart"];
 const film = (out, props) => {
-  npx(["remotion", "render", ENTRY, COMP, "work/.tmp.mp4", ...common, `--props=${JSON.stringify(props)}`, ...extra]);
-  ff(["-i", "work/.tmp.mp4", "-c", "copy", "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1", "-movflags", "+faststart", out]);
-  rmSync("work/.tmp.mp4");
+  if (!is3d) {
+    npx(["remotion", "render", ENTRY, COMP, "work/.tmp.mp4", ...common, `--props=${JSON.stringify(props)}`, ...extra]);
+    ff(["-i", "work/.tmp.mp4", "-c", "copy", ...META, out]); rmSync("work/.tmp.mp4"); return;
+  }
+  // The 3D picture is rendered in parts, each in a fresh browser: software WebGL holds on to memory frame after frame,
+  // and a 900-frame run ends with the tab killed. The parts are joined without re-encoding; the sound (the same mix)
+  // is taken from the 2D film, so render that one first.
+  if (!existsSync("output/Leadership_Final.mp4")) throw new Error("render the 2D film first (npm run render): the 3D edition takes its sound track from output/Leadership_Final.mp4");
+  const parts = [];
+  for (let a = 0; a < 900; a += PART) { const p = `work/.part${String(a).padStart(3, "0")}.mp4`; npx(["remotion", "render", ENTRY, COMP, p, ...common, "--muted", `--frames=${a}-${Math.min(899, a + PART - 1)}`, `--props=${JSON.stringify(props)}`, ...extra]); parts.push(p); }
+  writeFileSync("work/.parts.txt", parts.map((p) => `file '${p.replace("work/", "")}'`).join("\n") + "\n");
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "work/.parts.txt", "-i", "output/Leadership_Final.mp4", "-map", "0:v", "-map", "1:a", "-c", "copy", ...META, out], { stdio: "inherit" });
+  for (const p of [...parts, "work/.parts.txt"]) rmSync(p);
 };
 mkdirSync("output", { recursive: true }); mkdirSync("work", { recursive: true });
 film(`${NAME}_Final.mp4`, { sound: true, text: true, cover: false });
