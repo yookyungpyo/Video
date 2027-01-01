@@ -5,7 +5,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, openSync, readSync, closeSync } from "node:fs";
 
-const NAME = process.argv.includes("--fx") ? "output/LeadershipFX" : process.argv.includes("--3d") ? "output/Leadership3D" : "output/Leadership";   // --3d, --fx: the Three.js editions
+const FLOW = process.argv.includes("--flow");   // the separate object film: its own cuts, light type throughout
+const NAME = FLOW ? "output/LeaderFlow" : process.argv.includes("--fx") ? "output/LeadershipFX" : process.argv.includes("--3d") ? "output/Leadership3D" : "output/Leadership";   // --3d, --fx: the Three.js editions
 const FILE = `${NAME}_Final.mp4`, BARE = `${NAME}_NoText.mp4`, MUTE = `${NAME}_Silent.mp4`, TOTAL = 900;
 const TIMES = [0.3, 1.2, 2.5, 4.5, 5.8, 6.5, 7.5, 9.0, 10.5, 11.8, 12.5, 13.5, 14.8, 16.0, 16.9, 17.1, 18.5, 19.8, 21.5, 23.5, 25.5, 27.0, 28.5, 29.8];
 const LIGHT = (f) => (f >= 300 && f < 364) || (f >= 510 && f < 600) || f >= 840;          // where the type is light on dark
@@ -33,13 +34,13 @@ check("the last two seconds are silent", top <= 1, `largest sample after 28.02 s
 const W = 270, H = 480, PX = W * H;
 const gray = (file) => spawnSync("ffmpeg", ["-loglevel", "error", "-i", file, "-vf", `scale=${W}:${H}:flags=area`, "-pix_fmt", "gray", "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 }).stdout;
 const A = gray(FILE), B = gray(BARE); let x0 = W, x1 = 0, y0 = H, y1 = 0;
-for (let f = 0; f < TOTAL; f++) { const light = LIGHT(f); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = f * PX + y * W + x, d = (p) => (light ? A[p] - B[p] : B[p] - A[p]) > 60; if (d(k) && d(k - 1) + d(k + 1) + d(k - W) + d(k + W) >= 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } }
+for (let f = 0; f < TOTAL; f++) { const light = LIGHT(f); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = f * PX + y * W + x, d = (p) => (FLOW ? Math.abs(A[p] - B[p]) : light ? A[p] - B[p] : B[p] - A[p]) > 60; if (d(k) && d(k - 1) + d(k + 1) + d(k - W) + d(k + W) >= 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } }
 check("all type inside the safe box (x 80–950, y 350–1580)", x0 * 4 >= 64 && (x1 + 1) * 4 <= 954 && y0 * 4 >= 348 && (y1 + 1) * 4 <= 1584, `type covers x ${x0 * 4}–${(x1 + 1) * 4}, y ${y0 * 4}–${(y1 + 1) * 4}`);
 const mean = (f) => { let s = 0; for (let k = 0; k < PX; k++) s += A[f * PX + k]; return s / PX; };
 const diff = (i, j) => { let s = 0; for (let k = 0; k < PX; k++) s += Math.abs(A[i * PX + k] - A[j * PX + k]); return s / PX; };
 let red = 0; { const rgb = spawnSync("ffmpeg", ["-loglevel", "error", "-ss", "0.0667", "-i", FILE, "-frames:v", "1", "-vf", `scale=${W}:${H}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 24 }).stdout; for (let k = 0; k < PX; k++) if (rgb[3 * k] > 150 && rgb[3 * k + 1] < 90) red++; }
-check("something happens at once", red > 40 && mean(0) < 40, `frame 2: black with ${red} red pixels; by frame 15 the picture is open (mean ${mean(15).toFixed(0)} / 255)`);
-check("the cut at 17.0 s is a cut", mean(509) - mean(510) > 120, `mean brightness ${mean(509).toFixed(0)} → ${mean(510).toFixed(0)} from frame 509 to 510`);
+if (FLOW) check("the picture is there within a third of a second", mean(10) > 12, `mean brightness at frame 10: ${mean(10).toFixed(0)} / 255`); else check("something happens at once", red > 40 && mean(0) < 40, `frame 2: black with ${red} red pixels; by frame 15 the picture is open (mean ${mean(15).toFixed(0)} / 255)`);
+if (FLOW) check("the three chapter cuts are cuts", [210, 420, 630].every((c) => diff(c - 12, c + 12) > 12), [210, 420, 630].map((c) => `${c}: ${diff(c - 12, c + 12).toFixed(0)}`).join(", ")); else check("the cut at 17.0 s is a cut", mean(509) - mean(510) > 120, `mean brightness ${mean(509).toFixed(0)} → ${mean(510).toFixed(0)} from frame 509 to 510`);
 let still = 0; for (let i = 848; i < TOTAL - 1; i++) still = Math.max(still, diff(i, i + 1));
 check("the last sentence stands for 1.7 s", still < 0.05, `frames 848–899: largest change ${still.toFixed(3)} / 255`);
 
