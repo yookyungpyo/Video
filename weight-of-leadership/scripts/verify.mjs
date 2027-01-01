@@ -5,7 +5,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, openSync, readSync, closeSync } from "node:fs";
 
-const NAME = process.argv.includes("--3d") ? "output/Leadership3D" : "output/Leadership";   // --3d checks the Three.js edition
+const NAME = process.argv.includes("--fx") ? "output/LeadershipFX" : process.argv.includes("--3d") ? "output/Leadership3D" : "output/Leadership";   // --3d, --fx: the Three.js editions
 const FILE = `${NAME}_Final.mp4`, BARE = `${NAME}_NoText.mp4`, MUTE = `${NAME}_Silent.mp4`, TOTAL = 900;
 const TIMES = [0.3, 1.2, 2.5, 4.5, 5.8, 6.5, 7.5, 9.0, 10.5, 11.8, 12.5, 13.5, 14.8, 16.0, 16.9, 17.1, 18.5, 19.8, 21.5, 23.5, 25.5, 27.0, 28.5, 29.8];
 const LIGHT = (f) => (f >= 300 && f < 364) || (f >= 510 && f < 600) || f >= 840;          // where the type is light on dark

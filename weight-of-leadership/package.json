@@ -10,7 +10,9 @@
     "render": "node scripts/render.mjs",
     "verify": "node scripts/verify.mjs",
     "render:3d": "node scripts/render.mjs --3d",
-    "verify:3d": "node scripts/verify.mjs --3d"
+    "verify:3d": "node scripts/verify.mjs --3d",
+    "render:fx": "node scripts/render.mjs --fx",
+    "verify:fx": "node scripts/verify.mjs --fx"
   },
   "dependencies": {
     "@remotion/cli": "4.0.441",

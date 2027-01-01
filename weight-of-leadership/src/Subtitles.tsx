@@ -46,7 +46,8 @@ const LineView: React.FC<{ l: Line; f: number; out: number; color: string }> = (
   );
 };
 
-export const Subtitles: React.FC<{ f: number; plates?: boolean }> = ({ f, plates = true }) => (
+/** `night`: the film behind is dark, so every line is set in paper colour — except the cues that start inside `day` */
+export const Subtitles: React.FC<{ f: number; plates?: boolean; night?: boolean; day?: [number, number] }> = ({ f, plates = true, night = false, day = [0, 0] }) => (
   <>
     {CUES.map((c, i) => {
       if (f < c.from || f > c.to + 5) return null;
@@ -56,7 +57,7 @@ export const Subtitles: React.FC<{ f: number; plates?: boolean }> = ({ f, plates
           {/* over a crowd the words stand on a strip of the same paper */}
           {plate > 0 ? <div style={{ position: "absolute", left: 0, top: 352, width: c.plate![0] * plate, height: c.plate![1], background: IVORY }} /> : null}
           <div style={{ position: "absolute", left: c.center ? 0 : c.x ?? 80, width: c.center ? 1080 : undefined, top: c.y ?? 372, fontFamily: FONT, fontWeight: 900, display: "flex", flexDirection: "column", alignItems: c.center ? "center" : "flex-start" }}>
-            {c.lines.map((l, k) => <LineView key={k} l={c.center ? { ...l } : l} f={f} out={c.to} color={c.light ? IVORY : INK} />)}
+            {c.lines.map((l, k) => <LineView key={k} l={c.center ? { ...l } : l} f={f} out={c.to} color={c.light || (night && !(c.from >= day[0] && c.from < day[1])) ? IVORY : INK} />)}
           </div>
         </React.Fragment>
       );
