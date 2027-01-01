@@ -4,7 +4,7 @@
 
 | 산출물 | 위치 |
 |---|---|
-| 최종본 | `output/Year2026_Final.mp4` — 1080×1920 · 30 fps · 1779프레임(59.3 s) · H.264 yuv420p(Rec.709) · CRF 17 · AAC 48 kHz · Fast Start |
+| 최종본 | `output/Year2026_Final.mp4` — 1080×1920 · 30 fps · 1614프레임(53.8 s) · H.264 yuv420p(Rec.709) · CRF 17 · AAC 48 kHz · Fast Start |
 | 미리보기 | `output/preview.mp4` (540×960) |
 | 콘택트 시트 | `output/contact-sheet.png` (최종 파일에서 뽑은 12프레임) |
 | 썸네일 | `output/thumbnail.png` |
@@ -14,13 +14,28 @@ MP4는 용량 때문에 저장소에 넣지 않습니다. `npm run render`로 �
 ```bash
 npm install
 npm run studio     # 타임라인을 보면서 수정
-npm run chat       # 대화 일정(src/chat.json) 다시 만들기
-npm run audio      # 음악·효과음 합성(public/sfx/chat.m4a)   ※ numpy, ffmpeg
+npm run schedule   # 글·타이밍(src/split.json) 다시 만들기
+npm run audio      # 음악·효과음 합성(public/sfx/split.m4a)   ※ numpy, ffmpeg
 npm run render     # final + preview + thumbnail   (node scripts/render.mjs preview = 미리보기만)
 npm run verify     # 규격 · 음량 · 여백 · 엔딩 검사 + 콘택트 시트
 ```
 
-## 구성 — 휴대폰 채팅 화면 (현재 버전, 59.3 s)
+## 구성 — 좌우 분할, 두 앱 화면 (현재 버전, 53.8 s)
+
+화면을 정확히 반으로 나눴습니다. **왼쪽은 ChatGPT, 오른쪽은 Claude** 앱 화면을 재현한 것이고, 같은 질문이 두 입력창에 동시에 타이핑·전송된 뒤 두 답이 동시에 흘러나옵니다. 글이 길어지면 실제 앱처럼 화면이 따라 내려갑니다.
+
+- 답변 글은 **받은 원문 그대로**입니다(왼쪽은 01–05 전체, 오른쪽은 1–5 전체). 03의 목록만 요청에 따라 고친 버전입니다("주택연금 AI-Native 전환" 제외, Generative UI · Web for AI · Vertical AI · GEO 추가).
+- 두 답은 같은 다섯 구간을 지나갑니다: 왼쪽이 01을 말할 때 오른쪽은 1을 말합니다. 구간 길이는 글이 긴 쪽(GPT)에 맞췄습니다.
+- 마지막에 두 화면이 어두워지고 "2026년, 잘했다."가 뜹니다.
+- **재현한 화면입니다.** 실제 화면 녹화가 아니고, 두 앱의 배색·말풍선·입력창 모양을 따라 그렸습니다. 공식 로고는 쓰지 않았습니다(이름은 글자로, Claude 쪽은 단순한 별표). 가운데 위의 "같은 질문 · 실제 답변" 표시는 영상에 얹은 것입니다.
+- **질문 문구**("2026년, 내가 잘한 것 5가지는?")와 마지막 문장은 제가 쓴 것입니다.
+- 이 버전에는 배경 사진과 계절 타임라인이 없습니다(앱 화면이 화면 전체를 채움). 사진이 들어간 채팅 버전은 `Year2026Chat`, 항목별 화면 버전은 `Year2026Cards`로 남아 있습니다.
+
+파일: `scripts/split.py` → `src/split.json`(글, 블록별 시작 프레임·속도) · `src/Split.tsx`(두 화면; 글자 위치를 브라우저에서 재서 스크롤을 맞춤) · `scripts/build_split_audio.py` → `public/sfx/split.m4a`(타자·전송, 답이 흘러나오는 틱 — ChatGPT는 왼쪽, Claude는 오른쪽 스피커).
+
+릴스 여백: 위 350 px · 아래 350 px · 오른쪽 150 px에는 두 화면의 바탕색만 있습니다. 그래서 오른쪽 화면의 글 폭(366 px)이 왼쪽(436 px)보다 좁습니다.
+
+## 이전 버전 — 휴대폰 채팅 화면 (`Year2026Chat`, 59.3 s)
 
 한 화면이 채팅방입니다. **가운데에 내 질문, 왼쪽에 GPT, 오른쪽에 Claude.** 아래 입력창에 질문이 타이핑되고 전송되면 가운데 말풍선으로 올라가고, 두 모델이 차례로 답합니다: 입력 중 표시(점 세 개) → 말풍선이 열리며 글자가 흘러나옴. 대화가 쌓이면 위로 밀려 올라갑니다.
 

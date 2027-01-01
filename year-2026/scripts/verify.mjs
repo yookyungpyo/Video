@@ -4,8 +4,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, openSync, readSync, closeSync, readFileSync } from "node:fs";
 
-const FILE = "output/Year2026_Final.mp4", T = JSON.parse(readFileSync("src/chat.json", "utf8"));
-const SHOW = [60, 200, 280, 430, 540, 760, 880, 1080, 1240, 1480, 1600, 1765];
+const FILE = "output/Year2026_Final.mp4", T = JSON.parse(readFileSync("src/split.json", "utf8"));
+const SHOW = [40, 100, 240, 400, 560, 700, 850, 1000, 1150, 1300, 1480, 1600];
 const sh = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28 });
 const probe = (args) => execFileSync("ffprobe", ["-v", "error", ...args, FILE], { encoding: "utf8" }).trim();
 const results = [];
@@ -31,22 +31,20 @@ check("true peak ≤ −1 dBTP", peak <= -1, `${peak.toFixed(1)} dBTP (${I.toFix
 const W = 270, H = 480, PX = W * H;
 const gray = (file) => spawnSync("ffmpeg", ["-loglevel", "error", "-i", file, "-vf", `scale=${W}:${H}:flags=area`, "-pix_fmt", "gray", "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 }).stdout;
 const film = gray(FILE), n = Math.floor(film.length / PX);
-// the margins are read from the same film rendered without its photographs (work/nophoto.mp4): there the ground is one flat colour per half
-const BARE = "work/nophoto.mp4", all = existsSync(BARE) ? gray(BARE) : null;
-const LIGHT = all ? all[2 * W + 2] : 0, DARK = all ? all[(n - 1) * PX + 2 * W + 2] : 0;
+// the margins: each half has one flat ground colour (dark on the left, cream on the right), read from the first frame
+const all = film, LIGHT = all[2 * W + W - 3], DARK = all[2 * W + 2];
 let worst = 0, at = -1, where = "";
-if (all) for (let f = 0; f < n; f++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+for (let f = 0; f < T.outro; f++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   if (x >= 18 && x < 234 && y >= 88 && y < 395) continue;                     // the reading box (72…936 × 352…1580 px)
   const p = all[f * PX + y * W + x], d = Math.min(Math.abs(p - LIGHT), Math.abs(p - DARK));
   if (d > worst) { worst = d; at = f; where = `${x * 4},${y * 4}`; }
 }
-if (all) check("margins hold nothing but the ground (top 350, bottom 340, left 72, right 142 px)", worst <= 34, `largest difference from the ground ${worst} / 255${worst > 34 ? ` at frame ${at}, px ${where}` : ""}`);
-else console.log("· no photo-less render: the margins were not measured");
-let ink = 0; if (all) for (let k = 0; k < PX; k++) if (Math.abs(all[20 * PX + k] - LIGHT) > 60) ink++;
-if (all) check("something to read within the first second", ink > 30, `${ink} pixels of type at frame 20`);
+check("margins hold nothing but the two grounds (top 350, bottom 340, left 72, right 142 px; until the closing scene)", worst <= 34, `largest difference from the ground ${worst} / 255${worst > 34 ? ` at frame ${at}, px ${where}` : ""}`);
+let ink = 0; for (let k = 0; k < PX; k++) if (Math.min(Math.abs(all[20 * PX + k] - LIGHT), Math.abs(all[20 * PX + k] - DARK)) > 50) ink++;
+check("something to read within the first second", ink > 30, `${ink} pixels of type at frame 20`);
 const diff = (i, j) => { let s = 0; for (let k = 0; k < PX; k++) s += Math.abs(film[i * PX + k] - film[j * PX + k]); return s / PX; };
-let hold = 0; for (let i = T.final + 52; i < n - 1; i++) hold = Math.max(hold, diff(i, i + 1));
-check(`the last sentence stands still for ${((n - 1 - T.final - 52) / 30).toFixed(1)} s`, hold < 0.6, `largest change ${hold.toFixed(3)} / 255 (the photograph behind pushes in slowly)`);
+let hold = 0; for (let i = T.outro + 66; i < n - 1; i++) hold = Math.max(hold, diff(i, i + 1));
+check(`the last sentence stands still for ${((n - 1 - T.outro - 66) / 30).toFixed(1)} s`, hold < 0.1, `largest change ${hold.toFixed(3)} / 255`);
 
 const py = `
 from PIL import Image
