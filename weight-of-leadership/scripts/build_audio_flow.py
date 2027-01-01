@@ -91,7 +91,7 @@ def main():
     out = B.ROOT / "public/audio"; out.mkdir(parents=True, exist_ok=True)
     mix = needles() + river() + chain() + arch() + ending(); wav = out / "flow.wav"; g = 0.5 / np.abs(mix).max()
     for _ in range(3):                                          # loudness first, then the ceiling; repeated until both hold
-        total = np.tanh(mix * g / 0.82) * 0.82; total[:, int((TOTAL / 30 - 2.03) * SR):] = 0.0
+        total = np.tanh(mix * g / 0.74) * 0.74;   # the ceiling leaves room for what AAC adds on top total[:, int((TOTAL / 30 - 2.03) * SR):] = 0.0
         S.save(wav, total); i, p = S.lufs(wav); g *= 10 ** ((-14.0 - i) / 20)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-c:a", "aac", "-b:a", "256k", str(out / "flow.m4a")], check=True)
     print(f"flow: {i:.1f} LUFS integrated, true peak {p:.1f} dBTP; last 2 s: max |x| = {np.abs(total[:, int((TOTAL / 30 - 2) * SR):]).max():.1f}")
