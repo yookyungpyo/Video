@@ -86,9 +86,12 @@ const Column: React.FC<{ who: Who; f: number }> = ({ who, f }) => {
   );
 };
 
+/** the last words: an invitation */
+const CLOSING: React.ReactNode[] = ["여러분도", "26년 무엇을 했는지", <>GPT, <span style={{ color: CORAL }}>Claude</span>에게</>, "물어보세요"];
+
 export const Split: React.FC<{ sound?: boolean }> = ({ sound = true }) => {
   const f = useCurrentFrame(), t = f - S.outro;
-  const dim = outCubic(seg(t, 0, 14)), a = outExpo(seg(t, 10, 30)), b = outExpo(seg(t, 18, 38)), line = outExpo(seg(t, 38, 62)), tag = step(f, 4, 4, 0.75) * (1 - inCubic(seg(t, -6, 2)));
+  const dim = outCubic(seg(t, 0, 14)), line = outExpo(seg(t, 52, 78)), tag = step(f, 4, 4, 0.75) * (1 - inCubic(seg(t, -6, 2)));
   return (
     <AbsoluteFill style={{ background: "#212121", fontFamily: FONT }}>
       {sound ? <Audio src={staticFile("sfx/split.m4a")} /> : null}
@@ -98,11 +101,10 @@ export const Split: React.FC<{ sound?: boolean }> = ({ sound = true }) => {
         <div style={{ height: 46, lineHeight: "44px", padding: "0 22px", borderRadius: 23, background: "#111111", border: "2px solid rgba(255,255,255,0.5)", color: "#FFFFFF", fontSize: 24, fontWeight: 700, letterSpacing: "-0.01em", whiteSpace: "nowrap", transform: `scale(${tag})`, opacity: Math.min(1, tag * 2) }}>같은 질문 · 실제 답변</div>
       </div>
       {t >= 0 ? (
-        <AbsoluteFill style={{ background: `rgba(12,12,12,${(0.86 * dim).toFixed(3)})` }}>
-          <div style={{ position: "absolute", left: 80, top: 760, color: "#FFFFFF", fontWeight: 900, letterSpacing: "-0.04em" }}>
-            <div style={{ height: 156, overflow: "hidden" }}><div style={{ fontSize: 132, lineHeight: "156px", transform: `translateY(${((1 - a) * 105).toFixed(1)}%)` }}>2026년,</div></div>
-            <div style={{ height: 214, overflow: "hidden" }}><div style={{ fontSize: 188, lineHeight: "214px", transform: `translateY(${((1 - b) * 105).toFixed(1)}%)` }}>잘했다.</div></div>
-            <div style={{ marginTop: 14, marginLeft: 4, width: 560 * line, height: 14, borderRadius: 7, overflow: "hidden" }}><div style={{ width: 560, height: 14, background: `linear-gradient(90deg, #FFFFFF 0 50%, ${CORAL} 50% 100%)` }} /></div>
+        <AbsoluteFill style={{ background: `rgba(12,12,12,${(0.93 * dim).toFixed(3)})` }}>
+          <div style={{ position: "absolute", left: 80, top: 700, color: "#FFFFFF", fontSize: 100, fontWeight: 900, letterSpacing: "-0.04em", whiteSpace: "nowrap" }}>
+            {CLOSING.map((l, k) => { const e = outExpo(seg(t, 10 + k * 7, 32 + k * 7)); return <div key={k} style={{ height: 126, overflow: "hidden" }}><div style={{ lineHeight: "126px", transform: `translateY(${((1 - e) * 105).toFixed(1)}%)` }}>{l}</div></div>; })}
+            <div style={{ marginTop: 18, marginLeft: 4, width: 560 * line, height: 14, borderRadius: 7, overflow: "hidden" }}><div style={{ width: 560, height: 14, background: `linear-gradient(90deg, #FFFFFF 0 50%, ${CORAL} 50% 100%)` }} /></div>
           </div>
         </AbsoluteFill>
       ) : null}

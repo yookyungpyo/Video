@@ -43,8 +43,8 @@ check("margins hold nothing but the two grounds (top 350, bottom 340, left 72, r
 let ink = 0; for (let k = 0; k < PX; k++) if (Math.min(Math.abs(all[20 * PX + k] - LIGHT), Math.abs(all[20 * PX + k] - DARK)) > 50) ink++;
 check("something to read within the first second", ink > 30, `${ink} pixels of type at frame 20`);
 const diff = (i, j) => { let s = 0; for (let k = 0; k < PX; k++) s += Math.abs(film[i * PX + k] - film[j * PX + k]); return s / PX; };
-let hold = 0; for (let i = T.outro + 66; i < n - 1; i++) hold = Math.max(hold, diff(i, i + 1));
-check(`the last sentence stands still for ${((n - 1 - T.outro - 66) / 30).toFixed(1)} s`, hold < 0.1, `largest change ${hold.toFixed(3)} / 255`);
+let hold = 0; for (let i = T.outro + 82; i < n - 1; i++) hold = Math.max(hold, diff(i, i + 1));
+check(`the last sentence stands still for ${((n - 1 - T.outro - 82) / 30).toFixed(1)} s`, hold < 0.1, `largest change ${hold.toFixed(3)} / 255`);
 
 const py = `
 from PIL import Image

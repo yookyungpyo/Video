@@ -1,7 +1,7 @@
 // Render the film.   node scripts/render.mjs [preview|all] [extra remotion args]
 //
 //   preview  output/preview.mp4      540×960, fast — look at this first
-//   all      output/Year2026_Final.mp4        1080×1920, 30 fps, 1614 frames (53.8 s), H.264 yuv420p (Rec.709) + AAC 48 kHz, CRF 17, faststart
+//   all      output/Year2026_Final.mp4        1080×1920, 30 fps, 1654 frames (55.1 s), H.264 yuv420p (Rec.709) + AAC 48 kHz, CRF 17, faststart
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 

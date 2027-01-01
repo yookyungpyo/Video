@@ -54,7 +54,7 @@ for k in range(5):
     t = max(a, b, t + chars / READ * FPS) + 40
 done = round(t)
 outro = done + 6
-total = outro + 110
+total = outro + 150
 out = {"fps": FPS, "total": total, "question": QUESTION, "type0": type0, "typeRate": rate, "sent": sent, "think": think, "start": start, "windows": windows, "done": done, "outro": outro, "cols": cols}
 (ROOT / "src/split.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
 print(f"{total} frames = {total / FPS:.1f} s; windows {windows}, done {done}")
