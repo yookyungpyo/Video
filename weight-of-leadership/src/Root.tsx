@@ -2,5 +2,12 @@ import React from "react";
 import { Composition } from "remotion";
 import { FPS, H, TOTAL, W } from "./config";
 import { LeadershipReel } from "./LeadershipReel";
+import { LeadershipReel3D } from "./LeadershipReel3D";
 
-export const RemotionRoot: React.FC = () => <Composition id="Leadership" component={LeadershipReel} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ sound: true, text: true, cover: false }} />;
+/** Leadership — the film (2D: cut-outs, canvas crowds, SVG). Leadership3D — the same film with a Three.js picture. */
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Composition id="Leadership" component={LeadershipReel} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ sound: true, text: true, cover: false }} />
+    <Composition id="Leadership3D" component={LeadershipReel3D} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ sound: true, text: true, cover: false }} />
+  </>
+);

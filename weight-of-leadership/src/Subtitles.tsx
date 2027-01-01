@@ -33,7 +33,7 @@ const LineView: React.FC<{ l: Line; f: number; out: number; color: string }> = (
   else if (l.fx === "slam") { const e = outExpo(t / 6); tr = `scale(${(mix(1.42, 1, e) * (1 + 0.025 * Math.sin(clamp(t / 9) * Math.PI))).toFixed(4)})`; op = clamp(t / 1.5); ls = mix(0.02, -0.055, e); }
   else if (l.fx === "grow") { const e = outExpo(t / 8); tr = `scale(${(mix(0.5, 1, e) * (1 + 0.03 * Math.sin(clamp((t - 5) / 7) * Math.PI))).toFixed(4)})`; op = clamp(t / 2); }
   else if (l.fx === "slide") { const e = outExpo(t / 8); tr = `translate(${((1 - e) * 150).toFixed(1)}px,${((1 - e) * 64).toFixed(1)}px)`; op = clamp(t / 3); }
-  else if (l.fx === "drop") { const e = t < 5 ? inCubic(t / 5) : 1; tr = `translateY(${((1 - e) * -120 + (t >= 5 ? 9 * Math.exp(-(t - 5) / 3) * Math.cos((t - 5) * 1.1) : 0)).toFixed(1)}px)`; op = clamp(t / 2); }
+  else if (l.fx === "drop") { const e = t < 5 ? inCubic(t / 5) : 1; tr = `translateY(${((1 - e) * -34 + (t >= 5 ? 7 * Math.exp(-(t - 5) / 3) * Math.cos((t - 5) * 1.1) : 0)).toFixed(1)}px)`; op = clamp((t - 1) / 3); }
   else if (l.fx === "hard") { tr = `scale(${mix(1.07, 1, outCubic(t / 3)).toFixed(4)})`; }
   else { const e = outCubic(t / 14); tr = `translateY(${((1 - e) * 26).toFixed(1)}px)`; op = e; }
   const masked = l.fx === "rise";
