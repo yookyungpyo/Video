@@ -46,11 +46,11 @@ const LineView: React.FC<{ l: Line; f: number; out: number; color: string }> = (
   );
 };
 
-export const Subtitles: React.FC<{ f: number }> = ({ f }) => (
+export const Subtitles: React.FC<{ f: number; plates?: boolean }> = ({ f, plates = true }) => (
   <>
     {CUES.map((c, i) => {
       if (f < c.from || f > c.to + 5) return null;
-      const plate = c.plate ? outExpo(seg(f, c.lines[0].at - 2, c.lines[0].at + 5)) * (1 - inCubic(seg(f, c.to, c.to + 5))) : 0;
+      const plate = c.plate && plates ? outExpo(seg(f, c.lines[0].at - 2, c.lines[0].at + 5)) * (1 - inCubic(seg(f, c.to, c.to + 5))) : 0;
       return (
         <React.Fragment key={i}>
           {/* over a crowd the words stand on a strip of the same paper */}

@@ -16,7 +16,7 @@ export const LeadershipReel3D: React.FC<{ sound?: boolean; text?: boolean; cover
   const sh = [shake(f, T.decide, 20, 12), shake(f, T.step, 18, 12), shake(f, T.cut, 22, 12), shake(f, T.land, 30, 14), shake(f, 664, 5, 8), shake(f, 690, 7, 8), shake(f, 716, 9, 9), shake(f, 735, 6, 10)].reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
   const open = outExpo(seg(f, 3, 16)), wipe = inCubic(seg(f, 289, 298)), end = outExpo(seg(f, 840, 847));
   return (
-    <AbsoluteFill style={{ background: IVORY, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: (f >= 299 && f < 362) || (f >= 510 && f < 600) ? INK : IVORY, overflow: "hidden" }}>
       {sound ? <Audio src={staticFile("audio/mix.m4a")} /> : null}
       <Cam id="mb3d" px={540 + sh[0] + 1700 * in2} py={960 + sh[1]} blur={[70 * whip + 70 * in2 + 26 * crash2 + 46 * go3 + 46 * in4 + 30 * go5, 10 * crash2 + 28 * go3 + 28 * in4 + 44 * go5 + 36 * in6 + 60 * fall + 14 * c9]}>
         <Film3D f={Math.min(f, 839)} />
@@ -29,7 +29,7 @@ export const LeadershipReel3D: React.FC<{ sound?: boolean; text?: boolean; cover
       </Svg>
       <Img src={staticFile("textures/paper.png")} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, mixBlendMode: "multiply", opacity: 0.9 }} />
       {f >= 846 ? <div style={{ position: "absolute", left: 846 - 16, top: 952 - 16, width: 32, height: 32, borderRadius: 16, background: RED }} /> : null}
-      {text && !cover ? <Subtitles f={f} /> : null}
+      {text && !cover ? <Subtitles f={f} plates={false} /> : null}
       {cover ? <div style={{ position: "absolute", left: 80, top: 372, fontFamily: FONT, fontWeight: 900, fontSize: 168, lineHeight: "190px", letterSpacing: "-0.055em", color: INK, whiteSpace: "nowrap" }}>한 사람의 <span style={{ color: RED }}>힘</span></div> : null}
     </AbsoluteFill>
   );
