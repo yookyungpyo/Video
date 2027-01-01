@@ -1,0 +1,15 @@
+{
+  "name": "weight-of-leadership",
+  "version": "1.0.0",
+  "private": true,
+  "description": "한 사람의 힘 — The Weight of Leadership. A 30 s vertical film (1080×1920, 30 fps): nine storyboard scenes rebuilt as vector cut-outs, crowds on canvas and drawn architecture in Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "art": "python scripts/vectorize.py --debug",
+    "audio": "cd scripts && python build_audio.py",
+    "render": "node scripts/render.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": { "@remotion/cli": "4.0.441", "react": "^18.2.0", "react-dom": "^18.2.0", "remotion": "4.0.441" },
+  "devDependencies": { "@types/react": "^18.2.0", "typescript": "^5.3.0" }
+}
