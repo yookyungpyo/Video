@@ -53,7 +53,7 @@ const Column: React.FC<{ who: Who; f: number }> = ({ who, f }) => {
       <div style={{ position: "absolute", left: u.left - u.x, top: TOP, width: u.width, height: VH, overflow: "hidden" }}>
         <div ref={ref} style={{ position: "relative", transform: `translateY(${(-scroll).toFixed(2)}px)`, paddingTop: 22, fontSize: BODY, lineHeight: `${LH}px`, fontWeight: 500, letterSpacing: "-0.025em", wordBreak: "keep-all" }}>
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 30 }}>
-            <div ref={bub} style={{ maxWidth: u.width - 50, background: u.bubble, borderRadius: who === "gpt" ? 26 : 18, padding: "12px 20px", fontSize: 28, lineHeight: "40px", transform: `scale(${sentK})`, transformOrigin: "100% 100%", opacity: Math.min(1, sentK * 2) }}>{S.question}</div>
+            <div ref={bub} style={{ whiteSpace: "nowrap", background: u.bubble, borderRadius: who === "gpt" ? 26 : 18, padding: "12px 17px", fontSize: 27, lineHeight: "40px", transform: `scale(${sentK})`, transformOrigin: "100% 100%", opacity: Math.min(1, sentK * 2) }}>{S.question}</div>
           </div>
           {thinking ? <div style={{ position: "absolute", left: 2, top: (meas?.bubble ?? 120) + 34 }}>
             {who === "gpt" ? <div style={{ width: 22, height: 22, borderRadius: 11, background: u.ink, transform: `scale(${0.75 + 0.25 * Math.sin(f / 2.4)})` }} />
