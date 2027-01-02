@@ -1,0 +1,425 @@
+{
+  "title": "무능한 리더의 공통점 / INCOMPETENT LEADERSHIP",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frames": 960,
+  "duration": 32,
+  "scenes": [
+    {
+      "n": 1,
+      "name": "THE LEADER",
+      "from": 0,
+      "to": 3,
+      "firstFrame": 0,
+      "lastFrame": 89
+    },
+    {
+      "n": 2,
+      "name": "CUT THE COST",
+      "from": 3,
+      "to": 7,
+      "firstFrame": 90,
+      "lastFrame": 209
+    },
+    {
+      "n": 3,
+      "name": "CUT THE PEOPLE",
+      "from": 7,
+      "to": 11.5,
+      "firstFrame": 210,
+      "lastFrame": 344
+    },
+    {
+      "n": 4,
+      "name": "EVEN THE SUPPLIES",
+      "from": 11.5,
+      "to": 16,
+      "firstFrame": 345,
+      "lastFrame": 479
+    },
+    {
+      "n": 5,
+      "name": "FALSE VICTORY",
+      "from": 16,
+      "to": 20,
+      "firstFrame": 480,
+      "lastFrame": 599
+    },
+    {
+      "n": 6,
+      "name": "THE REALITY",
+      "from": 20,
+      "to": 22,
+      "firstFrame": 600,
+      "lastFrame": 659
+    },
+    {
+      "n": 7,
+      "name": "THE LAST TILE",
+      "from": 22,
+      "to": 26.5,
+      "firstFrame": 660,
+      "lastFrame": 794
+    },
+    {
+      "n": 8,
+      "name": "WHAT WILL YOU GROW?",
+      "from": 26.5,
+      "to": 32,
+      "firstFrame": 795,
+      "lastFrame": 959
+    }
+  ],
+  "cuts": [
+    {
+      "at": 5.1,
+      "frame": 153,
+      "word": "비용",
+      "tiles": "36 → 24"
+    },
+    {
+      "at": 9.6,
+      "frame": 288,
+      "word": "사람",
+      "tiles": "24 → 12"
+    },
+    {
+      "at": 14.1,
+      "frame": 423,
+      "word": "소모품",
+      "tiles": "12 → 4"
+    },
+    {
+      "at": 25.9,
+      "frame": 777,
+      "word": null,
+      "tiles": "the fourth cut does not happen: 1 tile stays"
+    }
+  ],
+  "tiles": [
+    36,
+    24,
+    12,
+    4,
+    4,
+    4,
+    1,
+    1
+  ],
+  "captions": [
+    {
+      "n": 1,
+      "from": 0.2,
+      "to": 2.9,
+      "text": [
+        "무능한 리더는",
+        "위기 때 드러난다."
+      ],
+      "emphasis": []
+    },
+    {
+      "n": 2,
+      "from": 3,
+      "to": 5.1,
+      "text": [
+        "매출을 늘릴",
+        "능력이 없으니"
+      ],
+      "emphasis": []
+    },
+    {
+      "n": 3,
+      "from": 5.1,
+      "to": 6.9,
+      "text": [
+        "비용을 줄인다."
+      ],
+      "emphasis": [
+        {
+          "text": "비용",
+          "color": "red",
+          "at": 5.1
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "from": 7,
+      "to": 9.6,
+      "text": [
+        "새로운 시장을",
+        "개척할 능력이 없으니"
+      ],
+      "emphasis": []
+    },
+    {
+      "n": 5,
+      "from": 9.6,
+      "to": 11.4,
+      "text": [
+        "사람을 줄인다."
+      ],
+      "emphasis": [
+        {
+          "text": "사람",
+          "color": "red",
+          "at": 9.6
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "from": 11.5,
+      "to": 14.1,
+      "text": [
+        "새로운 가치를",
+        "만들어낼 능력이 없으니"
+      ],
+      "emphasis": []
+    },
+    {
+      "n": 7,
+      "from": 14.1,
+      "to": 15.9,
+      "text": [
+        "소모품까지 줄인다."
+      ],
+      "emphasis": [
+        {
+          "text": "소모품",
+          "color": "red",
+          "at": 14.1
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "from": 16.1,
+      "to": 19.8,
+      "text": [
+        "그리고 이것을",
+        "경영 혁신이라 부른다."
+      ],
+      "emphasis": [
+        {
+          "text": "경영 혁신",
+          "color": "white",
+          "at": 18
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "from": 20.5,
+      "to": 21.9,
+      "text": [
+        "그런데 말이다."
+      ],
+      "emphasis": []
+    },
+    {
+      "n": 10,
+      "from": 22.2,
+      "to": 26.4,
+      "text": [
+        "언제까지 줄여서",
+        "살아남을 건가?"
+      ],
+      "emphasis": []
+    },
+    {
+      "n": 11,
+      "from": 27.1,
+      "to": 32,
+      "text": [
+        "이제 뭘 키울 건지",
+        "이야기해 봐라."
+      ],
+      "emphasis": [
+        {
+          "text": "키울",
+          "color": "lime",
+          "at": 28.2
+        }
+      ]
+    }
+  ],
+  "sound": {
+    "music": false,
+    "narration": false,
+    "silence": [
+      [
+        19.8,
+        21.6
+      ],
+      [
+        25.9,
+        26.5
+      ]
+    ],
+    "cues": [
+      {
+        "at": 0,
+        "to": 0.2,
+        "name": "metal friction",
+        "what": "two blades sliding on each other, sharp and rising"
+      },
+      {
+        "at": 0.2,
+        "name": "scissor snap",
+        "what": "the snap of the blades and a deep impact under it"
+      },
+      {
+        "at": 0.3,
+        "to": 0.8,
+        "name": "whoosh",
+        "what": "the camera thrown back off the steel"
+      },
+      {
+        "at": 0.74,
+        "name": "plant",
+        "what": "the scissors planted on the floor"
+      },
+      {
+        "at": 2.3,
+        "to": 3,
+        "name": "metal transition",
+        "what": "a rising metallic sweep into the screw"
+      },
+      {
+        "at": 3,
+        "to": 5,
+        "name": "coins",
+        "what": "coin texture: small rings, a coin rolling"
+      },
+      {
+        "at": 4.5,
+        "to": 5.1,
+        "name": "blades opening",
+        "what": "slow steel on steel"
+      },
+      {
+        "at": 5.1,
+        "name": "cut 1",
+        "what": "the first cut: sharp, precise"
+      },
+      {
+        "at": 5.2,
+        "to": 6.8,
+        "name": "coins falling",
+        "what": "coins colliding and falling away, slow then fast"
+      },
+      {
+        "at": 6.5,
+        "to": 7,
+        "name": "coin at the lens",
+        "what": "one coin ringing up to the lens"
+      },
+      {
+        "at": 7,
+        "to": 9.5,
+        "name": "office",
+        "what": "room tone and a keyboard"
+      },
+      {
+        "at": 8.1,
+        "to": 8.7,
+        "name": "whip",
+        "what": "the camera swinging round a shoulder"
+      },
+      {
+        "at": 9.6,
+        "name": "cut 2",
+        "what": "the second cut: heavier, and the floor letting go"
+      },
+      {
+        "at": 9.7,
+        "to": 11.5,
+        "name": "gravity",
+        "what": "a deep fall, and the dive into the gap"
+      },
+      {
+        "at": 11.5,
+        "to": 14,
+        "name": "paper",
+        "what": "paper friction, macro movement past cups and a ream"
+      },
+      {
+        "at": 13.2,
+        "to": 14,
+        "name": "blades rising",
+        "what": "steel coming up from below"
+      },
+      {
+        "at": 14.1,
+        "name": "cut 3",
+        "what": "the third cut: too big for what it cuts"
+      },
+      {
+        "at": 14.2,
+        "to": 16,
+        "name": "things falling",
+        "what": "paper fluttering, cups knocking, fast air"
+      },
+      {
+        "at": 16,
+        "to": 19.8,
+        "name": "celebration",
+        "what": "confetti, two cannons at 17.42, the pose landing, air"
+      },
+      {
+        "at": 18,
+        "name": "landing",
+        "what": "'경영 혁신' lands"
+      },
+      {
+        "at": 19.8,
+        "to": 21.6,
+        "name": "SILENCE",
+        "what": "cut dead, no tail"
+      },
+      {
+        "at": 21.6,
+        "name": "crack",
+        "what": "a small crack in the floor, and a faint low one under it"
+      },
+      {
+        "at": 22,
+        "to": 23.2,
+        "name": "collapse",
+        "what": "three tiles breaking away in turn, the camera falling and braking"
+      },
+      {
+        "at": 23.2,
+        "to": 25.9,
+        "name": "tension",
+        "what": "slow metal: the blades rising, opening and closing in, friction rising"
+      },
+      {
+        "at": 25.9,
+        "to": 26.5,
+        "name": "SILENCE",
+        "what": "the fourth cut does not come"
+      },
+      {
+        "at": 26.5,
+        "to": 27.1,
+        "name": "metal laid down",
+        "what": "the scissors put quietly on the floor"
+      },
+      {
+        "at": 28.2,
+        "to": 30.5,
+        "name": "sprout",
+        "what": "something small and alive: a stem, two leaves opening"
+      },
+      {
+        "at": 30.5,
+        "to": 32,
+        "name": "quiet",
+        "what": "air, fading to nothing"
+      }
+    ]
+  }
+}
