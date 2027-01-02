@@ -74,7 +74,7 @@ scripts/
 
 ## 검사 결과
 
-최종 파일에 대해 `npm run validate`를 돌린 실제 출력(26개 항목 모두 통과). 파일 크기는 약 130 MB(영상 약 32 Mb/s).
+최종 파일에 대해 `npm run validate`를 돌린 실제 출력(26개 항목 모두 통과). 파일 크기는 약 128 MB(영상 약 32 Mb/s).
 
 ```
 PASS  video is H.264 High                                             h264 High
@@ -94,8 +94,8 @@ PASS  cut at 14.10 s ('소모품') hits within a frame                      onse
 PASS  no fourth cut sound                                             -180.0 dBFS
 PASS  true peak ≤ −1 dBTP                                             -2.5 dBTP, -16.9 LUFS integrated
 PASS  no green before the sprout (frames 0–845)                       most 0.000 % of a frame, at frame 0
-PASS  lime in the last scene                                          1.86 % of frame 940
-PASS  hard cut at 20.00 (frame 599 → 600), then stillness             luma 39.0 → 6.0 → 6.1
+PASS  lime in the last scene                                          1.88 % of frame 940
+PASS  hard cut at 20.00 (frame 599 → 600), then stillness             luma 38.0 → 6.0 → 6.1
 PASS  camera still in the last second and a half                      mean difference 0.94 / 255
 PASS  top 350 px sampled (text is placed by the caption check below)  160 frames
 PASS  output/captions.srt is the script                               11 cues

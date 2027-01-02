@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { M, shadow } from "../effects/Lighting";
 
+
 /** The red scissors. Two halves on one pivot; each half is a brushed-steel blade in front and a red handle with a
  *  real hole behind, crossing at the screw as real scissors do. It lies in its own XY plane, points along +x, and
  *  the pivot is the origin. `open` is the full angle between the blades; nothing in it bends. */
@@ -8,14 +9,16 @@ export const BLADE = 1.78, HANDLE = 1.22;
 export class Scissors {
   root = new THREE.Group(); private a = new THREE.Group(); private b = new THREE.Group(); open = 0;
   constructor(scale = 1) {
-    const steel = M.steel(0), red = M.red();
+    const steel = M.steel(0), red = M.red(), ground = new THREE.MeshPhysicalMaterial({ color: "#D6D8DC", metalness: 1, roughness: 0.16, envMap: steel.envMap, envMapIntensity: 0.9, side: THREE.DoubleSide }), EDGE = (x: number) => -0.07 * (1 - (x + 0.15) / (BLADE + 0.15));
     const half = (sd: number) => {
       const g = new THREE.Group(), s = new THREE.Shape();      // the blade: a straight cutting edge, a back that curves down to the point
-      s.moveTo(-0.16, -0.05); s.lineTo(BLADE, -0.012); s.quadraticCurveTo(BLADE * 0.62, 0.2, 0.18, 0.3); s.quadraticCurveTo(-0.1, 0.33, -0.2, 0.2); s.closePath();
-      const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.034, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.012, bevelSegments: 2, curveSegments: 24 }), steel);
+      // its cutting edge runs a little PAST the centre line, as on real scissors: closed, the two blades overlap into one slender point
+      s.moveTo(-0.15, EDGE(-0.15)); s.lineTo(BLADE, 0); s.quadraticCurveTo(BLADE * 0.6, 0.15, 0.22, 0.17); s.quadraticCurveTo(-0.04, 0.185, -0.17, 0.11); s.closePath();
+      const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.034, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.01, bevelSegments: 3, curveSegments: 48 }), steel);
       blade.position.z = sd > 0 ? 0.004 : -0.046; g.add(blade);
       // the ground bevel along the edge catches a line of light
-      const bev = new THREE.Mesh(new THREE.PlaneGeometry(BLADE - 0.1, 0.07).translate(BLADE / 2 + 0.03, 0.03, sd > 0 ? 0.052 : -0.052), M.steel(Math.PI / 2)); if (sd < 0) bev.rotation.x = Math.PI; g.add(bev);
+      const f = new THREE.Shape(); f.moveTo(0.14, EDGE(0.14) + 0.004); f.lineTo(BLADE - 0.06, EDGE(BLADE - 0.06) + 0.003); f.lineTo(BLADE - 0.3, EDGE(BLADE - 0.3) + 0.03); f.lineTo(0.14, EDGE(0.14) + 0.05); f.closePath();
+      const bev = new THREE.Mesh(new THREE.ShapeGeometry(f), ground); bev.position.z = sd > 0 ? 0.0468 : -0.0548; bev.castShadow = false; g.add(bev);
       // the handle: a neck from the pivot to an oval ring with a hole through it
       const c = new THREE.Vector3(-0.98, -0.4, 0), neck = new THREE.CatmullRomCurve3([new THREE.Vector3(0.05, 0.02, 0), new THREE.Vector3(-0.28, -0.1, 0), new THREE.Vector3(-0.58, -0.26, 0), new THREE.Vector3(-0.7, -0.33, 0)]);
       g.add(new THREE.Mesh(new THREE.TubeGeometry(neck, 24, 0.105, 14), red), new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 12).translate(0.05, 0.02, 0), red)); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.1, 18, 56).scale(1.3, 0.92, 0.9), red); ring.position.copy(c); ring.rotation.z = 0.32; g.add(ring);

@@ -9,7 +9,7 @@ import { CONFIDENT, CUT, type World, kf } from "./World";
  *  along the stacks at coin height while the big scissors come down behind them, open slowly — and close on "비용".
  *  The strip of floor under the coins goes; for a third of a second time crawls, then it runs. One coin comes at the lens. */
 const TOP = V(2.5, 17 * 0.08, 1.72);
-const cam = path([[TOP.x + 0.03, TOP.y + 4.3, TOP.z + 0.06], [1.5, 0.8, 2.5], [5.5, 0.52, 2.38], [7.3, 1.1, 4.3], [8.2, 2.9, 6.6]]), aim = path([[TOP.x, TOP.y, TOP.z], [3.3, 0.8, 2.1], [7.6, 0.95, 1.7], [5.4, 0.95, 1.15], [5.0, -1.0, 2.2]]);
+const cam = path([[TOP.x + 0.03, TOP.y + 4.3, TOP.z + 0.06], [1.5, 0.8, 2.5], [5.5, 0.52, 2.38], [7.3, 1.1, 4.3], [8.2, 2.9, 6.6]]), aim = path([[TOP.x, TOP.y, TOP.z], [3.3, 0.7, 2.1], [7.6, 0.5, 1.7], [5.4, 0.95, 1.15], [5.0, -1.0, 2.2]]);
 const REST = V(1.5, -0.23, 1.0), q = new THREE.Quaternion();
 export const scene02 = (w: World, t: number) => {
   w.leader.act((u) => ({ ...CONFIDENT, headY: 0.55 * smooth(seg(u, 3.4, 4.4)), headX: -0.05, twist: 0.12 * smooth(seg(u, 3.4, 4.4)) }), t); w.carry(0);
@@ -25,7 +25,7 @@ export const scene02 = (w: World, t: number) => {
   if (t > 6.4) { const h = w.coins.hero, k = kf(t, [[6.4, 0], [6.9667, 1, "power3.in"]]), fwd = V(0, 0, -1).applyQuaternion(w.rig.cam.quaternion), from = V(5.0, 0.2, 2.8); h.visible = true;
     h.position.lerpVectors(from, w.rig.cam.position.clone().addScaledVector(fwd, 0.2), k); h.position.y += 1.6 * Math.sin(k * Math.PI) * (1 - k);
     h.quaternion.copy(w.rig.cam.quaternion).multiply(q.setFromEuler(new THREE.Euler(Math.PI / 2 + (1 - k) * 9, 0, (1 - k) * 4))); h.scale.setScalar(1 + 0.6 * k); }
-  w.lights.aim(V(5.5, 11, 6), V(4.6, 0, 1.8), 95, 0.5, V(-2, 6, -8), 2.4); w.lights.kick.position.set(3 + 5 * seg(t, 3.0, 5.0), 1.6, 3.6); w.lights.kick.intensity = 0.8;
+  w.lights.aim(V(5.5, 11, 6), V(4.6, 0, 1.8), 72, 0.5, V(-2, 6, -8), 2.4); w.lights.kick.position.set(3 + 5 * seg(t, 3.0, 5.0), 1.6, 3.6); w.lights.kick.intensity = 0.8;
   Object.assign(w.R.look, { bloom: 0.14, focus: d, aperture: kf(t, [[3.0, 0.12], [3.7, 0.8], [5.0, 0.7], [5.3, 0.4], [6.4, 0.5], [7.0, 0.1]]), blurX: 30 * Math.sin(seg(t, 3.25, 3.75) * Math.PI) + 14 * Math.sin(seg(t, 3.75, 4.5) * Math.PI), blurY: 24 * Math.sin(seg(t, 3.22, 3.7) * Math.PI), exposure: 1 + 0.5 * Math.exp(-Math.abs(t - CUT.coins) * 20) });
 };
 export const COIN_COVER = COIN_R;

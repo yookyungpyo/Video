@@ -10,7 +10,7 @@ import { CONFIDENT, CUT, type World, kf } from "./World";
  *  third cut is too big for what it cuts. The floor tips: cups come apart, the roll rolls off, paper takes the air.
  *  A sheet crosses the lens, white. */
 const R0 = Supplies.ROLL;
-const cam = path([[R0.x, R0.y, R0.z + 0.72], [2.5, 0.38, 3.3], [4.3, 0.42, 1.55], [6.1, 0.55, 1.15], [9.0, 1.5, 2.6], [8.7, 0.9, 3.4], [7.6, 0.5, 2.9]], 0.45), aim = path([[R0.x, R0.y, R0.z], [R0.x, 0.72, R0.z], [5.3, 0.45, 0.1], [6.9, 0.35, -1.3], [3.9, 0.3, -2.0], [4.8, 0.5, -0.9], [5.3, 0.2, -0.8]], 0.45);
+const cam = path([[R0.x, R0.y, R0.z + 0.72], [2.5, 0.38, 3.3], [4.3, 0.42, 1.55], [6.1, 0.55, 1.15], [8.2, 1.8, 4.2], [8.7, 0.9, 3.4], [7.6, 0.5, 2.9]], 0.45), aim = path([[R0.x, R0.y, R0.z], [R0.x, 0.72, R0.z], [5.3, 0.45, 0.1], [6.9, 0.35, -1.3], [4.3, 0.3, -1.0], [4.8, 0.5, -0.9], [5.3, 0.2, -0.8]], 0.45);
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
 export const scene04 = (w: World, t: number) => {
   w.leader.root.rotation.y = Math.PI / 2; w.leader.act(() => ({ ...CONFIDENT, headX: -0.04 }), t); w.carry(0);
